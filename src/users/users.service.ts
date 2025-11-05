@@ -18,5 +18,9 @@ export class UserService{
     const newUser = this.userRepository.create(body);
     return await this.userRepository.save(newUser);
     }
+
+    async delete(id: number){
+        return await this.userRepository.delete(id);
+    }
 }
 
