@@ -2,9 +2,8 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersController } from './users/users.controller';
-import {User} from './users/entity/user.entity'
 import { UserService } from './users/users.service';
+import { UsersModule } from './users/users.module';
 
 
 @Module({
@@ -20,9 +19,9 @@ import { UserService } from './users/users.service';
       synchronize: true,
       logging:true,
     }),
-    TypeOrmModule.forFeature([User]),
+    UsersModule,
   ],
-  controllers: [AppController,UsersController],
-  providers: [AppService,UserService],
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}
