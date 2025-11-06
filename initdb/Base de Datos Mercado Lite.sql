@@ -1,0 +1,199 @@
+DROP DATABASE IF EXISTS MercadoLite;
+CREATE DATABASE MercadoLite CHARACTER SET utf8mb4;
+USE MercadoLite;
+
+
+CREATE TABLE Rol (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL UNIQUE,
+  descripcion TEXT DEFAULT NULL,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE Categoria (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(255) NOT NULL,
+  descripcion TEXT DEFAULT NULL,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE Proveedor (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(255) NOT NULL,
+  telefono VARCHAR(50) DEFAULT NULL,
+  email VARCHAR(255) DEFAULT NULL,
+  direccion VARCHAR(255) DEFAULT NULL,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE Zona_Geografica (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(255) NOT NULL,
+  costo_envio NUMERIC(10,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE Cupon_Descuento (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(50) NOT NULL UNIQUE,
+  valor NUMERIC(10,2) NOT NULL,
+  es_porcentaje TINYINT(1) NOT NULL DEFAULT 0,
+  fecha_vencimiento DATETIME DEFAULT NULL,
+  usos_disponibles INTEGER DEFAULT NULL,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE Usuario (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  nombre VARCHAR(255) NOT NULL,
+  telefono VARCHAR(50) DEFAULT NULL,
+  direccion VARCHAR(255) DEFAULT NULL,
+  rol_id INTEGER NOT NULL,
+  creador_id INTEGER DEFAULT NULL,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (rol_id) REFERENCES Rol (id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (creador_id) REFERENCES Usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+CREATE TABLE Producto (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  sku VARCHAR(100) NOT NULL UNIQUE,
+  nombre VARCHAR(255) NOT NULL,
+  descripcion TEXT DEFAULT NULL,
+  precio NUMERIC(10, 2) NOT NULL,
+  foto_url VARCHAR(2048) DEFAULT NULL,
+  estado_disponibilidad ENUM('disponible', 'agotado') NOT NULL DEFAULT 'disponible',
+  categoria_id INTEGER NOT NULL,
+  PRIMARY KEY (id),
+  FOREIGN KEY (categoria_id) REFERENCES Categoria (id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE Inventario (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  producto_id INTEGER NOT NULL UNIQUE,
+  stock_actual INTEGER NOT NULL DEFAULT 0,
+  umbral_minimo INTEGER NOT NULL DEFAULT 10,
+  PRIMARY KEY (id),
+  FOREIGN KEY (producto_id) REFERENCES Producto (id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE Lote (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  producto_id INTEGER NOT NULL,
+  fecha_ingreso DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_vencimiento DATETIME DEFAULT NULL,
+  cantidad INTEGER NOT NULL,
+  PRIMARY KEY (id),
+  FOREIGN KEY (producto_id) REFERENCES Producto (id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE Carrito_Compra (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  usuario_id INTEGER NOT NULL UNIQUE,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (usuario_id) REFERENCES Usuario (id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE Orden_Compra (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  almacen_id INTEGER NOT NULL,
+  proveedor_id INTEGER NOT NULL,
+  fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  estado ENUM('pendiente', 'recibido', 'cancelado') NOT NULL DEFAULT 'pendiente',
+  PRIMARY KEY (id),
+  FOREIGN KEY (almacen_id) REFERENCES Usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (proveedor_id) REFERENCES Proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE Venta_POS (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  vendedor_id INTEGER NOT NULL,
+  total NUMERIC(10, 2) NOT NULL,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (vendedor_id) REFERENCES Usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE Pedido (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  cliente_id INTEGER NOT NULL,
+  repartidor_id INTEGER DEFAULT NULL,
+  zona_id INTEGER NOT NULL,
+  cupon_id INTEGER DEFAULT NULL,
+  direccion_envio VARCHAR(255) NOT NULL,
+  costo_envio_calculado NUMERIC(10, 2) NOT NULL,
+  total NUMERIC(10, 2) NOT NULL,
+  estado ENUM('pendiente', 'en_camino', 'entregado', 'cancelado') NOT NULL DEFAULT 'pendiente',
+  tipo_entrega ENUM('domicilio', 'retiro_tienda') NOT NULL,
+  metodo_pago ENUM('contra_entrega', 'pago_local') NOT NULL,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (cliente_id) REFERENCES Usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (repartidor_id) REFERENCES Usuario (id) ON DELETE SET NULL ON UPDATE CASCADE,
+  FOREIGN KEY (zona_id) REFERENCES Zona_Geografica (id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (cupon_id) REFERENCES Cupon_Descuento (id) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+CREATE TABLE Devolucion (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  pedido_id INTEGER DEFAULT NULL,
+  venta_pos_id INTEGER DEFAULT NULL,
+  motivo TEXT DEFAULT NULL,
+  estado_stock_devuelto ENUM('buen_estado', 'roto', 'vencido') NOT NULL,
+  fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (pedido_id) REFERENCES Pedido (id) ON DELETE SET NULL ON UPDATE CASCADE,
+  FOREIGN KEY (venta_pos_id) REFERENCES Venta_POS (id) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+CREATE TABLE Suministro_Producto (
+  producto_id INTEGER NOT NULL,
+  proveedor_id INTEGER NOT NULL,
+  PRIMARY KEY (producto_id, proveedor_id),
+  FOREIGN KEY (producto_id) REFERENCES Producto (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (proveedor_id) REFERENCES Proveedor (id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE Detalle_Carrito (
+  id INTEGER NOT NULL AUTO_INCREMENT,
+  carrito_id INTEGER NOT NULL,
+  producto_id INTEGER NOT NULL,
+  cantidad INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (id),
+  FOREIGN KEY (carrito_id) REFERENCES Carrito_Compra (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (producto_id) REFERENCES Producto (id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE Detalle_Orden_Compra (
+  orden_compra_id INTEGER NOT NULL,
+  producto_id INTEGER NOT NULL,
+  cantidad_solicitada INTEGER NOT NULL,
+  precio_unitario_acordado NUMERIC(10, 2) DEFAULT NULL,
+  PRIMARY KEY (orden_compra_id, producto_id),
+  FOREIGN KEY (orden_compra_id) REFERENCES Orden_Compra (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (producto_id) REFERENCES Producto (id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE Detalle_Venta_POS (
+  venta_pos_id INTEGER NOT NULL,
+  producto_id INTEGER NOT NULL,
+  cantidad INTEGER NOT NULL,
+  precio_unitario_congelado NUMERIC(10, 2) NOT NULL,
+  PRIMARY KEY (venta_pos_id, producto_id),
+  FOREIGN KEY (venta_pos_id) REFERENCES Venta_POS (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (producto_id) REFERENCES Producto (id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE Detalle_Pedido (
+  pedido_id INTEGER NOT NULL,
+  producto_id INTEGER NOT NULL,
+  cantidad INTEGER NOT NULL,
+  precio_unitario_congelado NUMERIC(10, 2) NOT NULL,
+  PRIMARY KEY (pedido_id, producto_id),
+  FOREIGN KEY (pedido_id) REFERENCES Pedido (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (producto_id) REFERENCES Producto (id) ON DELETE RESTRICT ON UPDATE CASCADE
+);

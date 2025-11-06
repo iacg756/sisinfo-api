@@ -1,10 +1,9 @@
-
-import { Controller, Get ,Post,Body, Delete, Param} from '@nestjs/common';
-import { User } from './entity/user.entity';
+import { Controller, Delete, Get, Param } from '@nestjs/common';
 import { UserService } from './users.service';
+
 @Controller('users')
 export class UsersController {
-  constructor(private readonly userService:UserService) {}
+  constructor(private readonly userService: UserService) {}
 
   @Get()
   findAll() {
@@ -13,7 +12,7 @@ export class UsersController {
   //@Post()
   //async createUser(@Body() body: Partial<User>) {
 
-    //return this.userService.create(body);
+  //return this.userService.create(body);
   //}
 
   @Delete(':id')
