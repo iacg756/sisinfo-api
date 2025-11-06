@@ -5,6 +5,23 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './authentication/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { Usuario } from './usuario/entity/usuario.entity';
+import { Detalle_Pedido } from './detalle_pedido/entity/detalle_pedido.entity';
+import { Detalle_Venta_POS } from './detalle_venta_pos/entity/detalle_venta_pos.entity';
+import { Detalle_Orden_Compra } from './detalle_orden_compra/entity/detalle_orden_compra.entity';
+import { Suministro_Producto } from './suministro_producto/entity/suministro_producto.entity';
+import { Orden_Compra } from './orden_compra/entity/orden_compra.entity';
+import { Venta_POS } from './venta_pos/entity/venta_pos.entity';
+import { Pedido } from './pedido/entity/pedido.entity';
+import { Carrito_Compra } from './carrito_compra/entity/carrito_compra.entity';
+import { Detalle_Carrito } from './detalle_carrito/entity/detalle_carrito.entity';
+import { Devolucion } from './devolucion/entity/devolucion.entity';
+import { Lote } from './lote/entity/lote.entity';
+import { Inventario } from './inventario/entity/inventario.entity';
+import { Producto } from './producto/entity/producto.entity';
+import { Cupon_Descuento } from './cupon_descuento/entity/cupon_descuento.entity';
+import { Zona_Geografica } from './zona_geografica/entity/zona_geografica.entity';
+import { Proveedor } from './proveedor/entity/proveedor.entity';
+import { Categoria } from './categoria/entity/categoria.entity';
 import { Rol } from './rol/entity/rol.entity';
 
 @Module({
@@ -22,7 +39,27 @@ import { Rol } from './rol/entity/rol.entity';
       autoLoadEntities: true,
       synchronize: true,
       logging: true,
-      entities: [Usuario, Rol],
+      entities: [
+        Usuario,
+        Rol,
+        Categoria,
+        Proveedor,
+        Zona_Geografica,
+        Cupon_Descuento,
+        Producto,
+        Inventario,
+        Lote,
+        Carrito_Compra,
+        Orden_Compra,
+        Venta_POS,
+        Pedido,
+        Devolucion,
+        Suministro_Producto,
+        Detalle_Carrito,
+        Detalle_Orden_Compra,
+        Detalle_Venta_POS,
+        Detalle_Pedido,
+      ],
     }),
     AuthModule,
   ],
