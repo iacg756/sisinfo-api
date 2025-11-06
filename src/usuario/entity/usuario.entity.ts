@@ -1,0 +1,41 @@
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+} from 'typeorm';
+import { Rol } from '../../rol/entity/rol.entity';
+
+@Entity()
+export class Usuario {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column({ length: 255, unique: true })
+  email: string;
+
+  @Column({ name: 'password_hash', length: 255, select: false })
+  passwordHash: string;
+
+  @Column({ length: 255 })
+  nombre: string;
+
+  @Column({ length: 50, nullable: true })
+  telefono: string;
+
+  @Column({ length: 255, nullable: true })
+  direccion: string;
+
+  @ManyToOne(() => Rol, { eager: true })
+  @JoinColumn({ name: 'rol_id' })
+  rol: Rol;
+
+  @ManyToOne(() => Usuario, { nullable: true })
+  @JoinColumn({ name: 'creador_id' })
+  creador: Usuario;
+
+  @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
+  creadoEn: Date;
+}

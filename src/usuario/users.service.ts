@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {User} from './entity/user.entity'
+import {Usuario} from './entity/usuario.entity'
 
 @Injectable()
 export class UserService{
     constructor(
-        @InjectRepository(User)
-        private userRepository: Repository<User>,
+        @InjectRepository(Usuario)
+        private userRepository: Repository<Usuario>,
     ) {}
 
     getAll(){
          return this.userRepository.find();
     }
 
-    async create(body:Partial<User>){
+    async create(body:Partial<Usuario>){
     const newUser = this.userRepository.create(body);
     return await this.userRepository.save(newUser);
     }

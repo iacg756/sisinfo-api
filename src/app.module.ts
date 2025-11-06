@@ -4,6 +4,8 @@ import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './authentication/auth.module';
 import { ConfigModule } from '@nestjs/config';
+import { Usuario } from './usuario/entity/usuario.entity';
+import { Rol } from './rol/entity/rol.entity';
 
 @Module({
   imports: [
@@ -20,6 +22,7 @@ import { ConfigModule } from '@nestjs/config';
       autoLoadEntities: true,
       synchronize: true,
       logging: true,
+      entities: [Usuario, Rol],
     }),
     AuthModule,
   ],

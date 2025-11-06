@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, Param } from '@nestjs/common';
 import { UserService } from './users.service';
 
-@Controller('users')
+@Controller('usuario')
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 
