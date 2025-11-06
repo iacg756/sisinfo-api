@@ -10,11 +10,11 @@ export class UsersController {
   findAll() {
     return this.userService.getAll();
   }
-  @Post()
-  async createUser(@Body() body: Partial<User>) {
+  //@Post()
+  //async createUser(@Body() body: Partial<User>) {
 
-    return this.userService.create(body);
-  }
+    //return this.userService.create(body);
+  //}
 
   @Delete(':id')
   async deleteUser(@Param('id') id: number) {

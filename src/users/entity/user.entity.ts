@@ -5,5 +5,13 @@ export class User {
   @PrimaryGeneratedColumn()
   id: number;
   @Column()
-  name: string;
+  nombre: string;
+  @Column({ unique: true })
+  email: string;
+  @Column({ select: false })
+  passwordHash: string;
+  @Column()
+  telf: number;
+  @Column()
+  direccion: string;
 }

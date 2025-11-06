@@ -7,20 +7,10 @@ import { UserService } from './users.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'root',
-      password: 'Santiamen123',
-      database: 'mimysqldb',
-      autoLoadEntities: true,
-      synchronize: true,
-      logging:true,
-    }),
     TypeOrmModule.forFeature([User]),
   ],
   controllers: [UsersController],
   providers: [UserService],
+  exports: [TypeOrmModule]
 })
 export class UsersModule {}

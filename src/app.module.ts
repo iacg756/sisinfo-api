@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserService } from './users/users.service';
 import { UsersModule } from './users/users.module';
+import { AuthModule } from './authentication/auth.module';
 
 
 @Module({
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module';
       logging:true,
     }),
     UsersModule,
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],
