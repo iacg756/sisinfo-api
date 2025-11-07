@@ -11,7 +11,7 @@ export class UserService{
     ) {}
 
     getAll(){
-         return this.userRepository.find();
+        return this.userRepository.find();
     }
 
     async create(body:Partial<Usuario>){

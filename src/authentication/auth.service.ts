@@ -6,22 +6,27 @@ import { Usuario } from '../usuario/entity/usuario.entity';
 import { HashingService } from '../common/hashing/hashing.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { Rol } from 'src/rol/entity/rol.entity';
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(Usuario)
     private readonly userRepository: Repository<Usuario>,
+    @InjectRepository(Rol)
+    private readonly rolRepository:Repository<Rol>,
     private readonly hashingService: HashingService, 
+    
   ) {}
   
   async register(registerDto: RegisterDto) {
     const hashedPassword = await this.hashingService.hash(
       registerDto.password,
     );
+    const role = await this.rolRepository.findOne({ where: { nombre: "user" } });
     var user = this.userRepository.create({
     ...registerDto,
       passwordHash: hashedPassword,
-      rol:"user",
+      rol:role==null? undefined:role,
     });
     
     try{

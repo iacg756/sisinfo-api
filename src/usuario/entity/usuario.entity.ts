@@ -6,6 +6,7 @@ import {
   JoinColumn,
   CreateDateColumn,
 } from 'typeorm';
+import { Rol } from 'src/rol/entity/rol.entity';
 
 @Entity()
 export class Usuario {
@@ -30,8 +31,9 @@ export class Usuario {
   @Column({ length: 255, nullable: true })
   direccion: string;
 
-  @Column({ name: 'rol' })
-  rol: string;
+  @ManyToOne(() => Rol)
+  @JoinColumn({ name: 'rol_id' })
+  rol: Rol;
 
   @ManyToOne(() => Usuario, { nullable: true })
   @JoinColumn({ name: 'creador_id' })

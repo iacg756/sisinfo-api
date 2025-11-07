@@ -6,10 +6,12 @@ import { UsersModule } from '../usuario/users.module';
 import { HashingService } from '../common/hashing/hashing.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Usuario } from 'src/usuario/entity/usuario.entity';
+import { Rol } from 'src/rol/entity/rol.entity';
 
 @Module({
   imports: [
-    UsersModule
+    UsersModule,
+    TypeOrmModule.forFeature([Rol])
   ],
 
   controllers: [AuthController],
