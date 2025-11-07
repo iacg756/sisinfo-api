@@ -1,4 +1,10 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Carrito_Compra } from '../../carrito_compra/entity/carrito_compra.entity';
 import { Producto } from '../../producto/entity/producto.entity';
 

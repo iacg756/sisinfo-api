@@ -13,6 +13,9 @@ export class Usuario {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column({ unique: true })
+  ci: string;
+
   @Column({ length: 255, unique: true })
   email: string;
 

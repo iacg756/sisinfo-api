@@ -23,6 +23,7 @@ import { Zona_Geografica } from './zona_geografica/entity/zona_geografica.entity
 import { Proveedor } from './proveedor/entity/proveedor.entity';
 import { Categoria } from './categoria/entity/categoria.entity';
 import { Rol } from './rol/entity/rol.entity';
+import { Calificacion } from './calificacion/entity/calificacion.entity';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { Rol } from './rol/entity/rol.entity';
         Detalle_Orden_Compra,
         Detalle_Venta_POS,
         Detalle_Pedido,
+        Calificacion,
       ],
     }),
     AuthModule,

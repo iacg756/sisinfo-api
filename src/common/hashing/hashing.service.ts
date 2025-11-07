@@ -1,10 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import * as bcrypt from 'bcrypt'
+import { Injectable } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
-export class HashingService{
-
-    async hash(plainText: string): Promise<string> {
+export class HashingService {
+  async hash(plainText: string): Promise<string> {
     const saltRounds = 10;
     return bcrypt.hash(plainText, saltRounds);
   }

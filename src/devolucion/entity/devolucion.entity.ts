@@ -1,4 +1,11 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn, CreateDateColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+} from 'typeorm';
 import { Pedido } from '../../pedido/entity/pedido.entity';
 import { Venta_POS } from '../../venta_pos/entity/venta_pos.entity';
 
@@ -18,8 +25,20 @@ export class Devolucion {
   @Column({ type: 'text', nullable: true })
   motivo: string;
 
-  @Column({ name: 'estado_stock_devuelto', type: 'enum', enum: ['buen_estado', 'roto', 'vencido'] })
+  @Column({
+    name: 'estado_stock_devuelto',
+    type: 'enum',
+    enum: ['buen_estado', 'roto', 'vencido'],
+  })
   estadoStockDevuelto: string;
+
+  @Column({
+    name: 'estado',
+    type: 'enum',
+    enum: ['pendiente', 'aprobado', 'rechazado'],
+    default: 'pendiente',
+  })
+  estado: string;
 
   @CreateDateColumn({ type: 'timestamp' })
   fecha: Date;
