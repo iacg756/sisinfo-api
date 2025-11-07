@@ -6,7 +6,6 @@ import { Usuario } from '../usuario/entity/usuario.entity';
 import { HashingService } from '../common/hashing/hashing.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-
 @Injectable()
 export class AuthService {
   constructor(
@@ -22,6 +21,7 @@ export class AuthService {
     var user = this.userRepository.create({
     ...registerDto,
       passwordHash: hashedPassword,
+      rol:"user",
     });
     
     try{
@@ -37,7 +37,6 @@ export class AuthService {
 
 async login(loginDto: LoginDto) {
 
-  //Corregir y retornar un JWT para poder dar permisos de admin, cliente, repartidor, etc
     const user = await this.userRepository
       .createQueryBuilder('user')
       .where('user.email = :email', { email: loginDto.email })
