@@ -24,13 +24,13 @@ export class Usuario {
   @Column({ length: 255 })
   nombre: string;
 
-  @Column()
-  telefono: number;
+  @Column({ length: 255, nullable: true })
+  telefono: string;
 
   @Column({ length: 255, nullable: true })
   direccion: string;
 
-  @Column({ name: 'rol_id' })
+  @Column({ name: 'rol' })
   rol: string;
 
   @ManyToOne(() => Usuario, { nullable: true })
