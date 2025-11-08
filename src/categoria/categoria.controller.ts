@@ -35,5 +35,8 @@ export class CategoriaController{
     async updateCategoria(@Param('id') id: number, @Body() body:UpdateCategoriaDto) {
         return this.categoriaService.update(id, body);
     }
-    
+    //@Get (':id/productos')
+    //async getProducts(@Param('id')id:number){
+    //    return this.categoriaService.getProductsByCategoria(id);
+    //}
 }
