@@ -3,6 +3,9 @@ import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 export class RegisterDto{
   @IsString()
   @IsNotEmpty()
+  ci:string
+  @IsString()
+  @IsNotEmpty()
   nombre: string;
   @IsEmail()
   @IsNotEmpty()
