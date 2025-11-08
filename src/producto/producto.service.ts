@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {Producto} from './entity/producto.entity'
 import { CreateProducto } from "./entity/dtos/CreateProducto.dto";
+import { generateSku } from 'src/common/sku';
 
 @Injectable()
 export class ProductoService{
@@ -16,14 +17,15 @@ export class ProductoService{
     }
 
     async create(body:CreateProducto){
-        const newproducto = this.productoRepository.create({
+
+
+        var newProducto = this.productoRepository.create({
         nombre: body.nombre,
         precio: body.precio,
         descripcion: body.descripcion,
-        sku:""
+        sku:generateSku(body.nombre)
         });        
-
-        return await this.productoRepository.save(newproducto);
+        return await this.productoRepository.save(newProducto);
     }
 
     async delete(id: number){
