@@ -7,10 +7,6 @@ export class CategoriaController{
     constructor(private readonly categoriaService:CategoriaService){}
     
     @Get()
-    async getAll(){
-        return await this.categoriaService.getAll()
-    }
-    @Get()
     async getAllsearch(@Query('search') search?: string) {
        if (search) return this.categoriaService.searchByName(search);
        return this.categoriaService.getAll();
@@ -35,8 +31,8 @@ export class CategoriaController{
     //    return this.categoriaService.getProductsByCategoria(id);
     //}
 
-    //@Get(':id')
-    //async getOne(@Param('id') id: number) {
-      //  return await this.categoriaService.getOne(id);
-    //}
+    @Get(':id')
+    async getOne(@Param('id') id: number) {
+        return await this.categoriaService.getOne(id);
+    }
 }
