@@ -7,7 +7,7 @@ export class CategoriaController{
     constructor(private readonly categoriaService:CategoriaService){}
     
    @Get("like/:search")
-    async getAllsearch(@Param('search') search: string) {
+    async getAllSearch(@Param('search') search: string) {
       if (search) return this.categoriaService.searchByName(search);
        return this.categoriaService.getAll();
     }
@@ -21,7 +21,7 @@ export class CategoriaController{
     }
 
     @Delete(':id')
-    async eliminarProducto(@Param('id') id:number){
+    async deleteCategoria(@Param('id') id:number){
         return await this.categoriaService.delete(id)
     }
 
