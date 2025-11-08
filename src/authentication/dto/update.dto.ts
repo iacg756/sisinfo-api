@@ -3,6 +3,9 @@ import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 export class UpdateDto{
   @IsOptional()
   @IsString()
+  ci:string;
+  @IsOptional()
+  @IsString()
   nombre?: string;
   @IsOptional()
   @IsEmail()
