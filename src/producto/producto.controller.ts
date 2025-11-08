@@ -13,12 +13,12 @@ export class ProductoController{
     }
 
     @Post()
-    async crearProducto(@Body() body:CreateProducto){
+    async createProducto(@Body() body:CreateProducto){
         return await this.productoService.create(body)
     }
 
     @Delete(':id')
-    async eliminarProducto(@Param('id') id:number){
+    async deleteProducto(@Param('id') id:number){
         return await this.productoService.delete(id)
     }
 }
