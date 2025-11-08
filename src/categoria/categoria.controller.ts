@@ -6,19 +6,14 @@ import { UpdateCategoriaDto } from "./entity/dtos/UpdateCategoria.dto";
 export class CategoriaController{
     constructor(private readonly categoriaService:CategoriaService){}
     
-    //@Get()
-    //async getAll(){
-        //return await this.categoriaService.getAll()
-    //}
     @Get()
-    async getAll(@Query('search') search?: string) {
+    async getAll(){
+        return await this.categoriaService.getAll()
+    }
+    @Get()
+    async getAllsearch(@Query('search') search?: string) {
        if (search) return this.categoriaService.searchByName(search);
        return this.categoriaService.getAll();
-    }
-
-    @Get(':id')
-    async getOne(@Param('id') id: number) {
-        return await this.categoriaService.getOne(id);
     }
 
     @Post()
@@ -38,5 +33,10 @@ export class CategoriaController{
     //@Get (':id/productos')
     //async getProducts(@Param('id')id:number){
     //    return this.categoriaService.getProductsByCategoria(id);
+    //}
+
+    //@Get(':id')
+    //async getOne(@Param('id') id: number) {
+      //  return await this.categoriaService.getOne(id);
     //}
 }
