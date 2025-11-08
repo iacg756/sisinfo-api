@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Body , Param, Delete,Query} from "@nestjs/common";
+import { Controller, Get, Post, Body , Param, Delete,Query,Put} from "@nestjs/common";
 import { CreateCategoria } from './entity/dtos/CreateCategoria.dto';
 import { CategoriaService } from './categoria.service';
+import { UpdateCategoriaDto } from "./entity/dtos/UpdateCategoria.dto";
 @Controller('categoria')
 export class CategoriaController{
     constructor(private readonly categoriaService:CategoriaService){}
@@ -28,6 +29,11 @@ export class CategoriaController{
     @Delete(':id')
     async eliminarProducto(@Param('id') id:number){
         return await this.categoriaService.delete(id)
+    }
+
+    @Put(':id')
+    async updateCategoria(@Param('id') id: number, @Body() body:UpdateCategoriaDto) {
+        return this.categoriaService.update(id, body);
     }
     
 }
