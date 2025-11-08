@@ -46,11 +46,8 @@ export class CategoriaService {
        return categorias;
     }
     async update(id: number, body: UpdateCategoriaDto) {
-       // Verificar que la categoría exista
        const categoria = await this.categoriaRepository.findOneBy({ id });
        if (!categoria) throw new NotFoundException('Categoría no encontrada');
-
-       // Actualizar solo los campos enviados
        const updateData: Partial<Categoria> = {};
        if (body.nombre) updateData.nombre = body.nombre;
        if (body.descripcion) updateData.descripcion = body.descripcion;

@@ -6,12 +6,15 @@ import { UpdateCategoriaDto } from "./entity/dtos/UpdateCategoria.dto";
 export class CategoriaController{
     constructor(private readonly categoriaService:CategoriaService){}
     
-    @Get()
-    async getAllsearch(@Query('search') search?: string) {
-       if (search) return this.categoriaService.searchByName(search);
+   @Get("like/:search")
+    async getAllsearch(@Param('search') search: string) {
+      if (search) return this.categoriaService.searchByName(search);
        return this.categoriaService.getAll();
     }
-
+    @Get()
+    async getAll(){
+        return this.categoriaService.getAll();
+    }
     @Post()
     async createCategoria(@Body() body:CreateCategoria){
         return await this.categoriaService.create(body)
