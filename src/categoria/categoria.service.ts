@@ -25,4 +25,12 @@ export class CategoriaService {
     async delete(id: number){
         return await this.categoriaRepository.delete(id);
     }
+
+    async searchByName(search: string) {
+    return await this.categoriaRepository
+       .createQueryBuilder('categoria')
+       .where('LOWER(categoria.nombre) LIKE :name', { name: `%${search.toLowerCase()}%` })
+       .getMany();
+    }
+
 }
