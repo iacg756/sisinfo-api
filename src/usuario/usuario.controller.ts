@@ -1,10 +1,10 @@
 import { Controller, Delete, Get, Param, Put, Body } from '@nestjs/common';
-import { UserService } from './users.service';
+import { UsuarioService } from './usuario.service';
 import { UpdateDto } from 'src/authentication/dto/update.dto';
 
 @Controller('usuario')
-export class UsersController {
-  constructor(private readonly userService: UserService) {}
+export class UsuarioController {
+  constructor(private readonly userService: UsuarioService) {}
 
   @Get()
   getAll() {

@@ -6,7 +6,7 @@ import { UpdateDto } from 'src/authentication/dto/update.dto';
 import { HashingService } from 'src/common/hashing/hashing.service';
 import { Rol } from 'src/rol/entity/rol.entity';
 @Injectable()
-export class UserService{
+export class UsuarioService{
     constructor(
         @InjectRepository(Usuario)
         private userRepository: Repository<Usuario>,

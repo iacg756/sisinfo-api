@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersController } from './users.controller';
+import { UsuarioController } from './usuario.controller';
 import {Usuario} from './entity/usuario.entity'
-import { UserService } from './users.service';
+import { UsuarioService } from './usuario.service';
 import { HashingModule } from 'src/common/hashing/hashing.module';
 import { Rol } from 'src/rol/entity/rol.entity';
 
@@ -12,8 +12,8 @@ import { Rol } from 'src/rol/entity/rol.entity';
     TypeOrmModule.forFeature([Usuario,Rol]),
     HashingModule
   ],
-  controllers: [UsersController],
-  providers: [UserService],
+  controllers: [UsuarioController],
+  providers: [UsuarioService],
   exports: [TypeOrmModule]
 })
-export class UsersModule {}
+export class UsuarioModule {}
