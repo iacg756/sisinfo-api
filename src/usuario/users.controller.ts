@@ -1,19 +1,25 @@
-import { Controller, Delete, Get, Param } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Put, Body } from '@nestjs/common';
 import { UserService } from './users.service';
+import { UpdateDto } from 'src/authentication/dto/update.dto';
 
 @Controller('usuario')
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 
   @Get()
-  findAll() {
+  getAll() {
     return this.userService.getAll();
   }
+
   //@Post()
   //async createUser(@Body() body: Partial<User>) {
 
   //return this.userService.create(body);
   //}
+  @Put(':id')
+  async update(@Param("id") id:number,@Body() body:UpdateDto ){
+    return await this.userService.update(id,body);
+  }
 
   @Delete(':id')
   async deleteUser(@Param('id') id: number) {
