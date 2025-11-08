@@ -1,10 +1,10 @@
-export type RolType = {
+export type Rol = {
   id: number;
   nombre: string;
   descripcion: string;
 };
 
-export type UsuarioType = {
+export type Usuario = {
   id: number;
   ci: string;
   email: string;
@@ -12,18 +12,18 @@ export type UsuarioType = {
   nombre: string;
   telefono: string;
   direccion: string;
-  rol: RolType;
-  creador: UsuarioType;
+  rol: Rol;
+  creador: Usuario;
   creadoEn: Date;
 };
 
-export type CategoriaType = {
+export type Categoria = {
   id: number;
   nombre: string;
   descripcion: string;
 };
 
-export type ProductoType = {
+export type Producto = {
   id: number;
   sku: string;
   nombre: string;
@@ -31,16 +31,16 @@ export type ProductoType = {
   precio: number;
   foto_url: string;
   estado_disponibilidad: string;
-  categoria: CategoriaType;
+  categoria: Categoria;
 };
 
-export type Zona_GeograficaType = {
+export type Zona_Geografica = {
   id: number;
   nombre: string;
   costo_envio: number;
 };
 
-export type Cupon_DescuentoType = {
+export type Cupon_Descuento = {
   id: number;
   codigo: string;
   valor: number;
@@ -49,7 +49,7 @@ export type Cupon_DescuentoType = {
   usos_disponibles: number;
 };
 
-export type ProveedorType = {
+export type Proveedor = {
   id: number;
   nombre: string;
   telefono: string;
@@ -57,12 +57,12 @@ export type ProveedorType = {
   direccion: string;
 };
 
-export type PedidoType = {
+export type Pedido = {
   id: number;
-  cliente: UsuarioType;
-  repartidor: UsuarioType;
-  zona: Zona_GeograficaType;
-  cupon: Cupon_DescuentoType;
+  cliente: Usuario;
+  repartidor: Usuario;
+  zona: Zona_Geografica;
+  cupon: Cupon_Descuento;
   direccionEnvio: string;
   costoEnvioCalculado: number;
   total: number;
@@ -73,96 +73,96 @@ export type PedidoType = {
   creadoEn: Date;
 };
 
-export type CalificacionType = {
+export type Calificacion = {
   id: number;
   puntaje: number;
   comentario: string;
   creadoEn: Date;
-  pedido: PedidoType;
+  pedido: Pedido;
 };
 
-export type Carrito_CompraType = {
+export type Carrito_Compra = {
   id: number;
-  usuario: UsuarioType;
+  usuario: Usuario;
 };
 
-export type Detalle_CarritoType = {
+export type Detalle_Carrito = {
   id: number;
-  carrito: Carrito_CompraType;
-  producto: ProductoType;
+  carrito: Carrito_Compra;
+  producto: Producto;
   cantidad: number;
 };
 
-export type Orden_CompraType = {
+export type Orden_Compra = {
   id: number;
-  almacen: UsuarioType;
-  proveedor: ProveedorType;
+  almacen: Usuario;
+  proveedor: Proveedor;
   fechaCreacion: Date;
   estado: string;
 };
 
-export type Detalle_Orden_CompraType = {
+export type Detalle_Orden_Compra = {
   ordenCompraId: number;
   productoId: number;
-  ordenCompra: Orden_CompraType;
-  producto: ProductoType;
+  ordenCompra: Orden_Compra;
+  producto: Producto;
   cantidadSolicitada: number;
   precioUnitarioAcordado: number;
 };
 
-export type Detalle_PedidoType = {
+export type Detalle_Pedido = {
   pedidoId: number;
   productoId: number;
-  pedido: PedidoType;
-  producto: ProductoType;
+  pedido: Pedido;
+  producto: Producto;
   cantidad: number;
   precioUnitarioCongelado: number;
 };
 
-export type Venta_POSType = {
+export type Venta_POS = {
   id: number;
-  vendedor: UsuarioType;
+  vendedor: Usuario;
   total: number;
   creadoEn: Date;
 };
 
-export type Detalle_Venta_POSType = {
+export type Detalle_Venta_POS = {
   ventaPosId: number;
   productoId: number;
-  ventaPos: Venta_POSType;
-  producto: ProductoType;
+  ventaPos: Venta_POS;
+  producto: Producto;
   cantidad: number;
   precioUnitarioCongelado: number;
 };
 
-export type DevolucionType = {
+export type Devolucion = {
   id: number;
-  pedido: PedidoType;
-  ventaPos: Venta_POSType;
+  pedido: Pedido;
+  ventaPos: Venta_POS;
   motivo: string;
   estadoStockDevuelto: string;
   estado: string;
   fecha: Date;
 };
 
-export type InventarioType = {
+export type Inventario = {
   id: number;
-  producto: ProductoType;
+  producto: Producto;
   stockActual: number;
   umbralMinimo: number;
 };
 
-export type LoteType = {
+export type Lote = {
   id: number;
-  producto: ProductoType;
+  producto: Producto;
   fechaIngreso: Date;
   fechaVencimiento: Date;
   cantidad: number;
 };
 
-export type Suministro_ProductoType = {
+export type Suministro_Producto = {
   productoId: number;
   proveedorId: number;
-  producto: ProductoType;
-  proveedor: ProveedorType;
+  producto: Producto;
+  proveedor: Proveedor;
 };
