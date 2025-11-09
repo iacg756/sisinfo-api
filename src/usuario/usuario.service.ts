@@ -40,14 +40,14 @@ export class UsuarioService{
         if (!user) {
             throw new Error('Usuario no encontrado');
         }
-        const { password, newRol, ...Body } = body;
+        const { password, rolId, ...Body } = body;
         Object.assign(user,Body);
         if (password) {
             user.passwordHash = await this.hashingService.hash(password);
         }
     
-        if (newRol) {
-            const roleEntity = await this.rolRepository.findOne({ where: { nombre: newRol } });
+        if (rolId) {
+            const roleEntity = await this.rolRepository.findOne({ where: { id: rolId } });
             if (!roleEntity) {
                 throw new Error('Rol no encontrado');
             }

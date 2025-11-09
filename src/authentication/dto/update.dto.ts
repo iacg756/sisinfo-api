@@ -18,5 +18,5 @@ export class UpdateDto{
   @IsOptional()
   direccion?: string;
   @IsOptional()
-  newRol?:string;
+  rolId?:number;
 }
