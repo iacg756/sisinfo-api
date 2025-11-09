@@ -13,7 +13,7 @@ export class CategoriaController{
     }
     @Get()
     async getAll(){
-        return this.categoriaService.getAll();
+        return await this.categoriaService.getAll();
     }
     @Post()
     async createCategoria(@Body() body:CreateCategoria){

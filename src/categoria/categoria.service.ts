@@ -11,12 +11,16 @@ export class CategoriaService {
         private categoriaRepository: Repository<Categoria>,
     ) {}
 
-    getAll(){
-        return this.categoriaRepository.find();
+    async getAll(){
+        var found=await this.categoriaRepository.find();
+        if(found.length==0) throw new NotFoundException("No existen categorias");
+        return found
     }
 
-    getOne(id: number){
-        return this.categoriaRepository.findOneBy({ id });
+    async getOne(id: number){
+        const foundById = await this.categoriaRepository.findOneBy({ id });
+        if (!foundById) throw new NotFoundException(`Categoria no encontrada`);
+        return foundById;
     }
 
     async create(body:CreateCategoria){

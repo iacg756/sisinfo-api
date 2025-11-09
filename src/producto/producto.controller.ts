@@ -12,6 +12,12 @@ export class ProductoController{
         return await this.productoService.getAll()
     }
 
+    @Get("like/:search")
+    async getAllSearch(@Param('search') search: string) {
+      if (search) return this.productoService.searchByName(search);
+       return this.productoService.getAll();
+    }
+
     @Post()
     async createProducto(@Body() body:CreateProducto){
         return await this.productoService.create(body)
@@ -20,5 +26,10 @@ export class ProductoController{
     @Delete(':id')
     async deleteProducto(@Param('id') id:number){
         return await this.productoService.delete(id)
+    }
+
+    @Get(':id')
+    async getOne(@Param('id') id: number) {
+        return await this.productoService.getOne(id);
     }
 }

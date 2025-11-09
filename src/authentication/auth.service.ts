@@ -22,7 +22,7 @@ export class AuthService {
     const hashedPassword = await this.hashingService.hash(
       registerDto.password,
     );
-    const role = await this.rolRepository.findOne({ where: { nombre: "user" } });
+    const role = await this.rolRepository.findOne({ where: { nombre: "Cliente" } });
     var user = this.userRepository.create({
     ...registerDto,
       passwordHash: hashedPassword,
