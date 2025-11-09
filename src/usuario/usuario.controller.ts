@@ -1,6 +1,7 @@
-import { Controller, Delete, Get, Param, Put, Body } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Put, Body,Post } from '@nestjs/common';
 import { UsuarioService } from './usuario.service';
 import { UpdateDto } from 'src/authentication/dto/update.dto';
+import type { CreateUsuarioDto } from 'src/types';
 
 @Controller('usuario')
 export class UsuarioController {
@@ -11,11 +12,10 @@ export class UsuarioController {
     return this.userService.getAll();
   }
 
-  //@Post()
-  //async createUser(@Body() body: Partial<User>) {
-
-  //return this.userService.create(body);
-  //}
+  @Post()
+  async createUser(@Body() body: CreateUsuarioDto) {
+    return this.userService.create(body);
+  }
   
   @Put(':id')
   async update(@Param("id") id:number,@Body() body:UpdateDto ){

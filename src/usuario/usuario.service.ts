@@ -5,6 +5,7 @@ import {Usuario} from './entity/usuario.entity'
 import { UpdateDto } from 'src/authentication/dto/update.dto';
 import { HashingService } from 'src/common/hashing/hashing.service';
 import { Rol } from 'src/rol/entity/rol.entity';
+import { CreateUsuarioDto } from 'src/types';
 @Injectable()
 export class UsuarioService{
     constructor(
@@ -19,9 +20,15 @@ export class UsuarioService{
         return this.userRepository.find();
     }
 
-    async create(body:Partial<Usuario>){
-    const newUser = this.userRepository.create(body);
-    return await this.userRepository.save(newUser);
+    async create(body:CreateUsuarioDto){
+        const passwordHash = await this.hashingService.hash(body.password);
+        const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
+        var user = this.userRepository.create({
+        ...body,
+        passwordHash,
+        rol:rol==null? undefined:rol,
+        });
+        return await this.userRepository.save(user);
     }
 
     async delete(id: number){
