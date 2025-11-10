@@ -38,6 +38,7 @@ export class ProductoService{
             descripcion: body.descripcion,
             sku: generateSku(body.nombre),
             categoria: categoria,
+            estado_disponibilidad:body.disponibilidad,
         });        
         
         return await this.productoRepository.save(newProducto);

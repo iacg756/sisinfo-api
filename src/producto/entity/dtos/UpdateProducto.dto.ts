@@ -4,4 +4,5 @@ export class UpdateProducto{
   descripcion: string;
   precio: number;
   categoria: string;
+  disponibilidad:string;
 };

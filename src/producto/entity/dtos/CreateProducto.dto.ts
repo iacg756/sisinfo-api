@@ -10,4 +10,6 @@ export class CreateProducto {
   precio: number;
   @IsNotEmpty()
   categoria: string;
+  @IsNotEmpty()
+  disponibilidad:string;
 }
