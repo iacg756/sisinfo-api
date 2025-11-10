@@ -1,6 +1,6 @@
 import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 
-export class UpdateDto{
+export class UpdateUsuario{
   @IsOptional()
   @IsString()
   ci:string;

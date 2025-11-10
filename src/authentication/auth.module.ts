@@ -5,13 +5,19 @@ import { AuthController } from './auth.controller';
 import { UsuarioModule } from '../usuario/usuario.module';
 import { HashingService } from '../common/hashing/hashing.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Usuario } from 'src/usuario/entity/usuario.entity';
 import { Rol } from 'src/rol/entity/rol.entity';
+import { PassportModule } from '@nestjs/passport';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
     UsuarioModule,
-    TypeOrmModule.forFeature([Rol])
+    TypeOrmModule.forFeature([Rol]),
+    JwtModule.register({
+      secret: process.env.JWT_SECRET, 
+      signOptions: { expiresIn: '1h' },
+    }),
+    PassportModule,
   ],
 
   controllers: [AuthController],

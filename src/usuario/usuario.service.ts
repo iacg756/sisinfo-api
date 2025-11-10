@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {Usuario} from './entity/usuario.entity'
-import { UpdateDto } from 'src/authentication/dto/update.dto';
+import { UpdateUsuario } from 'src/usuario/entity/dtos/UpdateUsuario.dto';
 import { HashingService } from 'src/common/hashing/hashing.service';
 import { Rol } from 'src/rol/entity/rol.entity';
-import { CreateUsuarioDto } from 'src/types';
+import { CreateUsuario } from './entity/dtos/CreateUsuario.dto';
 @Injectable()
 export class UsuarioService{
     constructor(
@@ -20,22 +20,24 @@ export class UsuarioService{
         return this.userRepository.find();
     }
 
-    async create(body:CreateUsuarioDto){
-        const passwordHash = await this.hashingService.hash(body.password);
+    async create(body:CreateUsuario){
+        const Hash = await this.hashingService.hash(body.password);
         const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
         var user = this.userRepository.create({
         ...body,
-        passwordHash,
+        passwordHash:Hash,
         rol:rol==null? undefined:rol,
         });
-        return await this.userRepository.save(user);
+        await this.userRepository.save(user);
+        const { passwordHash, ...result } = user;
+        return result;
     }
 
     async delete(id: number){
         return await this.userRepository.delete(id);
     }
 
-    async update(id:number,body:UpdateDto){
+    async update(id:number,body:UpdateUsuario){
         var user = await this.userRepository.findOne({ where: { id } });
         if (!user) {
             throw new Error('Usuario no encontrado');
@@ -54,7 +56,9 @@ export class UsuarioService{
             user.rol = roleEntity;
         }
     
-        return await this.userRepository.save(user);
+        await this.userRepository.save(user);
+        const { passwordHash, ...result } = user;
+        return result;
     }
 }
 

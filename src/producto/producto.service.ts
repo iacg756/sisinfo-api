@@ -5,6 +5,7 @@ import { Producto } from './entity/producto.entity';
 import { CreateProducto } from "./entity/dtos/CreateProducto.dto";
 import { generateSku } from 'src/common/sku';
 import { Categoria } from 'src/categoria/entity/categoria.entity';
+import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 
 @Injectable()
 export class ProductoService{
@@ -62,5 +63,17 @@ export class ProductoService{
         throw new NotFoundException(`No se encontró ningun producto con nombre que contenga ${search}`)
        }
        return productos;
+    }
+
+    async update(id:number,body:UpdateProducto){
+        var producto = await this.productoRepository.findOneBy({id})
+        if (!producto) throw new NotFoundException('Producto no encontrado');
+        const {categoria,...prod}=body;
+        Object.assign(producto,prod);
+        var cat=await this.categoriaRepository.findOne({where:{nombre:categoria}});
+        if(!cat) throw new NotFoundException('Categoria no encontrada');
+        producto.categoria=cat;
+       await this.categoriaRepository.update(id, producto);
+       return this.getOne(id); 
     }
 }
