@@ -18,7 +18,6 @@ export class ProductoService{
 
     async getAll(){
         var found=await this.productoRepository.find();
-        if(found.length==0) throw new NotFoundException("No existen productos");
         return found
     }
 

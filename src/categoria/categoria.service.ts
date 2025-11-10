@@ -13,7 +13,6 @@ export class CategoriaService {
 
     async getAll(){
         var found=await this.categoriaRepository.find();
-        if(found.length==0) throw new NotFoundException("No existen categorias");
         return found
     }
 
