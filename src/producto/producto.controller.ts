@@ -1,41 +1,48 @@
-import { Controller, Get, Post, Body , Param, Delete, Put} from "@nestjs/common";
-import { CreateProducto } from "./entity/dtos/CreateProducto.dto";
-import {ProductoService} from "./producto.service"
-import {UpdateProducto} from "./entity/dtos/UpdateProducto.dto"
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+} from '@nestjs/common';
+import { CreateProducto } from './entity/dtos/CreateProducto.dto';
+import { ProductoService } from './producto.service';
+import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 
 @Controller('producto')
-export class ProductoController{
-    
-    constructor(private readonly productoService:ProductoService){}
+export class ProductoController {
+  constructor(private readonly productoService: ProductoService) {}
 
-    @Get()
-    async getAll(){
-        return await this.productoService.getAll()
-    }
+  @Get()
+  async getAll() {
+    return await this.productoService.getAll();
+  }
 
-    @Get("like/:search")
-    async getAllSearch(@Param('search') search: string) {
-      if (search) return this.productoService.searchByName(search);
-       return this.productoService.getAll();
-    }
+  @Get('like/:search')
+  async getAllSearch(@Param('search') search: string) {
+    if (search) return this.productoService.searchByName(search);
+    return this.productoService.getAll();
+  }
 
-    @Post()
-    async createProducto(@Body() body:CreateProducto){
-        return await this.productoService.create(body)
-    }
+  @Post()
+  async createProducto(@Body() body: CreateProducto) {
+    return await this.productoService.create(body);
+  }
 
-    @Delete(':id')
-    async deleteProducto(@Param('id') id:number){
-        return await this.productoService.delete(id)
-    }
+  @Delete(':id')
+  async deleteProducto(@Param('id') id: number) {
+    return await this.productoService.delete(id);
+  }
 
-    @Get(':id')
-    async getOne(@Param('id') id: number) {
-        return await this.productoService.getOne(id);
-    }
+  @Get(':id')
+  async getOne(@Param('id') id: number) {
+    return await this.productoService.getOne(id);
+  }
 
-    @Put(":id")
-    async updateProducto(@Param("id") id:number, @Body() body:UpdateProducto){
-        return await this.productoService.update(id,body);
-    }
+  @Put(':id')
+  async updateProducto(@Param('id') id: number, @Body() body: UpdateProducto) {
+    return await this.productoService.update(id, body);
+  }
 }

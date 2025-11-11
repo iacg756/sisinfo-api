@@ -16,7 +16,6 @@ import { Carrito_Compra } from './carrito_compra/entity/carrito_compra.entity';
 import { Detalle_Carrito } from './detalle_carrito/entity/detalle_carrito.entity';
 import { Devolucion } from './devolucion/entity/devolucion.entity';
 import { Lote } from './lote/entity/lote.entity';
-import { Inventario } from './inventario/entity/inventario.entity';
 import { Producto } from './producto/entity/producto.entity';
 import { Cupon_Descuento } from './cupon_descuento/entity/cupon_descuento.entity';
 import { Zona_Geografica } from './zona_geografica/entity/zona_geografica.entity';
@@ -51,7 +50,6 @@ import { LoteModule } from './lote/lote.module';
         Zona_Geografica,
         Cupon_Descuento,
         Producto,
-        Inventario,
         Lote,
         Carrito_Compra,
         Orden_Compra,
@@ -67,7 +65,7 @@ import { LoteModule } from './lote/lote.module';
       ],
     }),
     AuthModule,
-    ProductoModule,
+    LoteModule,
     CategoriaModule,
     RolModule,
     LoteModule,

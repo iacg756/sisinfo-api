@@ -6,7 +6,7 @@ export class Lote {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Producto)
+  @ManyToOne(() => Producto,{eager:true})
   @JoinColumn({ name: 'producto_id' })
   producto: Producto;
 
@@ -22,4 +22,6 @@ export class Lote {
   @Column({ default: false })
   esta_vencido: boolean; // true si el lote ya venció
   
+  @Column()
+  codigoLote:string;
 }
