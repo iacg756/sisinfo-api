@@ -7,7 +7,7 @@ export class Producto {
   id: number;
 
   @Column({ length: 100, unique: true })
-  sku: string;
+  codigoDeBarras: string;
 
   @Column({ length: 255 })
   nombre: string;
@@ -27,4 +27,10 @@ export class Producto {
   @ManyToOne(() => Categoria, { eager: true })
   @JoinColumn({ name: 'categoria_id' })
   categoria: Categoria;
+
+  @Column({ name: 'stock_actual', type: 'int', default: 0 })
+  stockActual: number;
+
+  @Column({ name: 'umbral_minimo', type: 'int', default: 10 })
+  umbralMinimo: number;
 }

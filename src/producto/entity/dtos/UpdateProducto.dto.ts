@@ -1,7 +1,8 @@
 export class UpdateProducto {
   nombre: string;
+  codigoDeBarras: string;
   descripcion: string;
   precio: number;
-  categoria: string;
+  categoria: number;
   estado_disponibilidad: string;
 }

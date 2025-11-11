@@ -6,7 +6,7 @@ export class Lote {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Producto)
+  @ManyToOne(() => Producto,{eager:true})
   @JoinColumn({ name: 'producto_id' })
   producto: Producto;
 
@@ -18,4 +18,7 @@ export class Lote {
 
   @Column({ type: 'int' })
   cantidad: number;
+
+  @Column()
+  codigoLote:string;
 }

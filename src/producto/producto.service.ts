@@ -22,23 +22,19 @@ export class ProductoService {
   }
 
   async create(body: CreateProducto) {
-    const categoria = await this.categoriaRepository.findOneBy({
-      nombre: body.categoria,
-    });
+    const categoria = await this.categoriaRepository.findOneBy({id:body.categoria});
 
-    if (!categoria) {
-      throw new NotFoundException(
-        `La categoría con nombre '${body.categoria}' no existe.`,
-      );
-    }
-
+    if (!categoria) throw new NotFoundException('Categoria inexistente');
+  
     const newProducto = this.productoRepository.create({
       nombre: body.nombre,
       precio: body.precio,
       descripcion: body.descripcion,
-      sku: generateSku(body.nombre),
+      codigoDeBarras:body.codigoDeBarras,
       categoria: categoria,
       estado_disponibilidad: body.estado_disponibilidad,
+      stockActual:body.stockActual,
+      umbralMinimo:body.umbralMinimo,
     });
 
     return await this.productoRepository.save(newProducto);
@@ -73,13 +69,11 @@ export class ProductoService {
   async update(id: number, body: UpdateProducto) {
     const producto = await this.productoRepository.findOneBy({ id });
     if (!producto) throw new NotFoundException('Producto no encontrado');
-    const { categoria, ...prod } = body;
+    const {categoria, ...prod } = body;
     Object.assign(producto, prod);
-    const cat = await this.categoriaRepository.findOne({
-      where: { nombre: categoria },
-    });
+    const cat = await this.categoriaRepository.findOne({where: { id: categoria }});
     if (!cat) throw new NotFoundException('Categoria no encontrada');
-    producto.sku=generateSku(producto.nombre)
+    
     producto.categoria = cat;
     await this.productoRepository.update(id, producto);
     return this.getOne(id);
