@@ -79,6 +79,7 @@ export class ProductoService {
       where: { nombre: categoria },
     });
     if (!cat) throw new NotFoundException('Categoria no encontrada');
+    producto.sku=generateSku(producto.nombre)
     producto.categoria = cat;
     await this.productoRepository.update(id, producto);
     return this.getOne(id);

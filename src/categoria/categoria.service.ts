@@ -12,7 +12,7 @@ export class CategoriaService {
     ) {}
 
     async getAll(){
-        var found=await this.categoriaRepository.find();
+        const found=await this.categoriaRepository.find();
         return found
     }
 
