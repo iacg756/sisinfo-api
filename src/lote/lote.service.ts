@@ -99,7 +99,8 @@ export class LoteService {
             cantidad:body.cantidad,
             producto,
         });
-        
+        producto.stock=producto.stock+body.cantidad;
+        await this.productoRepository.save(producto);
         return await this.loteRepository.save(lote);
       }
 }
