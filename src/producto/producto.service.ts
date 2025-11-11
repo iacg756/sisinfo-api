@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Producto } from './entity/producto.entity';
 import { CreateProducto } from './entity/dtos/CreateProducto.dto';
-import { generateSku } from 'src/common/sku';
 import { Categoria } from 'src/categoria/entity/categoria.entity';
 import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 
@@ -22,19 +21,21 @@ export class ProductoService {
   }
 
   async create(body: CreateProducto) {
-    const categoria = await this.categoriaRepository.findOneBy({id:body.categoria});
+    const categoria = await this.categoriaRepository.findOneBy({
+      id: body.categoriaId,
+    });
 
     if (!categoria) throw new NotFoundException('Categoria inexistente');
-  
+
     const newProducto = this.productoRepository.create({
       nombre: body.nombre,
       precio: body.precio,
       descripcion: body.descripcion,
-      codigoDeBarras:body.codigoDeBarras,
+      codigo: body.codigo,
       categoria: categoria,
       estado_disponibilidad: body.estado_disponibilidad,
-      stockActual:body.stockActual,
-      umbralMinimo:body.umbralMinimo,
+      stock: body.stock,
+      umbral_minimo: body.umbral_minimo,
     });
 
     return await this.productoRepository.save(newProducto);
@@ -69,11 +70,13 @@ export class ProductoService {
   async update(id: number, body: UpdateProducto) {
     const producto = await this.productoRepository.findOneBy({ id });
     if (!producto) throw new NotFoundException('Producto no encontrado');
-    const {categoria, ...prod } = body;
+    const { categoriaId, ...prod } = body;
     Object.assign(producto, prod);
-    const cat = await this.categoriaRepository.findOne({where: { id: categoria }});
+    const cat = await this.categoriaRepository.findOne({
+      where: { id: categoriaId },
+    });
     if (!cat) throw new NotFoundException('Categoria no encontrada');
-    
+
     producto.categoria = cat;
     await this.productoRepository.update(id, producto);
     return this.getOne(id);
