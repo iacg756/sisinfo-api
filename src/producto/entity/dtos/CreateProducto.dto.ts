@@ -1,4 +1,4 @@
-import { IsString,IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty } from 'class-validator';
 
 export class CreateProducto {
   @IsString()
@@ -11,5 +11,5 @@ export class CreateProducto {
   @IsNotEmpty()
   categoria: string;
   @IsNotEmpty()
-  disponibilidad:string;
+  estado_disponibilidad: string;
 }
