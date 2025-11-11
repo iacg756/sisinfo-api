@@ -1,10 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, Repository } from 'typeorm';
 import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
 @Injectable()
-export class ProductoService {
+export class LoteService {
   constructor(
     @InjectRepository(Lote)
     private loteRepository: Repository<Lote>,
@@ -15,7 +15,7 @@ export class ProductoService {
     return lotes;
  }
 
- async procesarProdcutosVencidos(){
+ async procesarProductosVencidos(){
     const hoy =new Date();
     const lotes= await this.loteRepository.find({
         where:{fechaVencimiento:LessThan(hoy),estado:'OK'},
