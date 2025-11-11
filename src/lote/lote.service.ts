@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, Repository,Between } from 'typeorm';
 import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
-import { CreateLoteDto } from './entity/dtos/CreateLote.dto';
+import { CreateLote } from './entity/dtos/CreateLote.dto';
 import { loadEnvFile } from 'process';
 @Injectable()
 export class LoteService {
@@ -85,19 +85,16 @@ export class LoteService {
     };
   }
 
-   async create(body:CreateLoteDto){
-    const producto = await this.productoRepository.findOneBy({
-          id: body.producto_id,
-        });
+   async create(body:CreateLote){
+    const producto = await this.productoRepository.findOneBy({id: body.producto_id,});
     
         if (!producto) {
-          throw new NotFoundException(
-            `El producto con ID '${body.producto_id}' no existe.`,
+          throw new NotFoundException(`El producto con ID '${body.producto_id}' no existe.`,
           );
         }
 
         const lote = this.loteRepository.create({
-            fechaIngreso: body.fechaIngreso,
+            codigoLote:body.codigoLote,
             fechaVencimiento:body.fechaVencimiento,
             cantidad:body.cantidad,
             producto,
