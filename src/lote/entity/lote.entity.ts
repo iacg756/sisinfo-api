@@ -22,6 +22,4 @@ export class Lote {
   @Column({ default: false })
   esta_vencido: boolean; // true si el lote ya venció
   
-  @Column({ type: 'int' ,default:0})
-  cantidad_vencida: number;
 }

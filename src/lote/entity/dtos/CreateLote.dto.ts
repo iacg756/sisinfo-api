@@ -11,9 +11,7 @@ export class CreateLoteDto {
   @IsDateString()
   fechaVencimiento: Date;
 
-
   @IsInt()
   @IsNotEmpty()
   cantidad: number;
-
 }

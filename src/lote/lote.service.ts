@@ -25,8 +25,6 @@ export class LoteService {
         const fechaVenc = new Date(lote.fechaVencimiento);
         if(fechaVenc<=hoy){
             lote.esta_vencido=true;
-            lote.cantidad_vencida=lote.cantidad;//guardamos la cantidad vencida
-            lote.cantidad=0;//excluye del stock vendible
             await this.loteRepository.save(lote);
             lotesVencidos.push(lote);
         }
@@ -38,7 +36,6 @@ export class LoteService {
     const hoy = new Date();
     const fechaLimite = new Date();
     fechaLimite.setDate(fechaLimite.getDate() + 7);
-
 
     const lotes = await this.loteRepository.find({
       where: {
@@ -82,7 +79,6 @@ export class LoteService {
       ...lote,
       dias_restantes: Math.ceil((lote.fechaVencimiento.getTime() - hoy.getTime()) / MS_POR_DIA),
     }));
-
     return {
       message: `${lotes.length} lotes próximos a vencer`,
       lotes:lotesConDias,
@@ -99,7 +95,7 @@ export class LoteService {
             `El producto con ID '${body.producto_id}' no existe.`,
           );
         }
-        
+
         const lote = this.loteRepository.create({
             fechaIngreso: body.fechaIngreso,
             fechaVencimiento:body.fechaVencimiento,
