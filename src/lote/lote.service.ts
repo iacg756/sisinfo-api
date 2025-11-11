@@ -17,6 +17,7 @@ export class LoteService{
         return await this.loteRepository.find();
     }
     async createLote(body:CreateLote){
+        if(body.cantidad<1) throw new Error('Cantidad del lote negativa');
         const producto=await this.productoRepository.findOneBy({id:body.productoId})
         if(!producto) throw new NotFoundException('Producto no registrado');
         producto.stockActual=producto.stockActual+body.cantidad;

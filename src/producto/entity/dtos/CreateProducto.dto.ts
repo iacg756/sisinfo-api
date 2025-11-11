@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty,IsInt,IsPositive, Min } from 'class-validator';
 
 export class CreateProducto {
   @IsString()
@@ -11,14 +11,24 @@ export class CreateProducto {
   @IsString()
   descripcion: string;
   @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  @IsPositive()
   precio: number;
   @IsNotEmpty()
-  @IsString()
+  @IsInt()
+  @IsPositive()
   categoria: number;
   @IsNotEmpty()
   estado_disponibilidad: string;
   @IsNotEmpty()
+  @IsInt()
+  @Min(0)
+  @IsPositive()
   stockActual: number;
-   @IsNotEmpty()
+  @IsNotEmpty()
+  @IsInt()
+  @Min(0)
+  @IsPositive()
   umbralMinimo: number;
 }
