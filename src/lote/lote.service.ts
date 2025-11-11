@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThan, Repository } from 'typeorm';
+import { LessThan, Repository,Between } from 'typeorm';
 import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
 @Injectable()
@@ -13,32 +13,45 @@ export class LoteService {
  async procesarProductosVencidos(){
     const hoy =new Date();
     const lotes= await this.loteRepository.find({
-        where:{fechaVencimiento:LessThan(hoy),estaVencido:false},
+        where:{
+            fechaVencimiento:LessThan(hoy),
+            estaVencido:false
+        },
         relations:['producto'],
     });
 
-    for (const lote of lotes){
-        lote.estaVencido=true;
-        await this.loteRepository.save(lote);
+    if (lotes.length > 0) {
+      lotes.forEach(lote => {
+        lote.estaVencido = true;
+        lote.stockVencido=true;
+    });
+    await this.loteRepository.save(lotes); 
     }
 
     return {message:`${lotes.length} lotes marcados como vencidos`, lotes };
  }
 
  async generarAlertasVencimiento(diasAntes=7){
-    const limite =new Date();
-    limite.setDate(limite.getDate()+diasAntes);
+    const fechaLimite = new Date();
+    fechaLimite.setDate(fechaLimite.getDate() + diasAntes);
 
-    const lotes= await this.loteRepository.find({
-        where:{fechaVencimiento:LessThan(limite),estaVencido:false},
-        relations:['producto'],
+    const lotes = await this.loteRepository.find({
+      where: {
+        fechaVencimiento: LessThan(fechaLimite),
+        estaVencido: false,
+        alertaGenerada: false,
+      },
+      relations: ['producto'],
     });
 
-    const lotesConAlerta=lotes.map((lote)=>({
-        ...lote,
-        alerta: 'por vencer',
-    }));
-    return { message: `${lotes.length} lotes próximos a vencer`, lotes: lotesConAlerta };
+    if (lotes.length > 0) {
+      lotes.forEach(lote => (lote.alertaGenerada = true));
+      await this.loteRepository.save(lotes); // batch update
+      // Aquí se podrían enviar emails o logs de alerta
+    }
+    return {
+      message: `${lotes.length} lotes próximos a vencer`,lotes,
+    };
  }
 
   async getAll() {
@@ -53,12 +66,27 @@ export class LoteService {
     });
  }
   async listarLotesProximosVencer(diasAntes = 7) {
-    const limite = new Date();
-    limite.setDate(limite.getDate() + diasAntes);
+    const hoy = new Date();
+    const fechaLimite = new Date();
+    fechaLimite.setDate(fechaLimite.getDate() + diasAntes);
 
-    return this.loteRepository.find({
-      where: {fechaVencimiento: LessThan(limite),estaVencido: false,},
+    const lotes = await this.loteRepository.find({
+      where: {
+        fechaVencimiento: LessThan(fechaLimite),
+        estaVencido: false,
+      },
       relations: ['producto'],
     });
+    // Agregar los días restantes a cada lote
+    const MS_POR_DIA = 1000 * 60 * 60 * 24;
+    const lotesConDias = lotes.map(lote => ({
+      ...lote,
+      diasRestantes: Math.ceil((lote.fechaVencimiento.getTime() - hoy.getTime()) / MS_POR_DIA),
+    }));
+
+    return {
+      message: `${lotes.length} lotes próximos a vencer`,
+      lotes:lotesConDias,
+    };
   }
 }

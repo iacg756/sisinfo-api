@@ -27,6 +27,7 @@ import { Calificacion } from './calificacion/entity/calificacion.entity';
 import { ProductoModule } from './producto/producto.module';
 import { CategoriaModule } from './categoria/categoria.module';
 import { RolModule } from './rol/rol.module';
+import { LoteModule } from './lote/lote.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -69,6 +70,7 @@ import { RolModule } from './rol/rol.module';
     ProductoModule,
     CategoriaModule,
     RolModule,
+    LoteModule,
     
   ],
   controllers: [AppController],
