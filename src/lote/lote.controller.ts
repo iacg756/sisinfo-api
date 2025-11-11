@@ -1,5 +1,6 @@
-import { Controller, Get, Post,Query } from '@nestjs/common';
+import { Controller, Get, Post,Query ,Body} from '@nestjs/common';
 import { LoteService } from './lote.service';
+import { CreateLoteDto } from './entity/dtos/CreateLote.dto';
 
 @Controller('lotes')
 export class LoteController {
@@ -7,7 +8,12 @@ export class LoteController {
     private readonly loteService: LoteService
   ) {}
 
-  @Post('procesar-vencidos')//marca vencidos
+  @Post('crearlote')
+  async createLote(@Body() body:CreateLoteDto){ 
+    return await this.loteService.create(body)
+  }
+  
+  @Post('procesarvencidos')//marca vencidos
   async procesarlotesvencidos() {
     return this.loteService.actualizarVencidos();
   }
@@ -27,9 +33,11 @@ export class LoteController {
     return this.loteService.getLotesVencidos(); 
   }
 
-  @Get('proximos-vencer')//lotes proximos a vencer
+  @Get('proximosvencer')//lotes proximos a vencer
   async getProximosVencer(@Query('diasAntes') diasAntes?: string) {
     const dias = diasAntes ? parseInt(diasAntes, 10) : 7;
     return this.loteService.getLotesProximosaVencer(dias);
   }
+
+  
 }

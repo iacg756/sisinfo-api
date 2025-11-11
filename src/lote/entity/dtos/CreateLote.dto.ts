@@ -1,24 +1,19 @@
 import { IsDateString,IsInt, IsNotEmpty,IsOptional,IsBoolean } from 'class-validator';
 
-export class CreateProducto {
+export class CreateLoteDto {
   @IsNotEmpty()
-  productoId: number; // id del producto asociado
+  producto_id: number; // id del producto asociado
 
   @IsDateString()
-  fechaIngreso: string;
+  fechaIngreso: Date;
 
+  @IsNotEmpty()
   @IsDateString()
-  fechaVencimiento: string;
+  fechaVencimiento: Date;
+
 
   @IsInt()
   @IsNotEmpty()
   cantidad: number;
 
-  @IsOptional()
-  @IsBoolean()
-  estaVencido?: boolean;
-
-  @IsOptional()
-  @IsInt()
-  cantidadVencida?: number;
 }
