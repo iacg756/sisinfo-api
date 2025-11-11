@@ -1,18 +1,18 @@
 import { Entity, Column, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { Venta_POS } from '../../venta_pos/entity/VentaPos.entity';
+import { VentaPos } from '../../VentaPos/entity/VentaPos.entity';
 import { Producto } from '../../producto/entity/producto.entity';
 
 @Entity()
-export class Detalle_Venta_POS {
+export class DetalleVentaPos {
   @PrimaryColumn({ name: 'venta_pos_id' })
   ventaPosId: number;
 
   @PrimaryColumn({ name: 'producto_id' })
   productoId: number;
 
-  @ManyToOne(() => Venta_POS)
+  @ManyToOne(() => VentaPos)
   @JoinColumn({ name: 'venta_pos_id' })
-  ventaPos: Venta_POS;
+  ventaPos: VentaPos;
 
   @ManyToOne(() => Producto)
   @JoinColumn({ name: 'producto_id' })

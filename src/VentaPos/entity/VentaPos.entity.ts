@@ -8,10 +8,10 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Usuario } from '../../usuario/entity/usuario.entity';
-import { Detalle_Venta_POS } from 'src/detalle_venta_pos/entity/detalle_venta_pos.entity';
+import { DetalleVentaPos} from 'src/DetalleVentaPos/entity/DetalleVentaPos.entity';
 
 @Entity()
-export class Venta_POS {
+export class VentaPos {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -25,6 +25,6 @@ export class Venta_POS {
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creadoEn: Date;
 
-  @OneToMany(() => Detalle_Venta_POS, (detalle) => detalle.ventaPos)
-  detalles: Detalle_Venta_POS[];
+  @OneToMany(() => DetalleVentaPos, (detalle) => detalle.ventaPos)
+  detalles: DetalleVentaPos[];
 }

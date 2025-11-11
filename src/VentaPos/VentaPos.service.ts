@@ -4,9 +4,9 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
-import { Venta_POS } from './entity/VentaPos.entity';
-import { Detalle_Venta_POS } from 'src/detalle_venta_pos/entity/detalle_venta_pos.entity';
+import { DataSource, EntityManager, Repository } from 'typeorm';
+import { VentaPos } from './entity/VentaPos.entity';
+import { DetalleVentaPos } from 'src/DetalleVentaPos/entity/DetalleVentaPos.entity';
 import { Producto } from 'src/producto/entity/producto.entity';
 import { Usuario } from 'src/usuario/entity/usuario.entity';
 import { CreateVentaPosDto } from './entity/dto/CreateVentaPos.dto';
@@ -15,10 +15,10 @@ import { UpdateVentaPosDto } from './entity/dto/UpdateVentaPos.dto';
 @Injectable()
 export class VentaPosService {
   constructor(
-    @InjectRepository(Venta_POS)
-    private ventaPosRepository: Repository<Venta_POS>,
-    @InjectRepository(Detalle_Venta_POS)
-    private detalleVentaPosRepository: Repository<Detalle_Venta_POS>,
+    @InjectRepository(VentaPos)
+    private ventaPosRepository: Repository<VentaPos>,
+    @InjectRepository(DetalleVentaPos)
+    private detalleVentaPosRepository: Repository<DetalleVentaPos>,
     @InjectRepository(Producto)
     private productoRepository: Repository<Producto>,
     @InjectRepository(Usuario)
@@ -34,74 +34,66 @@ export class VentaPosService {
   }
 
   async create(body: CreateVentaPosDto) {
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      const vendedor = await queryRunner.manager.findOneBy(Usuario, {
-        id: body.vendedor_id,
-      });
-      if (!vendedor) {
-        throw new NotFoundException(
-          `Vendedor con ID ${body.vendedor_id} no encontrado`,
-        );
-      }
-
-      const nuevaVenta = this.ventaPosRepository.create({
-        vendedor: vendedor,
-        total: 0,
-      });
-      const ventaGuardada = await queryRunner.manager.save(nuevaVenta);
-
-      let totalCalculado = 0;
-      const detallesAGuardar: Detalle_Venta_POS[] = [];
-
-      for (const detalleDto of body.detalles) {
-        const producto = await queryRunner.manager.findOneBy(Producto, {
-          id: detalleDto.producto_id,
+    return this.dataSource.transaction(
+      async (entityManager: EntityManager) => {
+        const vendedor = await entityManager.findOneBy(Usuario, {
+          id: body.vendedor_id,
         });
-        if (!producto) {
+        if (!vendedor) {
           throw new NotFoundException(
-            `Producto con ID ${detalleDto.producto_id} no encontrado`,
+            `Vendedor con ID ${body.vendedor_id} no encontrado`,
           );
         }
 
-        if (producto.stock < detalleDto.cantidad) {
-          throw new BadRequestException(
-            `Stock insuficiente para "${producto.nombre}". Stock actual: ${producto.stock}`,
-          );
-        }
-        producto.stock -= detalleDto.cantidad;
-        await queryRunner.manager.save(producto);
-
-        const precioCongelado = producto.precio;
-        totalCalculado += precioCongelado * detalleDto.cantidad;
-
-        const nuevoDetalle = this.detalleVentaPosRepository.create({
-          ventaPos: ventaGuardada,
-          producto: producto,
-          cantidad: detalleDto.cantidad,
-          precioUnitarioCongelado: precioCongelado,
-          ventaPosId: ventaGuardada.id,
-          productoId: producto.id,
+        const nuevaVenta = entityManager.create(VentaPos, {
+          vendedor: vendedor,
+          total: 0,
         });
-        detallesAGuardar.push(nuevoDetalle);
-      }
+        const ventaGuardada = await entityManager.save(nuevaVenta);
 
-      await queryRunner.manager.save(detallesAGuardar);
+        let totalCalculado = 0;
+        const detallesAGuardar: DetalleVentaPos[] = [];
 
-      ventaGuardada.total = totalCalculado;
-      await queryRunner.manager.save(ventaGuardada);
+        for (const detalleDto of body.detalles) {
+          const producto = await entityManager.findOneBy(Producto, {
+            id: detalleDto.producto_id,
+          });
+          if (!producto) {
+            throw new NotFoundException(
+              `Producto con ID ${detalleDto.producto_id} no encontrado`,
+            );
+          }
 
-      await queryRunner.commitTransaction();
-      return { ...ventaGuardada, detalles: detallesAGuardar };
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      throw error;
-    } finally {
-      await queryRunner.release();
-    }
+          if (producto.stock < detalleDto.cantidad) {
+            throw new BadRequestException(
+              `Stock insuficiente para "${producto.nombre}". Stock actual: ${producto.stock}`,
+            );
+          }
+          producto.stock -= detalleDto.cantidad;
+          await entityManager.save(producto);
+
+          const precioCongelado = producto.precio;
+          totalCalculado += precioCongelado * detalleDto.cantidad;
+
+          const nuevoDetalle = entityManager.create(DetalleVentaPos, {
+            ventaPos: ventaGuardada,
+            producto: producto,
+            cantidad: detalleDto.cantidad,
+            precioUnitarioCongelado: precioCongelado,
+            ventaPosId: ventaGuardada.id,
+            productoId: producto.id,
+          });
+          detallesAGuardar.push(nuevoDetalle);
+        }
+
+        await entityManager.save(detallesAGuardar);
+
+        ventaGuardada.total = totalCalculado;
+        await entityManager.save(ventaGuardada);
+
+        return { ...ventaGuardada, detalles: detallesAGuardar };
+      },
+    );
   }
 
   async delete(id: number) {
@@ -155,6 +147,6 @@ export class VentaPosService {
     }
 
     await this.ventaPosRepository.save(venta);
-    return this.getOne(id)
+    return this.getOne(id);
   }
 }

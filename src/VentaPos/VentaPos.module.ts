@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Venta_POS } from './entity/VentaPos.entity';
-import { Detalle_Venta_POS } from 'src/detalle_venta_pos/entity/detalle_venta_pos.entity';
+import { VentaPos } from './entity/VentaPos.entity';
+import { DetalleVentaPos } from 'src/DetalleVentaPos/entity/DetalleVentaPos.entity';
 import { Producto } from 'src/producto/entity/producto.entity';
 import { Usuario } from 'src/usuario/entity/usuario.entity';
 import { VentaPosService } from './VentaPos.service';
@@ -10,8 +10,8 @@ import { VentaPosController } from './VentaPos.controller';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      Venta_POS,
-      Detalle_Venta_POS,
+      VentaPos,
+      DetalleVentaPos,
       Producto,
       Usuario,
     ]),
