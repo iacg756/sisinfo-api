@@ -1,4 +1,4 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Post,Query } from '@nestjs/common';
 import { LoteService } from './lote.service';
 
 @Controller('lotes')
@@ -17,5 +17,15 @@ export class LoteController {
   @Get()
   async getAll() {
     return this.loteService.getAll();
+  }
+
+  @Get('vencidos')
+  async getVencidos() {
+    return this.loteService.listarLotesVencidos(); 
+  }
+
+  @Get('proximos-vencer')
+  async getProximosVencer(@Query('diasAntes') diasAntes?: number) {
+    return this.loteService.listarLotesProximosVencer(diasAntes || 7);
   }
 }

@@ -9,21 +9,16 @@ export class LoteService {
     @InjectRepository(Lote)
     private loteRepository: Repository<Lote>,
   ) {}
- 
- async getAll() {
-    const lotes = await this.loteRepository.find({ relations: ['producto'] });
-    return lotes;
- }
 
  async procesarProductosVencidos(){
     const hoy =new Date();
     const lotes= await this.loteRepository.find({
-        where:{fechaVencimiento:LessThan(hoy),estado:'OK'},
+        where:{fechaVencimiento:LessThan(hoy),estaVencido:false},
         relations:['producto'],
     });
 
     for (const lote of lotes){
-        lote.estado='VENCIDO';
+        lote.estaVencido=true;
         await this.loteRepository.save(lote);
     }
 
@@ -35,7 +30,7 @@ export class LoteService {
     limite.setDate(limite.getDate()+diasAntes);
 
     const lotes= await this.loteRepository.find({
-        where:{fechaVencimiento:LessThan(limite),estado:'OK'},
+        where:{fechaVencimiento:LessThan(limite),estaVencido:false},
         relations:['producto'],
     });
 
@@ -45,4 +40,25 @@ export class LoteService {
     }));
     return { message: `${lotes.length} lotes próximos a vencer`, lotes: lotesConAlerta };
  }
+
+  async getAll() {
+    const lotes = await this.loteRepository.find({ relations: ['producto'] });
+    return lotes;
+ }
+
+ async listarLotesVencidos(){
+    return this.loteRepository.find({
+      where: { estaVencido: true },
+      relations: ['producto'],
+    });
+ }
+  async listarLotesProximosVencer(diasAntes = 7) {
+    const limite = new Date();
+    limite.setDate(limite.getDate() + diasAntes);
+
+    return this.loteRepository.find({
+      where: {fechaVencimiento: LessThan(limite),estaVencido: false,},
+      relations: ['producto'],
+    });
+  }
 }
