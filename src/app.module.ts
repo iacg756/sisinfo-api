@@ -68,6 +68,7 @@ import { LoteModule } from './lote/lote.module';
     LoteModule,
     CategoriaModule,
     RolModule,
+    LoteModule,
     
   ],
   controllers: [AppController],
