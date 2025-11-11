@@ -10,7 +10,7 @@ import { Detalle_Venta_POS } from './detalle_venta_pos/entity/detalle_venta_pos.
 import { Detalle_Orden_Compra } from './detalle_orden_compra/entity/detalle_orden_compra.entity';
 import { Suministro_Producto } from './suministro_producto/entity/suministro_producto.entity';
 import { Orden_Compra } from './orden_compra/entity/orden_compra.entity';
-import { Venta_POS } from './venta_pos/entity/venta_pos.entity';
+import { Venta_POS } from './venta_pos/entity/VentaPos.entity';
 import { Pedido } from './pedido/entity/pedido.entity';
 import { Carrito_Compra } from './carrito_compra/entity/carrito_compra.entity';
 import { Detalle_Carrito } from './detalle_carrito/entity/detalle_carrito.entity';

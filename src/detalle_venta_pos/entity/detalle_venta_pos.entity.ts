@@ -1,5 +1,5 @@
 import { Entity, Column, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { Venta_POS } from '../../venta_pos/entity/venta_pos.entity';
+import { Venta_POS } from '../../venta_pos/entity/VentaPos.entity';
 import { Producto } from '../../producto/entity/producto.entity';
 
 @Entity()

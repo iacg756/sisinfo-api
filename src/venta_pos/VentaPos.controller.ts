@@ -8,8 +8,8 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { VentaPosService } from './venta_pos.service';
-import { CreateVentaPosDto } from './dto/create-venta-pos.dto';
+import { VentaPosService } from './VentaPos.service';
+import { CreateVentaPosDto } from './entity/dto/CreateVentaPos.dto';
 
 @Controller('venta-pos')
 export class VentaPosController {

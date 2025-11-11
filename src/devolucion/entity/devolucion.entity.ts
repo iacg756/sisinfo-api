@@ -7,7 +7,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { Pedido } from '../../pedido/entity/pedido.entity';
-import { Venta_POS } from '../../venta_pos/entity/venta_pos.entity';
+import { Venta_POS } from '../../venta_pos/entity/VentaPos.entity';
 
 @Entity()
 export class Devolucion {
