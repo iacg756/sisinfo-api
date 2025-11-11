@@ -27,7 +27,7 @@ import { ProductoModule } from './producto/producto.module';
 import { CategoriaModule } from './categoria/categoria.module';
 import { RolModule } from './rol/rol.module';
 import { LoteModule } from './lote/lote.module';
-import { VentaPosModule } from './venta_pos/venta_pos.module';
+import { VentaPosModule } from './venta_pos/VentaPos.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
