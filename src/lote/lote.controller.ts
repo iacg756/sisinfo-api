@@ -9,12 +9,12 @@ export class LoteController {
 
   @Post('procesar-vencidos')//marca vencidos
   async procesarlotesvencidos() {
-    return this.loteService.procesarProductosVencidos();
+    return this.loteService.actualizarVencidos();
   }
 
-  @Post('alertas')// genera alertas proximos a vencer
+  @Post('alertas')// genera alertas proximos a vencer en 7 dias
   async generarAlertas() {
-    return this.loteService.generarAlertasVencimiento(); 
+    return this.loteService.AlertasProximosaVencimiento(); 
   }
 
   @Get()//todos los lotes
@@ -24,12 +24,12 @@ export class LoteController {
 
   @Get('vencidos')//lotes vencidos
   async getVencidos() {
-    return this.loteService.listarLotesVencidos(); 
+    return this.loteService.getLotesVencidos(); 
   }
 
   @Get('proximos-vencer')//lotes proximos a vencer
   async getProximosVencer(@Query('diasAntes') diasAntes?: string) {
     const dias = diasAntes ? parseInt(diasAntes, 10) : 7;
-    return this.loteService.listarLotesProximosVencer(dias);
+    return this.loteService.getLotesProximosaVencer(dias);
   }
 }

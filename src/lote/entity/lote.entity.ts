@@ -22,10 +22,6 @@ export class Lote {
   @Column({ default: false })
   estaVencido: boolean; // true si el lote ya venció
   
-  @Column({ default: false })//  para evitar generar múltiples alertas
-  alertaGenerada: boolean;
-  
-  @Column({ default: false })
-  stockVencido: boolean;
-
+  @Column({ type: 'int' ,default:0})
+  cantidadVencida: number;
 }
