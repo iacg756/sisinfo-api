@@ -18,4 +18,8 @@ export class Lote {
 
   @Column({ type: 'int' })
   cantidad: number;
+
+  // Estado del lote (puede ser OK o VENCIDO)
+  @Column({ default: 'OK' })
+  estado: string;
 }
