@@ -18,6 +18,11 @@ export class CuponDescuentoController {
     return await this.cuponService.getOne(id);
   }
 
+  @Get(':codigo')
+  async getOneCodigo(@Param('codigo') codigo: string) {
+    return await this.cuponService.getByCodigo(codigo);
+  }
+
   @Post()
   async createProducto(@Body() body: CreateCuponDescuento) {
     return await this.cuponService.create(body);
