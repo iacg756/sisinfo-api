@@ -19,10 +19,6 @@ export class LoteController {
     return this.loteService.actualizarVencidos();
   }
 
-  @Post()
-  async createLote(@Body() body:CreateLote){
-      return await this.loteService.createLote(body);
-    }
 
   @Delete(':id')
   async deleteLote(@Param('id') id : number){

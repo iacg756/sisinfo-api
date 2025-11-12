@@ -20,7 +20,7 @@ export class ProductoController {
   //@Get()
   //async getAll() {
     //return await this.productoService.getAll();
-  //c}
+  //}
 
   @Get() 
   findAll(@Query() paginationQuery: PaginationQueryDto) {
