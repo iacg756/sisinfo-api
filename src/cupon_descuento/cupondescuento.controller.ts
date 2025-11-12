@@ -36,4 +36,11 @@ export class CuponDescuentoController {
   async deleteProducto(@Param('id') id: number) {
     return await this.cuponService.delete(id);
   }
+
+  //HU-F08
+  @Post('aplicarcupon')
+  async aplicarCupon(@Body()body:{codigo:string;total:number}){
+    const {codigo,total}=body;
+    return await this.cuponService.aplicarcupon(codigo,total);
+  }
 }

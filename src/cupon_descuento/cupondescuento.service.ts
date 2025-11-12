@@ -58,4 +58,29 @@ export class CuponDescuentoService {
     await this.cupondescuentoRepository.save(cupon);
     return this.getOne(id);
  }
+
+ //esta funcion solo modifica y valida el descuento y la disponibilidad, 
+ //no cambia el monto total del pedido 
+ async aplicarcupon(codigo:string, total:number){
+  const cupon = await this.getByCodigo(codigo);
+  let descuento = 0;
+  if (cupon.es_porcentaje) {
+    descuento = (total * cupon.valor) / 100;
+  } else {
+    descuento = cupon.valor;
+  }
+
+  const totalConDescuento = total - descuento;
+  if (cupon.usos_disponibles !== null && cupon.usos_disponibles !== undefined) {
+    cupon.usos_disponibles -= 1;
+    await this.cupondescuentoRepository.save(cupon);
+  }
+
+  return{
+    totalOriginal:total,
+    totalConDescuento,
+    descuentoAplicado:descuento,
+    codigo:cupon.codigo,
+  }
+ }
 }
