@@ -1,0 +1,35 @@
+import { Controller,Get,Post, Body, Param, Delete, Put, Query} from '@nestjs/common';
+import { Cupon_Descuento } from './entity/cupon_descuento.entity';
+import { CreateCuponDescuento } from './entity/dtos/CreateCuponDescuento.dto'; 
+import { CuponDescuentoService } from './cupondescuento.service'; 
+import { UpdateCuponDescuento } from './entity/dtos/UpdateCuponDescuento.dto'; 
+
+
+@Controller('cupondescuento')
+export class CuponDescuentoController {
+  constructor(private readonly cuponService: CuponDescuentoService) {}
+
+  @Get()
+  async getAll() {
+    return await this.cuponService.getAll();
+  }
+  @Get(':id')
+  async getOne(@Param('id') id: number) {
+    return await this.cuponService.getOne(id);
+  }
+
+  @Post()
+  async createProducto(@Body() body: CreateCuponDescuento) {
+    return await this.cuponService.create(body);
+  }
+
+  @Put(':id')
+  async updateProducto(@Param('id') id: number, @Body() body: UpdateCuponDescuento) {
+    return await this.cuponService.update(id, body);
+  }
+
+  @Delete(':id')
+  async deleteProducto(@Param('id') id: number) {
+    return await this.cuponService.delete(id);
+  }
+}
