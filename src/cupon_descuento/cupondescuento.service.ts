@@ -61,7 +61,7 @@ export class CuponDescuentoService {
 
  //esta funcion solo modifica y valida el descuento y la disponibilidad, 
  //no cambia el monto total del pedido 
- async aplicarcupon(codigo:string, total:number){
+ async mostrardescuentoaplicado(codigo:string, total:number){
   const cupon = await this.getByCodigo(codigo);
   let descuento = 0;
   if (cupon.es_porcentaje) {
