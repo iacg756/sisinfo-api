@@ -1,4 +1,4 @@
-import {IsString,IsNotEmpty,IsDateString,IsBoolean, IsNumber, IsOptional, Min,} from 'class-validator';
+import {IsString,IsNotEmpty,IsDate,IsBoolean, IsNumber, IsOptional, Min,} from 'class-validator';
 export class CreateCuponDescuento{
     @IsNotEmpty()
     @IsString()
@@ -12,7 +12,7 @@ export class CreateCuponDescuento{
     @IsBoolean()
     es_porcentaje: boolean;
 
-    @IsDateString()
+    @IsDate()
     fecha_vencimiento: Date; 
 
     @IsNumber()

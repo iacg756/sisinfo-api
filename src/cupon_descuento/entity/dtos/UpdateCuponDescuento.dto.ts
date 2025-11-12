@@ -1,4 +1,4 @@
-import {IsString,IsDateString,IsBoolean, IsNumber, IsOptional, Min,} from 'class-validator';
+import {IsString,IsDate,IsBoolean, IsNumber, IsOptional, Min,} from 'class-validator';
 export class UpdateCuponDescuento{
     @IsOptional()
     @IsString()
@@ -14,7 +14,7 @@ export class UpdateCuponDescuento{
     es_porcentaje?: boolean;
 
     @IsOptional()
-    @IsDateString()
+    @IsDate()
     fecha_vencimiento?: Date; 
 
     @IsNumber()
