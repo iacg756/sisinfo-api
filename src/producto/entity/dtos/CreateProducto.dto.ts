@@ -19,7 +19,6 @@ export class CreateProducto {
   descripcion: string;
   @IsNotEmpty()
   @IsNumber()
-  @Min(1)
   @IsPositive()
   precio: number;
   @IsNotEmpty()
