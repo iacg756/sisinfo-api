@@ -25,9 +25,18 @@ export class CuponDescuentoService {
   async getByCodigo(codigo:string){
     const cupon = await this.cupondescuentoRepository.findOneBy({ codigo });
     if (!cupon) throw new NotFoundException('Cupon no valido');
+    
+    if (cupon.fecha_vencimiento && cupon.fecha_vencimiento < new Date()) {
+    throw new NotFoundException('El cupon ha expirado');
+    }
+
+    if (cupon.usos_disponibles !== null && cupon.usos_disponibles !== undefined) {
+      if (cupon.usos_disponibles <= 0) {
+        throw new NotFoundException('El cupón ya no tiene usos disponibles');
+      }
+    }
     return cupon;
   }
-
 
   async delete(id: number) {
     return await this.cupondescuentoRepository.delete(id);
