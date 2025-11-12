@@ -63,11 +63,18 @@ export class CuponDescuentoService {
  //no cambia el monto total del pedido 
  async mostrardescuentoaplicado(codigo:string, total:number){
   const cupon = await this.getByCodigo(codigo);
+  if (!cupon) throw new NotFoundException('Cupón no encontrado');
+
   let descuento = 0;
   if (cupon.es_porcentaje) {
     descuento = (total * cupon.valor) / 100;
   } else {
     descuento = cupon.valor;
+
+    //opcional, esto controla que el monto total sea mayor al descuento 
+    if (total <= descuento) {
+      throw new NotFoundException('El monto de la compra debe ser mayor al valor del cupón');
+    }
   }
 
   const totalConDescuento = total - descuento;
@@ -77,6 +84,7 @@ export class CuponDescuentoService {
   }
 
   return{
+    cupon,
     totalOriginal:total,
     totalConDescuento,
     descuentoAplicado:descuento,
