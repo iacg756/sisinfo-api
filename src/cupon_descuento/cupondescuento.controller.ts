@@ -1,5 +1,4 @@
 import { Controller,Get,Post, Body, Param, Delete, Put, Query} from '@nestjs/common';
-import { Cupon_Descuento } from './entity/cupon_descuento.entity';
 import { CreateCuponDescuento } from './entity/dtos/CreateCuponDescuento.dto'; 
 import { CuponDescuentoService } from './cupondescuento.service'; 
 import { UpdateCuponDescuento } from './entity/dtos/UpdateCuponDescuento.dto'; 
@@ -18,7 +17,7 @@ export class CuponDescuentoController {
     return await this.cuponService.getOne(id);
   }
 
-  @Get(':codigo')
+  @Get('codigo/:codigo')
   async getOneCodigo(@Param('codigo') codigo: string) {
     return await this.cuponService.getByCodigo(codigo);
   }
