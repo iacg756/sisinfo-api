@@ -26,7 +26,7 @@ async findAllPaginated(
         return paginate<Lote>(this.loteRepository, {
           query: query,
     
-          searchableFields: ['producto', 'fechaIngreso', 'fechaVencimiento',"cantidad",'codigoLote','id'], 
+          allowedSearchableFields: ['producto', 'fechaIngreso', 'fechaVencimiento',"cantidad",'codigoLote','id'], 
         });
       }
 

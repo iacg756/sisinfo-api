@@ -26,7 +26,7 @@ export class UsuarioService{
         return paginate<Usuario>(this.userRepository, {
           query: query,
     
-          searchableFields: ['nombre', 'ci', 'email',"rol",'creador','id'], 
+          allowedSearchableFields: ['nombre', 'ci', 'email',"rol",'creador','id'], 
         });
       }
       

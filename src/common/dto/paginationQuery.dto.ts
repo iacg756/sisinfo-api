@@ -1,5 +1,5 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Min, Max, IsIn } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsInt, IsOptional, IsString, Min, Max, IsIn, IsArray } from 'class-validator';
 
 export enum SortOrder {
   ASC = 'ASC',
@@ -31,4 +31,16 @@ export class PaginationQueryDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @Transform(({ value }) => {
+    // Si envían "name,description", lo convierte en ["name", "description"]
+    if (value && typeof value === 'string') {
+      return value.split(',');
+    }
+    return value;
+  })
+  searchFields?: string[];
 }
