@@ -2,12 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Pedido } from './entity/pedido.entity';
-//import { CuponDescuentoService } from './cupondescuento.service'; 
+import { CuponDescuentoService } from '../cupon_descuento/cupondescuento.service'; 
 @Injectable()
 export class PedidoService {
   constructor(
     @InjectRepository(Pedido)
     private pedidoRepository: Repository<Pedido>,
+    
+    private readonly cuponService: CuponDescuentoService,
   ) {}
 
   async getAll() {
