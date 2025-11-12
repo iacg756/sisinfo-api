@@ -1,3 +1,4 @@
+import { Type } from 'class-transformer';
 import {
     IsString,
     IsNotEmpty,
@@ -22,4 +23,7 @@ import {
     @IsString()
     @IsNotEmpty()
     codigoLote: string;
+    @IsDate()
+    @Type(() => Date)
+    fechaVencimiento: Date;
   }
