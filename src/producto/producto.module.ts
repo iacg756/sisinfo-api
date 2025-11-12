@@ -4,10 +4,11 @@ import { ProductoController } from './producto.controller';
 import {Producto} from './entity/producto.entity'
 import { ProductoService } from './producto.service';
 import { Categoria } from 'src/categoria/entity/categoria.entity';
+import { Proveedor } from 'src/proveedor/entity/proveedor.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Producto, Categoria]),
+    TypeOrmModule.forFeature([Producto, Categoria, Proveedor]),
   ],
   controllers: [ProductoController],
   providers: [ProductoService],

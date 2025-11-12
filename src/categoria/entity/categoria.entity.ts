@@ -11,6 +11,4 @@ export class Categoria {
   @Column({ type: 'text', nullable: true })
   descripcion: string;
 
-  @OneToMany(() => Producto, producto => producto.categoria)
-  productos: Producto[];
 }

@@ -4,6 +4,7 @@ import {
   IsInt,
   Min,
   IsNumber,
+  IsPositive,
 } from 'class-validator';
 
 export class CreateProducto {
@@ -24,6 +25,10 @@ export class CreateProducto {
   @IsInt()
   @Min(1)
   categoriaId: number;
+  @IsNotEmpty()
+  @IsInt()
+  @IsPositive()
+  proveedorId: number;
   @IsNotEmpty()
   estado_disponibilidad: string;
   @IsNotEmpty()

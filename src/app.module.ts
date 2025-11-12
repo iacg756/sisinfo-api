@@ -28,6 +28,9 @@ import { CategoriaModule } from './categoria/categoria.module';
 import { RolModule } from './rol/rol.module';
 import { LoteModule } from './lote/lote.module';
 import { pedidoModule } from './pedido/pedido.module';
+import { CuponDescuentoModule } from './cupon_descuento/cupondescuento.module';
+import { ProveedorModule } from './proveedor/proveedor.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -71,6 +74,8 @@ import { pedidoModule } from './pedido/pedido.module';
     RolModule,
     LoteModule,
     pedidoModule,
+    CuponDescuentoModule,
+    ProveedorModule
   ],
   controllers: [AppController],
   providers: [AppService],
