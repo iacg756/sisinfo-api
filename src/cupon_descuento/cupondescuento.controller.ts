@@ -39,7 +39,7 @@ export class CuponDescuentoController {
 
   //HU-F08
   @Post('aplicarcupon')
-  async aplicarCupon(@Body()body:{codigo:string;total:number}){
+  async mostrardescuentoaplicado(@Body()body:{codigo:string;total:number}){
     const {codigo,total}=body;
     return await this.cuponService.mostrardescuentoaplicado(codigo,total);
   }
