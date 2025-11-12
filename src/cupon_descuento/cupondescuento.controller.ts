@@ -5,7 +5,7 @@ import { CuponDescuentoService } from './cupondescuento.service';
 import { UpdateCuponDescuento } from './entity/dtos/UpdateCuponDescuento.dto'; 
 
 
-@Controller('cupondescuento')
+@Controller('cupones')
 export class CuponDescuentoController {
   constructor(private readonly cuponService: CuponDescuentoService) {}
 

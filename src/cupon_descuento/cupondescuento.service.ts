@@ -18,9 +18,16 @@ export class CuponDescuentoService {
 
   async getOne(id: number) {
     const foundById = await this.cupondescuentoRepository.findOneBy({ id });
-    if (!foundById) throw new NotFoundException('Cupon de Descuento no encontrado');
+    if (!foundById) throw new NotFoundException('Cupon no encontrado');
     return foundById;
   }
+
+  async getByCodigo(codigo:string){
+    const cupon = await this.cupondescuentoRepository.findOneBy({ codigo });
+    if (!cupon) throw new NotFoundException('Cupon no valido');
+    return cupon;
+  }
+
 
   async delete(id: number) {
     return await this.cupondescuentoRepository.delete(id);
