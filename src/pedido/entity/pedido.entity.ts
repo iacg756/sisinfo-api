@@ -75,4 +75,10 @@ export class Pedido {
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creadoEn: Date;
+
+  @Column({ name: 'descuento_aplicado', type: 'decimal', precision: 10, scale: 2, default: 0 })
+  descuento_aplicado: number;
+
+  @Column({ name: 'cupon_codigo', type: 'varchar', length: 50, nullable: true })
+  cupon_codigo: string;
 }
