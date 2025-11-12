@@ -6,6 +6,9 @@ import { UpdateUsuario } from 'src/usuario/entity/dtos/UpdateUsuario.dto';
 import { HashingService } from 'src/common/hashing/hashing.service';
 import { Rol } from 'src/rol/entity/rol.entity';
 import { CreateUsuario } from './entity/dtos/CreateUsuario.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { PaginationResult } from 'src/common/interface/paginationResult.interface';
+import { paginate } from 'src/common/helpers/pagination.helper';
 @Injectable()
 export class UsuarioService{
     constructor(
@@ -16,6 +19,17 @@ export class UsuarioService{
         private rolRepository:Repository<Rol>
     ) {}
 
+      async findAllPaginated(
+        query: PaginationQueryDto,
+      ): Promise<PaginationResult<Usuario>> {
+        
+        return paginate<Usuario>(this.userRepository, {
+          query: query,
+    
+          searchableFields: ['nombre', 'ci', 'email',"rol",'creador','id'], 
+        });
+      }
+      
     getAll(){
         return this.userRepository.find();
     }

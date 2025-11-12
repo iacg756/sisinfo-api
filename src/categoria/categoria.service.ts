@@ -4,12 +4,27 @@ import { Repository } from 'typeorm';
 import { Categoria } from './entity/categoria.entity';
 import { UpdateCategoriaDto } from './entity/dtos/UpdateCategoria.dto';
 import { CreateCategoria } from './entity/dtos/CreateCategoria.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { PaginationResult } from 'src/common/interface/paginationResult.interface';
+import { paginate } from 'src/common/helpers/pagination.helper';
 @Injectable()
 export class CategoriaService {
     constructor(
         @InjectRepository(Categoria)
         private categoriaRepository: Repository<Categoria>,
     ) {}
+
+
+async findAllPaginated(
+        query: PaginationQueryDto,
+      ): Promise<PaginationResult<Categoria>> {
+        
+        return paginate<Categoria>(this.categoriaRepository, {
+          query: query,
+    
+          searchableFields: ['nombre', 'descripcion',"productos"], 
+        });
+      }
 
     async getAll(){
         const found=await this.categoriaRepository.find();
