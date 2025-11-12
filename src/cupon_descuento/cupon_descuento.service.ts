@@ -2,25 +2,44 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Cupon_Descuento } from './entity/cupon_descuento.entity';
+import { CreateCuponDescuento } from './entity/dtos/CreateCuponDescuento.dto';
+import { UpdateCuponDescuento } from './entity/dtos/UpdateCuponDescuento.dto';
 @Injectable()
 export class CuponDescuentoService {
   constructor(
     @InjectRepository(Cupon_Descuento)
-    private productoRepository: Repository<Cupon_Descuento>,
+    private cupondescuentoRepository: Repository<Cupon_Descuento>,
    ) {}
 
   async getAll() {
-    const found = await this.productoRepository.find();
+    const found = await this.cupondescuentoRepository.find();
     return found;
   }
 
   async getOne(id: number) {
-    const foundById = await this.productoRepository.findOneBy({ id });
-    if (!foundById) throw new NotFoundException(`Producto no encontrado`);
+    const foundById = await this.cupondescuentoRepository.findOneBy({ id });
+    if (!foundById) throw new NotFoundException('Cupon de Descuento no encontrado');
     return foundById;
   }
-  
+
   async delete(id: number) {
-    return await this.productoRepository.delete(id);
+    return await this.cupondescuentoRepository.delete(id);
   }
+
+  async create(body: CreateCuponDescuento) {
+    const existing = await this.cupondescuentoRepository.findOneBy({ codigo: body.codigo });
+    if (existing) throw new NotFoundException('El codigo del cupon ya existe');
+
+    const newcupon =this.cupondescuentoRepository.create(body);
+    return await this.cupondescuentoRepository.save(newcupon);
+ }
+
+ async update(id:number,body:UpdateCuponDescuento){
+    const cupon = await this.cupondescuentoRepository.findOneBy({ id });
+    if (!cupon) throw new NotFoundException('Cupon de descuento no encontrado');
+
+    Object.assign(cupon, body);
+    await this.cupondescuentoRepository.save(cupon);
+    return this.getOne(id);
+ }
 }
