@@ -11,8 +11,8 @@ import { PaginationResult } from '../interface/paginationResult.interface';
 export interface PaginateOptions<T> {
   query: PaginationQueryDto;
   where?: FindOptionsWhere<T> | FindOptionsWhere<T>[];
-  searchableFields?: (keyof T & string)[];
   relations?: string[];
+  allowedSearchableFields: (keyof T & string)[];
 }
 
 export async function paginate<T extends object>(
@@ -24,42 +24,49 @@ export async function paginate<T extends object>(
     limit = 10,
     sortField,
     sortOrder = SortOrder.ASC,
-    search,
   } = options.query;
+
+  const { search, searchFields } = options.query;
+  const { allowedSearchableFields } = options;
 
   const skip = (page - 1) * limit;
 
   const order: FindOptionsOrder<T> = {};
-  
-if (sortField) {
-  (order as any)[sortField] = sortOrder;
-}
+  if (sortField) {
+    (order as any)[sortField] = sortOrder;
+  }
 
   let where: FindOptionsWhere<T> | FindOptionsWhere<T>[] = options.where || {};
 
-  if (search && options.searchableFields && options.searchableFields.length > 0) {
-    const searchConditions = options.searchableFields.map(
-      (field) =>
-        ({
-          [field]: Like(`%${search}%`),
-        } as FindOptionsWhere<T>),
-    );
+  if (search && allowedSearchableFields && allowedSearchableFields.length > 0) {
+    const fieldsToUse =
+      searchFields && searchFields.length > 0
+        ? searchFields.filter((field) =>
+            allowedSearchableFields.includes(field as keyof T & string),
+          )
+        : allowedSearchableFields;
 
-    // Lógica de 'where' corregida y simplificada
-    const baseWhere = Array.isArray(where) ? where : [where];
-    const finalWhere: FindOptionsWhere<T>[] = [];
+    if (fieldsToUse.length > 0) {
+      const searchConditions = fieldsToUse.map(
+        (field) =>
+          ({
+            [field]: Like(`%${search}%`),
+          } as FindOptionsWhere<T>),
+      );
 
-    if (Object.keys(baseWhere[0]).length > 0) {
-        // Combina CADA 'where' base con CADA 'search' (AND-OR)
-        baseWhere.forEach(w => {
-            searchConditions.forEach(sc => {
-                finalWhere.push({ ...w, ...sc });
-            });
+      const baseWhere = Array.isArray(where) ? where : [where];
+      const finalWhere: FindOptionsWhere<T>[] = [];
+
+      if (Object.keys(baseWhere[0]).length > 0) {
+        baseWhere.forEach((w) => {
+          searchConditions.forEach((sc) => {
+            finalWhere.push({ ...w, ...sc });
+          });
         });
         where = finalWhere;
-    } else {
-        // Si no hay 'where' base, solo usa el 'search' (OR)
+      } else {
         where = searchConditions;
+      }
     }
   }
 

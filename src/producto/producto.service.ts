@@ -28,7 +28,7 @@ export class ProductoService {
     return paginate<Producto>(this.productoRepository, {
       query: query,
 
-      searchableFields: ['nombre', 'descripcion', 'codigo'], 
+      allowedSearchableFields: ['nombre', 'descripcion', 'codigo'], 
     });
   }
   async getAll() {

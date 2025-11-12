@@ -5,6 +5,10 @@ import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
 import { CreateLote } from './entity/dtos/CreateLote.dto';
 import { UpdateLote } from './entity/dtos/UpdateLote.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { PaginationResult } from 'src/common/interface/paginationResult.interface';
+import { Usuario } from 'src/usuario/entity/usuario.entity';
+import { paginate } from 'src/common/helpers/pagination.helper';
 
 @Injectable()
 export class LoteService {
@@ -14,6 +18,18 @@ export class LoteService {
     @InjectRepository(Producto)
     private productoRepository: Repository<Producto>,
   ) {}
+
+async findAllPaginated(
+        query: PaginationQueryDto,
+      ): Promise<PaginationResult<Lote>> {
+        
+        return paginate<Lote>(this.loteRepository, {
+          query: query,
+    
+          allowedSearchableFields: ['producto', 'fechaIngreso', 'fechaVencimiento',"cantidad",'codigoLote','id'], 
+        });
+      }
+
 
  async actualizarVencidos(){
     const hoy =new Date();
