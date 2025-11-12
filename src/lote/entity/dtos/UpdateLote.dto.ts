@@ -7,6 +7,7 @@ import {
   Min,
   IsNumber,
   IsDate,
+  IsOptional,
 } from 'class-validator';
 
 export class UpdateLote {
@@ -22,6 +23,7 @@ export class UpdateLote {
   @IsString()
   @IsNotEmpty()
   codigoLote: string;
+  @IsOptional()
   @Type(() => Date)
   @IsDate()
   fechaVencimiento: Date;

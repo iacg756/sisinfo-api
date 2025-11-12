@@ -6,12 +6,14 @@ import {
   IsPositive,
   Min,
   IsDate,
+  IsOptional,
 } from 'class-validator';
 
 export class CreateLote {
   @IsNotEmpty()
   @IsInt()
   producto_id: number;
+  @IsOptional()
   @Type(() => Date)
   @IsDate()
   fechaVencimiento: Date;
