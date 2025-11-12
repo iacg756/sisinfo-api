@@ -6,18 +6,25 @@ import {
   Param,
   Delete,
   Put,
+  Query
 } from '@nestjs/common';
 import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { ProductoService } from './producto.service';
 import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 
 @Controller('producto')
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) {}
 
-  @Get()
-  async getAll() {
-    return await this.productoService.getAll();
+  //@Get()
+  //async getAll() {
+    //return await this.productoService.getAll();
+  //c}
+
+  @Get() 
+  findAll(@Query() paginationQuery: PaginationQueryDto) {
+    return this.productoService.findAllPaginated(paginationQuery);
   }
 
   @Get('like/:search')

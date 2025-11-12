@@ -1,9 +1,10 @@
-import { IsNotEmpty, IsString, IsInt, IsPositive, Min } from 'class-validator';
+import { IsNotEmpty, IsString, IsInt, IsPositive, Min, IsDateString } from 'class-validator';
 
 export class CreateLote {
   @IsNotEmpty()
   @IsInt()
-  productoId: number;
+  producto_id: number;
+  @IsDateString()
   fechaVencimiento: Date;
   @IsNotEmpty()
   @IsInt()

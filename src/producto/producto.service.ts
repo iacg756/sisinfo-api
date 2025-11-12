@@ -5,6 +5,9 @@ import { Producto } from './entity/producto.entity';
 import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { Categoria } from 'src/categoria/entity/categoria.entity';
 import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
+import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
+import { PaginationResult } from '../common/interface/paginationResult.interface';
+import { paginate } from '../common/helpers/pagination.helper';
 
 @Injectable()
 export class ProductoService {
@@ -15,6 +18,16 @@ export class ProductoService {
     private categoriaRepository: Repository<Categoria>,
   ) {}
 
+  async findAllPaginated(
+    query: PaginationQueryDto,
+  ): Promise<PaginationResult<Producto>> {
+    
+    return paginate<Producto>(this.productoRepository, {
+      query: query,
+
+      searchableFields: ['nombre', 'descripcion', 'codigo'], 
+    });
+  }
   async getAll() {
     const found = await this.productoRepository.find();
     return found;

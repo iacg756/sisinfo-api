@@ -1,43 +1,90 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable ,NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { LessThan, Repository,Between } from 'typeorm';
+import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
-import { Repository } from 'typeorm';
-import { Producto } from 'src/producto/entity/producto.entity';
 import { CreateLote } from './entity/dtos/CreateLote.dto';
 import { UpdateLote } from './entity/dtos/UpdateLote.dto';
-import { ADDRGETNETWORKPARAMS } from 'dns';
 
 @Injectable()
 export class LoteService {
   constructor(
     @InjectRepository(Lote)
-    private readonly loteRepository: Repository<Lote>,
+    private loteRepository: Repository<Lote>,
     @InjectRepository(Producto)
-    private readonly productoRepository: Repository<Producto>,
+    private productoRepository: Repository<Producto>,
   ) {}
 
+ async actualizarVencidos(){
+    const hoy =new Date();
+    const lotes= await this.loteRepository.find({
+        where:{esta_vencido:false},
+    });
+
+    const lotesVencidos: Lote[] = [];
+    for(const lote of lotes){
+        const fechaVenc = new Date(lote.fechaVencimiento);
+        if(fechaVenc<=hoy){
+            lote.esta_vencido=true;
+            await this.loteRepository.save(lote);
+            lotesVencidos.push(lote);
+        }
+    }
+    return {message:`${lotesVencidos.length} lotes marcados como vencidos`, lotesVencidos };
+ }
+
+ async AlertasProximosaVencimiento(){
+    const hoy = new Date();
+    const fechaLimite = new Date();
+    fechaLimite.setDate(fechaLimite.getDate() + 7);
+
+    const lotes = await this.loteRepository.find({
+      where: {
+        fechaVencimiento: Between(hoy,fechaLimite),
+        esta_vencido: false,
+      },
+      relations: ['producto'],
+    });
+
+    return {
+      message: `${lotes.length} lotes próximos a vencer`,lotes,
+    };
+ }
+
   async getAll() {
-    return await this.loteRepository.find();
+    const lotes = await this.loteRepository.find({ relations: ['producto'] });
+    return lotes;
+ }
+
+ async getLotesVencidos(){
+    return this.loteRepository.find({
+      where: { esta_vencido: true },
+      relations: ['producto'],
+    });
+ }
+  async getLotesProximosaVencer(diasAntes = 7) {
+    const hoy = new Date();
+    const fechaLimite = new Date();
+    fechaLimite.setDate(fechaLimite.getDate() + diasAntes);
+
+    const lotes = await this.loteRepository.find({
+      where: {
+        fechaVencimiento: LessThan(fechaLimite),
+        esta_vencido: false,
+      },
+      relations: ['producto'],
+    });
+    const MS_POR_DIA = 1000 * 60 * 60 * 24;
+    const lotesConDias = lotes.map(lote => ({
+      ...lote,
+      dias_restantes: Math.ceil((lote.fechaVencimiento.getTime() - hoy.getTime()) / MS_POR_DIA),
+    }));
+    return {
+      message: `${lotes.length} lotes próximos a vencer`,
+      lotes:lotesConDias,
+    };
   }
 
-  async createLote(body: CreateLote) {
-    if (body.cantidad < 1) throw new Error('Cantidad del lote negativa');
-    const producto = await this.productoRepository.findOneBy({
-      id: body.productoId,
-    });
-    if (!producto) throw new NotFoundException('Producto no registrado');
-    producto.stock = producto.stock + body.cantidad;
-    await this.productoRepository.save(producto);
-    const lote = this.loteRepository.create({
-      producto: producto,
-      fechaVencimiento: body.fechaVencimiento,
-      codigoLote: body.codigoLote,
-      cantidad: body.cantidad,
-    });
-
-    await this.loteRepository.save(lote);
-    return lote;
-  }
 
   async deleteLote(idLote: number){
     const lote = await this.loteRepository.findOneBy({
@@ -82,4 +129,23 @@ export class LoteService {
     
     return loteAEncontrar;
   }
+
+   async create(body:CreateLote){
+    const producto = await this.productoRepository.findOneBy({id: body.producto_id,});
+    
+        if (!producto) {
+          throw new NotFoundException(`El producto con ID '${body.producto_id}' no existe.`,
+          );
+        }
+
+        const lote = this.loteRepository.create({
+            codigoLote:body.codigoLote,
+            fechaVencimiento:body.fechaVencimiento,
+            cantidad:body.cantidad,
+            producto,
+        });
+        producto.stock=producto.stock+body.cantidad;
+        await this.productoRepository.save(producto);
+        return await this.loteRepository.save(lote);
+      }
 }
