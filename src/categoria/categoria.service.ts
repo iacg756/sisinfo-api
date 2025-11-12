@@ -22,7 +22,7 @@ async findAllPaginated(
         return paginate<Categoria>(this.categoriaRepository, {
           query: query,
     
-          allowedSearchableFields: ['nombre', 'descripcion',"productos"], 
+          allowedSearchableFields: ['nombre', 'descripcion'], 
         });
       }
 

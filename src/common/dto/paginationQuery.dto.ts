@@ -36,7 +36,6 @@ export class PaginationQueryDto {
   @IsArray()
   @IsString({ each: true })
   @Transform(({ value }) => {
-    // Si envían "name,description", lo convierte en ["name", "description"]
     if (value && typeof value === 'string') {
       return value.split(',');
     }
