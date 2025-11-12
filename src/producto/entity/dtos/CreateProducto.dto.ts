@@ -25,6 +25,10 @@ export class CreateProducto {
   @Min(1)
   categoriaId: number;
   @IsNotEmpty()
+  @IsInt()
+  @IsPositive()
+  proveedorId: number;
+  @IsNotEmpty()
   estado_disponibilidad: string;
   @IsNotEmpty()
   @IsInt()

@@ -15,7 +15,7 @@ export class Orden_Compra {
   @JoinColumn({ name: 'proveedor_id' })
   proveedor: Proveedor;
 
-  @CreateDateColumn({ name: 'fecha_creacion', type: 'timestamp' })
+  @CreateDateColumn({ name: 'fecha_creacion', type: 'timestamp'})
   fechaCreacion: Date;
 
   @Column({ type: 'enum', enum: ['pendiente', 'recibido', 'cancelado'], default: 'pendiente' })
