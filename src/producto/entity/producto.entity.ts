@@ -6,6 +6,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Categoria } from '../../categoria/entity/categoria.entity';
+import { Proveedor } from 'src/proveedor/entity/proveedor.entity';
 
 @Entity()
 export class Producto {
@@ -37,6 +38,10 @@ export class Producto {
   @ManyToOne(() => Categoria, { eager: true })
   @JoinColumn({ name: 'categoria_id' })
   categoria: Categoria;
+
+  @ManyToOne(() => Proveedor, { eager: true })
+  @JoinColumn({ name: 'proveedor_id' })
+  proveedor: Proveedor;
 
   @Column({ name: 'stock', type: 'int', default: 0 })
   stock: number;
