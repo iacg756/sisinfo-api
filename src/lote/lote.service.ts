@@ -4,7 +4,8 @@ import { LessThan, Repository,Between } from 'typeorm';
 import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
 import { CreateLote } from './entity/dtos/CreateLote.dto';
-import { loadEnvFile } from 'process';
+import { UpdateLote } from './entity/dtos/UpdateLote.dto';
+
 @Injectable()
 export class LoteService {
   constructor(
@@ -73,7 +74,6 @@ export class LoteService {
       },
       relations: ['producto'],
     });
-    // Agregar los días restantes a cada lote
     const MS_POR_DIA = 1000 * 60 * 60 * 24;
     const lotesConDias = lotes.map(lote => ({
       ...lote,
@@ -83,6 +83,51 @@ export class LoteService {
       message: `${lotes.length} lotes próximos a vencer`,
       lotes:lotesConDias,
     };
+  }
+
+
+  async deleteLote(idLote: number){
+    const lote = await this.loteRepository.findOneBy({
+      id: idLote
+    });
+
+    if (!lote) throw new NotFoundException('Lote no registrado');
+
+    const producto = await this.productoRepository.findOneBy({
+      id: lote?.producto.id
+    });
+
+    if (!producto) throw new NotFoundException('Producto no registrado');
+
+    producto.stock = producto.stock - lote.cantidad;
+    await this.productoRepository.save(producto);
+    return await this.loteRepository.delete(idLote);
+  }
+
+  async updateLote(idLote: number, body: UpdateLote){
+    const loteAEncontrar = await this.loteRepository.findOneBy({ id:idLote });
+    if (!loteAEncontrar) throw new NotFoundException('Lote no registrado');
+
+    const cantidadVieja = loteAEncontrar.cantidad;
+
+    const {producto_id, ...prod} = body;
+    Object.assign(loteAEncontrar, prod);
+
+    const productoAEncontrar = await this.productoRepository.findOne({ 
+      where: {id: producto_id}
+    });
+    if (!productoAEncontrar) throw new NotFoundException('Producto no registrado');
+
+    loteAEncontrar.producto = productoAEncontrar;
+
+    productoAEncontrar.stock = productoAEncontrar.stock - cantidadVieja;
+    productoAEncontrar.stock = productoAEncontrar.stock + body.cantidad;
+    await this.productoRepository.save(productoAEncontrar);
+    
+    loteAEncontrar.cantidad = body.cantidad;
+    await this.loteRepository.save(loteAEncontrar);
+    
+    return loteAEncontrar;
   }
 
    async create(body:CreateLote){
