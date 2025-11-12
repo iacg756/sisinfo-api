@@ -4,6 +4,7 @@ import {
   IsInt,
   Min,
   IsNumber,
+  IsPositive,
 } from 'class-validator';
 
 export class UpdateProducto {
