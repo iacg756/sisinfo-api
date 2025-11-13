@@ -11,8 +11,8 @@ import { PaginationResult } from '../interface/paginationResult.interface';
 
 export interface PaginateOptions<T> {
   query: PaginationQueryDto;
-  allowedFilterableFields?: (keyof T & string | string)[];
-  allowedSearchableFields: (keyof T & string | string)[];
+  allowedFilterableFields?: ((keyof T & string) | string)[];
+  allowedSearchableFields: ((keyof T & string) | string)[];
   relations?: string[];
   defaultSortField?: keyof T & string;
   useQueryBuilder?: boolean;
