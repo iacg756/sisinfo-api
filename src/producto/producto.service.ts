@@ -24,7 +24,6 @@ export class ProductoService {
   async findAllPaginated(
     query: PaginationQueryDto,
   ): Promise<PaginationResult<Producto>> {
-    
     return paginate<Producto>(this.productoRepository, {
       query: query,
 
@@ -115,5 +114,19 @@ export class ProductoService {
     producto.proveedor = prov;
     await this.productoRepository.update(id, producto);
     return this.getOne(id);
+  }
+
+  async getAlertasStockBajo() {
+    const productos = await this.productoRepository
+      .createQueryBuilder('producto')
+      .where('producto.stock <= producto.umbral_minimo')
+      .getMany();
+
+    if (productos.length === 0) {
+      throw new NotFoundException(
+        'No se encontraron productos con stock bajo.',
+      );
+    }
+    return productos;
   }
 }

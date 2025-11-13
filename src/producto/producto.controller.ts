@@ -6,7 +6,7 @@ import {
   Param,
   Delete,
   Put,
-  Query
+  Query,
 } from '@nestjs/common';
 import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { ProductoService } from './producto.service';
@@ -17,12 +17,7 @@ import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) {}
 
-  //@Get()
-  //async getAll() {
-    //return await this.productoService.getAll();
-  //}
-
-  @Get() 
+  @Get()
   findAll(@Query() paginationQuery: PaginationQueryDto) {
     return this.productoService.findAllPaginated(paginationQuery);
   }
@@ -31,6 +26,11 @@ export class ProductoController {
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.productoService.searchByName(search);
     return this.productoService.getAll();
+  }
+
+  @Get('alertas/stock-bajo')
+  async getAlertasStockBajo() {
+    return await this.productoService.getAlertasStockBajo();
   }
 
   @Post()
