@@ -1,16 +1,23 @@
-import { Controller, Delete, Get, Param, Put, Body,Post } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Put, Body,Post,Query } from '@nestjs/common';
 import { UsuarioService } from './usuario.service';
 import { UpdateUsuario } from 'src/usuario/entity/dtos/UpdateUsuario.dto';
 import { CreateUsuario } from './entity/dtos/CreateUsuario.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 
 @Controller('usuario')
 export class UsuarioController {
   constructor(private readonly userService: UsuarioService) {}
 
-  @Get()
-  getAll() {
-    return this.userService.getAll();
-  }
+  //@Get()
+  //getAll() {
+    //return this.userService.getAll();
+  //}
+
+    @Get() 
+    findAll(@Query() paginationQuery: PaginationQueryDto) {
+      return this.userService.findAllPaginated(paginationQuery);
+    }
+
 
   @Post()
   async createUser(@Body() body: CreateUsuario) {

@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body , Param, Delete,Query,Put} from "@nestjs/co
 import { LoteService } from "./lote.service";
 import { CreateLote } from "./entity/dtos/CreateLote.dto";
 import { UpdateLote } from "./entity/dtos/UpdateLote.dto";
+import { PaginationQueryDto } from "src/common/dto/paginationQuery.dto";
 
 @Controller('lote')
 export class LoteController {
@@ -36,9 +37,14 @@ export class LoteController {
     return this.loteService.AlertasProximosaVencimiento(); 
   }
 
-  @Get()
-  async getAll() {
-    return this.loteService.getAll();
+  //@Get()
+  //async getAll() {
+    //return this.loteService.getAll();
+  //}
+
+  @Get() 
+  findAll(@Query() paginationQuery: PaginationQueryDto) {
+    return this.loteService.findAllPaginated(paginationQuery);
   }
 
   @Get('vencidos')

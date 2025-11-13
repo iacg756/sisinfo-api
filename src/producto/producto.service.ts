@@ -8,6 +8,7 @@ import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
 import { PaginationResult } from '../common/interface/paginationResult.interface';
 import { paginate } from '../common/helpers/pagination.helper';
+import { Proveedor } from 'src/proveedor/entity/proveedor.entity';
 
 @Injectable()
 export class ProductoService {
@@ -16,6 +17,8 @@ export class ProductoService {
     private productoRepository: Repository<Producto>,
     @InjectRepository(Categoria)
     private categoriaRepository: Repository<Categoria>,
+    @InjectRepository(Proveedor)
+    private proveedorRepository: Repository<Proveedor>,
   ) {}
 
   async findAllPaginated(
@@ -23,7 +26,8 @@ export class ProductoService {
   ): Promise<PaginationResult<Producto>> {
     return paginate<Producto>(this.productoRepository, {
       query: query,
-      searchableFields: ['nombre', 'descripcion', 'codigo'],
+
+      allowedSearchableFields: ['nombre', 'descripcion', 'codigo'], 
     });
   }
   async getAll() {
@@ -32,6 +36,12 @@ export class ProductoService {
   }
 
   async create(body: CreateProducto) {
+    const proveedor = await this.proveedorRepository.findOneBy({
+      id: body.proveedorId,
+    });
+
+    if (!proveedor) throw new NotFoundException('Proveedor inexistente');
+
     const categoria = await this.categoriaRepository.findOneBy({
       id: body.categoriaId,
     });
@@ -44,6 +54,7 @@ export class ProductoService {
       descripcion: body.descripcion,
       codigo: body.codigo,
       categoria: categoria,
+      proveedor: proveedor,
       estado_disponibilidad: body.estado_disponibilidad,
       stock: body.stock,
       umbral_minimo: body.umbral_minimo,
@@ -53,6 +64,8 @@ export class ProductoService {
   }
 
   async delete(id: number) {
+    const producto = await this.productoRepository.findOneBy({ id });
+    if (!producto) throw new NotFoundException('Producto no encontrado');
     return await this.productoRepository.delete(id);
   }
 
@@ -81,14 +94,24 @@ export class ProductoService {
   async update(id: number, body: UpdateProducto) {
     const producto = await this.productoRepository.findOneBy({ id });
     if (!producto) throw new NotFoundException('Producto no encontrado');
-    const { categoriaId, ...prod } = body;
+    const { categoriaId, proveedorId, ...prod } = body;
     Object.assign(producto, prod);
+
     const cat = await this.categoriaRepository.findOne({
       where: { id: categoriaId },
     });
+
     if (!cat) throw new NotFoundException('Categoria no encontrada');
 
     producto.categoria = cat;
+
+    const prov = await this.proveedorRepository.findOne({
+      where: { id: proveedorId },
+    });
+
+    if (!prov) throw new NotFoundException('Proveedor no encontrado');
+
+    producto.proveedor = prov;
     await this.productoRepository.update(id, producto);
     return this.getOne(id);
   }
