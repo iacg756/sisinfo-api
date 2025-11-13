@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from './entity/usuario.entity';
@@ -31,22 +31,19 @@ export class UsuarioService {
     });
   }
 
-  getAll() {
-    return this.userRepository.find();
-  }
-
-  async create(body: CreateUsuario) {
-    const Hash = await this.hashingService.hash(body.password);
-    const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
-    const user = this.userRepository.create({
-      ...body,
-      passwordHash: Hash,
-      rol: rol == null ? undefined : rol,
-    });
-    await this.userRepository.save(user);
-    const { passwordHash, ...result } = user;
-    return result;
-  }
+    async create(body:CreateUsuario){
+        const Hash = await this.hashingService.hash(body.password);
+        const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
+        if(!rol) throw new NotFoundException("Rol inexistente");
+        var user = this.userRepository.create({
+        ...body,
+        passwordHash:Hash,
+        rol:rol==null? undefined:rol,
+        });
+        await this.userRepository.save(user);
+        const { passwordHash, ...result } = user;
+        return result;
+    }
 
   async delete(id: number) {
     return await this.userRepository.delete(id);

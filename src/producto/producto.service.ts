@@ -127,4 +127,18 @@ export class ProductoService {
     await this.productoRepository.update(id, producto);
     return this.getOne(id);
   }
+
+  async getAlertasStockBajo() {
+    const productos = await this.productoRepository
+      .createQueryBuilder('producto')
+      .where('producto.stock <= producto.umbral_minimo')
+      .getMany();
+
+    if (productos.length === 0) {
+      throw new NotFoundException(
+        'No se encontraron productos con stock bajo.',
+      );
+    }
+    return productos;
+  }
 }
