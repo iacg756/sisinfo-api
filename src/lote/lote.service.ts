@@ -19,16 +19,23 @@ export class LoteService {
     private productoRepository: Repository<Producto>,
   ) {}
 
-async findAllPaginated(
-        query: PaginationQueryDto,
-      ): Promise<PaginationResult<Lote>> {
-        
-        return paginate<Lote>(this.loteRepository, {
-          query: query,
-    
-          allowedSearchableFields: ['producto', 'fechaIngreso', 'fechaVencimiento',"cantidad",'codigoLote','id'], 
-        });
-      }
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.loteRepository, {
+      query,
+      allowedFilterableFields: [
+        'cantidad',
+        'producto',
+        'fechaVencimiento',
+        'fechaIngreso'
+      ],
+      allowedSearchableFields: [
+        'codigoLote',
+      ],
+      relations: ['producto'],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
+  }
 
 
  async actualizarVencidos(){

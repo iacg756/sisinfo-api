@@ -15,16 +15,20 @@ export class CategoriaService {
     ) {}
 
 
-async findAllPaginated(
-        query: PaginationQueryDto,
-      ): Promise<PaginationResult<Categoria>> {
-        
-        return paginate<Categoria>(this.categoriaRepository, {
-          query: query,
-    
-          allowedSearchableFields: ['nombre', 'descripcion'], 
-        });
-      }
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.categoriaRepository, {
+      query,
+      allowedFilterableFields: [
+        'descripcion'
+      ],
+      allowedSearchableFields: [
+        'nombre'
+      ],
+      relations: ['categoria', 'proveedor'],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
+  }
 
     async getAll(){
         const found=await this.categoriaRepository.find();

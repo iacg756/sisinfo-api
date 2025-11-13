@@ -44,7 +44,7 @@ export class LoteController {
 
   @Get() 
   findAll(@Query() paginationQuery: PaginationQueryDto) {
-    return this.loteService.findAllPaginated(paginationQuery);
+    return this.loteService.findAll(paginationQuery);
   }
 
   @Get('vencidos')

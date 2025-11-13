@@ -19,16 +19,22 @@ export class UsuarioService{
         private rolRepository:Repository<Rol>
     ) {}
 
-      async findAllPaginated(
-        query: PaginationQueryDto,
-      ): Promise<PaginationResult<Usuario>> {
-        
-        return paginate<Usuario>(this.userRepository, {
-          query: query,
-    
-          allowedSearchableFields: ['nombre', 'ci', 'email',"rol",'id'], 
-        });
-      }
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.userRepository, {
+      query,
+      allowedFilterableFields: [
+        'rol',
+        'ci'
+      ],
+      allowedSearchableFields: [
+        'nombre',
+        'email'
+      ],
+      relations: ['rol', 'creador'],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
+  }
       
     getAll(){
         return this.userRepository.find();

@@ -19,7 +19,7 @@ export class CategoriaController{
 
     @Get() 
     findAll(@Query() paginationQuery: PaginationQueryDto) {
-      return this.categoriaService.findAllPaginated(paginationQuery);
+      return this.categoriaService.findAll(paginationQuery);
     }
 
     @Post()

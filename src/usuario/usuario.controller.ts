@@ -15,7 +15,7 @@ export class UsuarioController {
 
     @Get() 
     findAll(@Query() paginationQuery: PaginationQueryDto) {
-      return this.userService.findAllPaginated(paginationQuery);
+      return this.userService.findAll(paginationQuery);
     }
 
 
