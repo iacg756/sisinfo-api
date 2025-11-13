@@ -28,6 +28,7 @@ import { CategoriaModule } from './categoria/categoria.module';
 import { RolModule } from './rol/rol.module';
 import { LoteModule } from './lote/lote.module';
 import { ProveedorModule } from './proveedor/proveedor.module';
+import { OrdenCompraModule } from './orden_compra/orden_compra.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -70,7 +71,8 @@ import { ProveedorModule } from './proveedor/proveedor.module';
     CategoriaModule,
     RolModule,
     LoteModule,
-    ProveedorModule
+    ProveedorModule,
+    OrdenCompraModule,
   ],
   controllers: [AppController],
   providers: [AppService],

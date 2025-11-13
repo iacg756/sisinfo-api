@@ -1,17 +1,19 @@
 import {
     IsNotEmpty,
     IsInt,
-    IsPositive,
+    IsPositive
   } from 'class-validator';
   
-  export class CreateOrden_compra {
+  export class CreateDetalleOrdenCompra {
+    
     @IsNotEmpty()
     @IsInt()
     @IsPositive()
-    almacen_id: number;
+    productoId: number;
     @IsNotEmpty()
     @IsInt()
     @IsPositive()
-    proveedor_id: number;
+    cantidad: number;
+
   }
   
