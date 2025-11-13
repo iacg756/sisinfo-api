@@ -1,11 +1,10 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
+  Controller,
   Delete,
-  Query,
+  Get,
+  Param,
+  Post,
   Put,
 } from '@nestjs/common';
 import { CreateCategoria } from './entity/dtos/CreateCategoria.dto';

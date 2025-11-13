@@ -1,10 +1,10 @@
 import {
-  Repository,
   Brackets,
-  SelectQueryBuilder,
-  FindOptionsOrder,
   FindManyOptions,
+  FindOptionsOrder,
   ObjectLiteral,
+  Repository,
+  SelectQueryBuilder,
 } from 'typeorm';
 import { PaginationQueryDto, SortOrder } from '../dto/paginationQuery.dto';
 import { PaginationResult } from '../interface/paginationResult.interface';
@@ -22,6 +22,7 @@ export async function paginate<T extends ObjectLiteral>(
   repository: Repository<T>,
   options: PaginateOptions<T>,
 ): Promise<PaginationResult<T>> {
+  console.log('Paginate Options:', options);
   const {
     page = 1,
     limit = 10,
@@ -31,8 +32,6 @@ export async function paginate<T extends ObjectLiteral>(
     searchFields,
     filter,
   } = options.query;
-  console.log('Pagination Query:', options.query);
-
   const {
     allowedFilterableFields = [],
     allowedSearchableFields,

@@ -12,6 +12,7 @@ import { LoteService } from './lote.service';
 import { CreateLote } from './entity/dtos/CreateLote.dto';
 import { UpdateLote } from './entity/dtos/UpdateLote.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { FilterQuery } from '../common/decorators/filter-query.decorator';
 
 @Controller('lote')
 export class LoteController {
