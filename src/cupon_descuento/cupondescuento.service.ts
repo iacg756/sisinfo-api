@@ -69,14 +69,15 @@ export class CuponDescuentoService {
   if (cupon.es_porcentaje) {
     descuento = (total * cupon.valor) / 100;
   } else {
-    descuento = cupon.valor;
+    const totalNum = Number(total);
+    const descuentoNum = Number(cupon.valor);
 
     //opcional, esto controla que el monto total sea mayor al descuento 
-    if (total <= descuento) {
+    if (totalNum <= descuentoNum) {
       throw new NotFoundException('El monto de la compra debe ser mayor al valor del cupón');
     }
   }
-
+  
   const totalConDescuento = total - descuento;
   if (cupon.usos_disponibles !== null && cupon.usos_disponibles !== undefined) {
     cupon.usos_disponibles -= 1;

@@ -29,7 +29,7 @@ import { RolModule } from './rol/rol.module';
 import { LoteModule } from './lote/lote.module';
 import { CuponDescuentoModule } from './cupon_descuento/cupondescuento.module';
 import { ProveedorModule } from './proveedor/proveedor.module';
-
+import { pedidoModule } from './pedido/pedido.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -73,7 +73,8 @@ import { ProveedorModule } from './proveedor/proveedor.module';
     RolModule,
     LoteModule,
     CuponDescuentoModule,
-    ProveedorModule
+    ProveedorModule,
+    pedidoModule,
   ],
   controllers: [AppController],
   providers: [AppService],
