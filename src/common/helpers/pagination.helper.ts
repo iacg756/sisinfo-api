@@ -11,8 +11,8 @@ import { PaginationResult } from '../interface/paginationResult.interface';
 
 export interface PaginateOptions<T> {
   query: PaginationQueryDto;
-  allowedFilterableFields?: (keyof T & string)[];
-  allowedSearchableFields: (keyof T & string)[];
+  allowedFilterableFields?: (keyof T & string | string)[];
+  allowedSearchableFields: (keyof T & string | string)[];
   relations?: string[];
   defaultSortField?: keyof T & string;
   useQueryBuilder?: boolean;
@@ -22,7 +22,6 @@ export async function paginate<T extends ObjectLiteral>(
   repository: Repository<T>,
   options: PaginateOptions<T>,
 ): Promise<PaginationResult<T>> {
-  console.log('Paginate Options:', options);
   const {
     page = 1,
     limit = 10,
@@ -108,31 +107,29 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
 
   if (filter && Object.keys(filter).length > 0) {
     Object.entries(filter).forEach(([field, value]) => {
-      if (allowedFilterableFields.includes(field as keyof T & string)) {
+      const isAllowed = allowedFilterableFields.includes(field);
+      if (isAllowed) {
+        const isNestedField = field.includes('.');
+        const fieldPath = isNestedField ? field : `${alias}.${field}`;
+        const paramName = field.replace(/\./g, '_');
         if (value === 'true' || value === 'false') {
-          queryBuilder = queryBuilder.andWhere(
-            `${alias}.${field} = :${field}`,
-            {
-              [field]: value === 'true',
-            },
-          );
+          queryBuilder = queryBuilder.andWhere(`${fieldPath} = :${paramName}`, {
+            [paramName]: value === 'true',
+          });
         } else if (value === 'null') {
-          queryBuilder = queryBuilder.andWhere(`${alias}.${field} IS NULL`);
+          queryBuilder = queryBuilder.andWhere(`${fieldPath} IS NULL`);
         } else if (typeof value === 'string' && value.includes(',')) {
           const values = value.split(',').map((v) => v.trim());
           queryBuilder = queryBuilder.andWhere(
-            `${alias}.${field} IN (:...${field})`,
+            `${fieldPath} IN (:...${paramName})`,
             {
-              [field]: values,
+              [paramName]: values,
             },
           );
         } else {
-          queryBuilder = queryBuilder.andWhere(
-            `${alias}.${field} = :${field}`,
-            {
-              [field]: value,
-            },
-          );
+          queryBuilder = queryBuilder.andWhere(`${fieldPath} = :${paramName}`, {
+            [paramName]: value,
+          });
         }
       }
     });
@@ -142,7 +139,7 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
     const fieldsToSearch =
       searchFields && searchFields.length > 0
         ? searchFields.filter((field) =>
-            allowedSearchableFields.includes(field as keyof T & string),
+            allowedSearchableFields.includes(field),
           )
         : allowedSearchableFields;
 
@@ -150,13 +147,15 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
       queryBuilder = queryBuilder.andWhere(
         new Brackets((qb) => {
           fieldsToSearch.forEach((field, index) => {
-            const paramName = `search_${field}`;
+            const isNestedField = field.includes('.');
+            const fieldPath = isNestedField ? field : `${alias}.${field}`;
+            const paramName = `search_${field.replace(/\./g, '_')}`;
             if (index === 0) {
-              qb.where(`LOWER(${alias}.${field}) LIKE LOWER(:${paramName})`, {
+              qb.where(`LOWER(${fieldPath}) LIKE LOWER(:${paramName})`, {
                 [paramName]: `%${search}%`,
               });
             } else {
-              qb.orWhere(`LOWER(${alias}.${field}) LIKE LOWER(:${paramName})`, {
+              qb.orWhere(`LOWER(${fieldPath}) LIKE LOWER(:${paramName})`, {
                 [paramName]: `%${search}%`,
               });
             }

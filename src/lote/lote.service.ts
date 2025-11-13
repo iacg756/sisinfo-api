@@ -26,10 +26,15 @@ export class LoteService {
         'cantidad',
         'producto',
         'fechaVencimiento',
-        'fechaIngreso'
+        'fechaIngreso',
+        'producto.id',
+        'producto.nombre',
+        'producto.descripcion',
       ],
       allowedSearchableFields: [
         'codigoLote',
+        'producto.nombre',
+        'producto.descripcion',
       ],
       relations: ['producto'],
       defaultSortField: 'id',
