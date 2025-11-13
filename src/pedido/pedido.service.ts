@@ -36,8 +36,8 @@ export class PedidoService {
 
     const resultado=await this.cuponService.mostrardescuentoaplicado(codigo, pedido.total,);
 
-    pedido.total=Number(resultado.totalConDescuento);
-    pedido.descuento_aplicado=Number(resultado.descuentoAplicado);
+    pedido.total=Number(resultado.total_con_descuento);
+    pedido.descuento_aplicado=Number(resultado.descuento_aplicado);
     pedido.cupon_codigo = resultado.codigo;
     pedido.cupon = resultado.cupon;
 

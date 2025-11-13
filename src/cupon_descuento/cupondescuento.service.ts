@@ -71,14 +71,13 @@ export class CuponDescuentoService {
   } else {
     const totalNum = Number(total);
     const descuentoNum = Number(cupon.valor);
-
     //opcional, esto controla que el monto total sea mayor al descuento 
     if (totalNum <= descuentoNum) {
       throw new NotFoundException('El monto de la compra debe ser mayor al valor del cupón');
     }
   }
-  
-  const totalConDescuento = total - descuento;
+
+  const total_con_descuento = total - descuento;
   if (cupon.usos_disponibles !== null && cupon.usos_disponibles !== undefined) {
     cupon.usos_disponibles -= 1;
     await this.cupondescuentoRepository.save(cupon);
@@ -86,9 +85,9 @@ export class CuponDescuentoService {
 
   return{
     cupon,
-    totalOriginal:total,
-    totalConDescuento,
-    descuentoAplicado:descuento,
+    total_original:total,
+    total_con_descuento,
+    descuento_aplicado:descuento,
     codigo:cupon.codigo,
   }
  }
