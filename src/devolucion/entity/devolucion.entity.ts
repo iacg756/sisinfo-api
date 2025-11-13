@@ -7,7 +7,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { Pedido } from '../../pedido/entity/pedido.entity';
-import { Venta_POS } from '../../venta_pos/entity/venta_pos.entity';
+import { VentaPos } from '../../VentaPos/entity/VentaPos.entity';
 
 @Entity()
 export class Devolucion {
@@ -18,9 +18,9 @@ export class Devolucion {
   @JoinColumn({ name: 'pedido_id' })
   pedido: Pedido;
 
-  @ManyToOne(() => Venta_POS, { nullable: true })
+  @ManyToOne(() => VentaPos, { nullable: true })
   @JoinColumn({ name: 'venta_pos_id' })
-  ventaPos: Venta_POS;
+  ventaPos: VentaPos;
 
   @Column({ type: 'text', nullable: true })
   motivo: string;

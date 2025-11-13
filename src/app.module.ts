@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -6,11 +6,11 @@ import { AuthModule } from './authentication/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { Usuario } from './usuario/entity/usuario.entity';
 import { Detalle_Pedido } from './detalle_pedido/entity/detalle_pedido.entity';
-import { Detalle_Venta_POS } from './detalle_venta_pos/entity/detalle_venta_pos.entity';
+import { DetalleVentaPos } from './DetalleVentaPos/entity/DetalleVentaPos.entity';
 import { Detalle_Orden_Compra } from './detalle_orden_compra/entity/detalle_orden_compra.entity';
 import { Suministro_Producto } from './suministro_producto/entity/suministro_producto.entity';
 import { Orden_Compra } from './orden_compra/entity/orden_compra.entity';
-import { Venta_POS } from './venta_pos/entity/venta_pos.entity';
+import { VentaPos } from './VentaPos/entity/VentaPos.entity';
 import { Pedido } from './pedido/entity/pedido.entity';
 import { Carrito_Compra } from './carrito_compra/entity/carrito_compra.entity';
 import { Detalle_Carrito } from './detalle_carrito/entity/detalle_carrito.entity';
@@ -23,12 +23,14 @@ import { Proveedor } from './proveedor/entity/proveedor.entity';
 import { Categoria } from './categoria/entity/categoria.entity';
 import { Rol } from './rol/entity/rol.entity';
 import { Calificacion } from './calificacion/entity/calificacion.entity';
-import { ProductoModule } from './producto/producto.module';
 import { CategoriaModule } from './categoria/categoria.module';
 import { RolModule } from './rol/rol.module';
 import { LoteModule } from './lote/lote.module';
+import { VentaPosModule } from './VentaPos/VentaPos.module';
+import { CuponDescuentoModule } from './cupon_descuento/cupondescuento.module';
 import { ProveedorModule } from './proveedor/proveedor.module';
 import { OrdenCompraModule } from './orden_compra/orden_compra.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -55,13 +57,13 @@ import { OrdenCompraModule } from './orden_compra/orden_compra.module';
         Lote,
         Carrito_Compra,
         Orden_Compra,
-        Venta_POS,
+        VentaPos,
         Pedido,
         Devolucion,
         Suministro_Producto,
         Detalle_Carrito,
         Detalle_Orden_Compra,
-        Detalle_Venta_POS,
+        DetalleVentaPos,
         Detalle_Pedido,
         Calificacion,
       ],
@@ -70,9 +72,13 @@ import { OrdenCompraModule } from './orden_compra/orden_compra.module';
     LoteModule,
     CategoriaModule,
     RolModule,
+    ProductoModule,
+    VentaPosModule,
     LoteModule,
     ProveedorModule,
     OrdenCompraModule,
+    CuponDescuentoModule,
+    ProveedorModule,
   ],
   controllers: [AppController],
   providers: [AppService],

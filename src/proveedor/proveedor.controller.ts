@@ -1,32 +1,54 @@
-import { Controller, Get, Post, Body , Param, Delete,Put} from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { CreateProveedor } from './entity/dtos/CreateProveedor.dto';
 import { ProveedorService } from './proveedor.service';
-import { UpdateProveedor } from "./entity/dtos/UpdateProveedor.dto";
+import { UpdateProveedor } from './entity/dtos/UpdateProveedor.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { FilterQuery } from '../common/decorators/filter-query.decorator';
+
 @Controller('proveedor')
-export class ProveedorController{
-    constructor(private readonly proveedorService:ProveedorService){}
-    
-    @Get()
-    async getAll(){
-        return await this.proveedorService.getAll();
-    }
-    @Post()
-    async createProveedor(@Body() body:CreateProveedor){
-        return await this.proveedorService.create(body)
-    }
+export class ProveedorController {
+  constructor(private readonly proveedorService: ProveedorService) {}
 
-    @Get(':id')
-    async getOne(@Param('id') id: number) {
-        return await this.proveedorService.getOne(id);
-    }
+  @Get('like/:search')
+  async getAllSearch(@Param('search') search: string) {
+    if (search) return this.proveedorService.searchByName(search);
+    return this.proveedorService.findAllPaginated({} as PaginationQueryDto);
+  }
 
-    @Delete(':id')
-    async deleteProveedor(@Param('id') id:number){
-        return await this.proveedorService.delete(id)
-    }
+  @Get()
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.proveedorService.findAllPaginated(paginationQuery);
+  }
 
-    @Put(':id')
-    async updateProveedor(@Param('id') id: number, @Body() body:UpdateProveedor) {
-        return this.proveedorService.update(id, body);
-    }
+  @Post()
+  async createProveedor(@Body() body: CreateProveedor) {
+    return await this.proveedorService.create(body);
+  }
+
+  @Get(':id')
+  async getOne(@Param('id') id: number) {
+    return await this.proveedorService.getOne(id);
+  }
+
+  @Delete(':id')
+  async deleteProveedor(@Param('id') id: number) {
+    return await this.proveedorService.delete(id);
+  }
+
+  @Put(':id')
+  async updateProveedor(
+    @Param('id') id: number,
+    @Body() body: UpdateProveedor,
+  ) {
+    return this.proveedorService.update(id, body);
+  }
 }
