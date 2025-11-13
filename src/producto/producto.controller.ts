@@ -12,14 +12,20 @@ import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { ProductoService } from './producto.service';
 import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { FilterQuery } from '../common/decorators/filter-query.decorator';
 
 @Controller('producto')
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) {}
 
+  //@Get()
+  //async getAll() {
+  //return await this.productoService.getAll();
+  //}
+
   @Get()
-  findAll(@Query() paginationQuery: PaginationQueryDto) {
-    return this.productoService.findAllPaginated(paginationQuery);
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.productoService.findAll(paginationQuery);
   }
 
   @Get('like/:search')

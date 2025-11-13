@@ -1,5 +1,14 @@
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Min, Max, IsIn, IsArray } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  Max,
+  IsIn,
+  IsArray,
+  IsObject,
+} from 'class-validator';
 
 export enum SortOrder {
   ASC = 'ASC',
@@ -42,4 +51,8 @@ export class PaginationQueryDto {
     return value;
   })
   searchFields?: string[];
+
+  @IsOptional()
+  @IsObject()
+  filter?: Record<string, any>;
 }
