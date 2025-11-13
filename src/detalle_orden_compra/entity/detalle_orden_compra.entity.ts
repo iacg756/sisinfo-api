@@ -1,26 +1,38 @@
-import { Entity, Column, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { Orden_Compra } from '../../orden_compra/entity/orden_compra.entity';
-import { Producto } from '../../producto/entity/producto.entity';
+  import {
+    Entity,
+    Column,
+    PrimaryGeneratedColumn,
+    ManyToOne,
+    JoinColumn,
+  } from 'typeorm';
+  import { Orden_Compra } from '../../orden_compra/entity/orden_compra.entity';
+  import { Producto } from '../../producto/entity/producto.entity';
 
-@Entity()
-export class Detalle_Orden_Compra {
-  @PrimaryColumn({ name: 'orden_compra_id' })
-  ordenCompraId: number;
+  @Entity()
+  export class Detalle_Orden_Compra {
+    // ← AGREGA ID ÚNICO
+    @PrimaryGeneratedColumn()
+    id: number;
 
-  @PrimaryColumn({ name: 'producto_id' })
-  productoId: number;
+    // ← Mantén las claves foráneas (pero NO como primary)
+    @ManyToOne(() => Orden_Compra, {eager: true})
+    @JoinColumn({ name: 'orden_compra_id' })
+    ordenCompra: Orden_Compra;
 
-  @ManyToOne(() => Orden_Compra)
-  @JoinColumn({ name: 'orden_compra_id' })
-  ordenCompra: Orden_Compra;
+    @ManyToOne(() => Producto, {eager: true})
+    @JoinColumn({ name: 'producto_id' })
+    producto: Producto;
 
-  @ManyToOne(() => Producto)
-  @JoinColumn({ name: 'producto_id' })
-  producto: Producto;
+    @Column({ name: 'cantidad_solicitada', type: 'int' })
+    cantidadSolicitada: number;
 
-  @Column({ name: 'cantidad_solicitada', type: 'int' })
-  cantidadSolicitada: number;
-
-  @Column({ name: 'precio_unitario_acordado', type: 'decimal', precision: 10, scale: 2, nullable: true })
-  precioUnitarioAcordado: number;
-}
+    // ← AGREGA SUBTOTAL (para cálculos)
+    // @Column({
+    //   name: 'subtotal',
+    //   type: 'decimal',
+    //   precision: 12,
+    //   scale: 2,
+    //   nullable: true
+    // })
+    // subtotal: number;
+  }

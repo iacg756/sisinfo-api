@@ -29,6 +29,7 @@ import { LoteModule } from './lote/lote.module';
 import { VentaPosModule } from './VentaPos/VentaPos.module';
 import { CuponDescuentoModule } from './cupon_descuento/cupondescuento.module';
 import { ProveedorModule } from './proveedor/proveedor.module';
+import { OrdenCompraModule } from './orden_compra/orden_compra.module';
 
 @Module({
   imports: [
@@ -74,6 +75,8 @@ import { ProveedorModule } from './proveedor/proveedor.module';
     ProductoModule,
     VentaPosModule,
     LoteModule,
+    ProveedorModule,
+    OrdenCompraModule,
     CuponDescuentoModule,
     ProveedorModule,
   ],

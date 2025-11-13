@@ -1,23 +1,41 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn, CreateDateColumn } from 'typeorm';
-import { Usuario } from '../../usuario/entity/usuario.entity';
+
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { Proveedor } from '../../proveedor/entity/proveedor.entity';
+import { Detalle_Orden_Compra } from 'src/detalle_orden_compra/entity/detalle_orden_compra.entity';
 
 @Entity()
 export class Orden_Compra {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'almacen_id' })
-  almacen: Usuario;
-
-  @ManyToOne(() => Proveedor)
+  @ManyToOne(() => Proveedor, { eager: true })
   @JoinColumn({ name: 'proveedor_id' })
   proveedor: Proveedor;
 
-  @Column({ name: 'fecha_creacion', type: 'datetime',default: () => 'CURRENT_TIMESTAMP'})
+  @OneToMany(() => Detalle_Orden_Compra, detalle => detalle.ordenCompra)
+  detalles: Detalle_Orden_Compra[];
+
+  @Column({ 
+    name: 'fecha_creacion', 
+    type: 'datetime', 
+    default: () => 'CURRENT_TIMESTAMP' 
+  })
   fechaCreacion: Date;
 
-  @Column({ type: 'enum', enum: ['pendiente', 'recibido', 'cancelado'], default: 'pendiente' })
+  @Column({
+    type: 'enum',
+    enum: ['pendiente', 'recibido', 'cancelado'],
+    default: 'pendiente'
+  })
   estado: string;
+
+  // @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
+  // montoTotal: number;
 }
