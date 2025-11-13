@@ -12,6 +12,7 @@ import { CreateProveedor } from './entity/dtos/CreateProveedor.dto';
 import { ProveedorService } from './proveedor.service';
 import { UpdateProveedor } from './entity/dtos/UpdateProveedor.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { FilterQuery } from '../common/decorators/filter-query.decorator';
 
 @Controller('proveedor')
 export class ProveedorController {
@@ -24,7 +25,7 @@ export class ProveedorController {
   }
 
   @Get()
-  findAll(@Query() paginationQuery: PaginationQueryDto) {
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.proveedorService.findAllPaginated(paginationQuery);
   }
 

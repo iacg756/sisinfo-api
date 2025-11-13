@@ -20,7 +20,7 @@ export interface PaginateOptions<T> {
 
 export async function paginate<T extends ObjectLiteral>(
   repository: Repository<T>,
-  options: PaginateOptions<T>
+  options: PaginateOptions<T>,
 ): Promise<PaginationResult<T>> {
   const {
     page = 1,
@@ -31,6 +31,7 @@ export async function paginate<T extends ObjectLiteral>(
     searchFields,
     filter,
   } = options.query;
+  console.log('Pagination Query:', options.query);
 
   const {
     allowedFilterableFields = [],
@@ -74,7 +75,7 @@ export async function paginate<T extends ObjectLiteral>(
 
 async function paginateWithQueryBuilder<T extends ObjectLiteral>(
   repository: Repository<T>,
-  options: PaginateOptions<T>
+  options: PaginateOptions<T>,
 ): Promise<PaginationResult<T>> {
   const {
     query: {
@@ -96,39 +97,55 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
   const entityName = repository.metadata.tableName;
   const alias = entityName.toLowerCase();
 
-  let queryBuilder: SelectQueryBuilder<T> = repository.createQueryBuilder(alias);
+  let queryBuilder: SelectQueryBuilder<T> =
+    repository.createQueryBuilder(alias);
 
   relations.forEach((relation) => {
-    queryBuilder = queryBuilder.leftJoinAndSelect(`${alias}.${relation}`, relation);
+    queryBuilder = queryBuilder.leftJoinAndSelect(
+      `${alias}.${relation}`,
+      relation,
+    );
   });
 
   if (filter && Object.keys(filter).length > 0) {
     Object.entries(filter).forEach(([field, value]) => {
       if (allowedFilterableFields.includes(field as keyof T & string)) {
         if (value === 'true' || value === 'false') {
-          queryBuilder = queryBuilder.andWhere(`${alias}.${field} = :${field}`, {
-            [field]: value === 'true',
-          });
+          queryBuilder = queryBuilder.andWhere(
+            `${alias}.${field} = :${field}`,
+            {
+              [field]: value === 'true',
+            },
+          );
         } else if (value === 'null') {
           queryBuilder = queryBuilder.andWhere(`${alias}.${field} IS NULL`);
         } else if (typeof value === 'string' && value.includes(',')) {
-          const values = value.split(',').map(v => v.trim());
-          queryBuilder = queryBuilder.andWhere(`${alias}.${field} IN (:...${field})`, {
-            [field]: values,
-          });
+          const values = value.split(',').map((v) => v.trim());
+          queryBuilder = queryBuilder.andWhere(
+            `${alias}.${field} IN (:...${field})`,
+            {
+              [field]: values,
+            },
+          );
         } else {
-          queryBuilder = queryBuilder.andWhere(`${alias}.${field} = :${field}`, {
-            [field]: value,
-          });
+          queryBuilder = queryBuilder.andWhere(
+            `${alias}.${field} = :${field}`,
+            {
+              [field]: value,
+            },
+          );
         }
       }
     });
   }
 
   if (search && search.trim().length > 0) {
-    const fieldsToSearch = searchFields && searchFields.length > 0
-      ? searchFields.filter(field => allowedSearchableFields.includes(field as keyof T & string))
-      : allowedSearchableFields;
+    const fieldsToSearch =
+      searchFields && searchFields.length > 0
+        ? searchFields.filter((field) =>
+            allowedSearchableFields.includes(field as keyof T & string),
+          )
+        : allowedSearchableFields;
 
     if (fieldsToSearch.length > 0) {
       queryBuilder = queryBuilder.andWhere(
@@ -145,15 +162,16 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
               });
             }
           });
-        })
+        }),
       );
     }
   }
 
   const sortBy = sortField || defaultSortField;
   if (sortBy) {
-    queryBuilder = queryBuilder.orderBy(`${alias}.${sortBy}`, sortOrder)
-                               .addOrderBy(`${alias}.id`, 'ASC');
+    queryBuilder = queryBuilder
+      .orderBy(`${alias}.${sortBy}`, sortOrder)
+      .addOrderBy(`${alias}.id`, 'ASC');
   } else {
     queryBuilder = queryBuilder.orderBy(`${alias}.id`, 'ASC');
   }

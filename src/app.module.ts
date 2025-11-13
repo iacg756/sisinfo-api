@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -23,7 +23,6 @@ import { Proveedor } from './proveedor/entity/proveedor.entity';
 import { Categoria } from './categoria/entity/categoria.entity';
 import { Rol } from './rol/entity/rol.entity';
 import { Calificacion } from './calificacion/entity/calificacion.entity';
-import { ProductoModule } from './producto/producto.module';
 import { CategoriaModule } from './categoria/categoria.module';
 import { RolModule } from './rol/rol.module';
 import { LoteModule } from './lote/lote.module';
@@ -73,7 +72,7 @@ import { ProveedorModule } from './proveedor/proveedor.module';
     RolModule,
     LoteModule,
     CuponDescuentoModule,
-    ProveedorModule
+    ProveedorModule,
   ],
   controllers: [AppController],
   providers: [AppService],
