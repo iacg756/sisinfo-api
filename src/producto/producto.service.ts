@@ -21,16 +21,27 @@ export class ProductoService {
     private proveedorRepository: Repository<Proveedor>,
   ) {}
 
-  async findAllPaginated(
-    query: PaginationQueryDto,
-  ): Promise<PaginationResult<Producto>> {
-    
-    return paginate<Producto>(this.productoRepository, {
-      query: query,
-
-      allowedSearchableFields: ['nombre', 'descripcion', 'codigo'], 
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.productoRepository, {
+      query,
+      allowedFilterableFields: [
+        'codigo',
+        'estado_disponibilidad',
+        'categoria',
+        'proveedor',
+        'stock',
+        'umbral_minimo'
+      ],
+      allowedSearchableFields: [
+        'nombre',
+        'codigo'
+      ],
+      relations: ['categoria', 'proveedor'],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
     });
   }
+
   async getAll() {
     const found = await this.productoRepository.find();
     return found;

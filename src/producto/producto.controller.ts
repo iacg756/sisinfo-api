@@ -24,7 +24,7 @@ export class ProductoController {
 
   @Get() 
   findAll(@Query() paginationQuery: PaginationQueryDto) {
-    return this.productoService.findAllPaginated(paginationQuery);
+    return this.productoService.findAll(paginationQuery);
   }
 
   @Get('like/:search')
