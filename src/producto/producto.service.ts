@@ -30,12 +30,9 @@ export class ProductoService {
         'categoria',
         'proveedor',
         'stock',
-        'umbral_minimo'
+        'umbral_minimo',
       ],
-      allowedSearchableFields: [
-        'nombre',
-        'codigo'
-      ],
+      allowedSearchableFields: ['nombre', 'codigo', 'descripcion'],
       relations: ['categoria', 'proveedor'],
       defaultSortField: 'id',
       useQueryBuilder: true,
