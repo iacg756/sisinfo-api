@@ -1,9 +1,9 @@
 import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 
-export class UpdateUsuario{
+export class UpdateUsuario {
   @IsOptional()
   @IsString()
-  ci:string;
+  ci: string;
   @IsOptional()
   @IsString()
   nombre?: string;
@@ -14,9 +14,9 @@ export class UpdateUsuario{
   @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
   password?: string;
   @IsOptional()
-  telefono?: number;
+  telefono?: string;
   @IsOptional()
   direccion?: string;
   @IsOptional()
-  rolId?:number;
+  rolId?: number;
 }

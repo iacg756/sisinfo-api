@@ -1,12 +1,11 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
   Param,
-  Put,
-  Body,
   Post,
-  Query,
+  Put,
 } from '@nestjs/common';
 import { UsuarioService } from './usuario.service';
 import { UpdateUsuario } from 'src/usuario/entity/dtos/UpdateUsuario.dto';
