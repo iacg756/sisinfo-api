@@ -23,7 +23,6 @@ export class UsuarioService {
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.userRepository, {
       query,
-      allowedFilterableFields: ['rol', 'ci', 'rol.id', 'rol.nombre'],
       allowedSearchableFields: ['ci', 'nombre', 'email', 'rol.nombre'],
       relations: ['rol', 'creador'],
       defaultSortField: 'id',

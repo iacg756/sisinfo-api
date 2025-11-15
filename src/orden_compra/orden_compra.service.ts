@@ -87,11 +87,6 @@ export class OrdenCompraService{
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.ordenCompraRepository, {
       query,
-      allowedFilterableFields: [
-        'estado',
-        'fechaCreacion',
-        'proveedor.nombre',
-      ],
       allowedSearchableFields: ['proveedor.nombre', 'valor'],
       relations: ['proveedor',"detalles"],
       defaultSortField: 'id',

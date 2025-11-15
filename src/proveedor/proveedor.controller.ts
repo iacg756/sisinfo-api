@@ -21,12 +21,12 @@ export class ProveedorController {
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.proveedorService.searchByName(search);
-    return this.proveedorService.findAllPaginated({} as PaginationQueryDto);
+    return this.proveedorService.findAll({} as PaginationQueryDto);
   }
 
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
-    return this.proveedorService.findAllPaginated(paginationQuery);
+    return this.proveedorService.findAll(paginationQuery);
   }
 
   @Post()

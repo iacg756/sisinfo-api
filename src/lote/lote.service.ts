@@ -20,15 +20,6 @@ export class LoteService {
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.loteRepository, {
       query,
-      allowedFilterableFields: [
-        'cantidad',
-        'producto',
-        'fechaVencimiento',
-        'fechaIngreso',
-        'producto.id',
-        'producto.nombre',
-        'producto.descripcion',
-      ],
       allowedSearchableFields: [
         'codigoLote',
         'producto.nombre',

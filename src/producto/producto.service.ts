@@ -24,14 +24,6 @@ export class ProductoService {
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.productoRepository, {
       query,
-      allowedFilterableFields: [
-        'codigo',
-        'estado_disponibilidad',
-        'categoria',
-        'proveedor',
-        'stock',
-        'umbral_minimo',
-      ],
       allowedSearchableFields: ['nombre', 'codigo', 'descripcion'],
       relations: ['categoria', 'proveedor'],
       defaultSortField: 'id',

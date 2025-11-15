@@ -18,13 +18,13 @@ export class ProveedorService {
     private productoRepository: Repository<Producto>,
   ) {}
 
-  async findAllPaginated(
-    query: PaginationQueryDto,
-  ): Promise<PaginationResult<Proveedor>> {
-    return paginate<Proveedor>(this.proveedorRepository, {
-      query: query,
-
-      allowedSearchableFields: ['nombre', 'telefono', 'email', 'direccion'],
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.proveedorRepository, {
+      query,
+      allowedSearchableFields: ['nombre', 'email', 'telefono'],
+      relations: ['productos'],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
     });
   }
 

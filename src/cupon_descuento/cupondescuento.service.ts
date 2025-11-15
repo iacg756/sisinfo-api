@@ -16,13 +16,6 @@ export class CuponDescuentoService {
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.cupondescuentoRepository, {
       query,
-      allowedFilterableFields: [
-        'codigo',
-        'fecha_vencimiento',
-        'es_porcentaje',
-        'usos_disponibles',
-        'valor',
-      ],
       allowedSearchableFields: ['codigo', 'valor'],
       relations: [],
       defaultSortField: 'id',

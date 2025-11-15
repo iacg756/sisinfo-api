@@ -32,11 +32,6 @@ export class VentaPosService {
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.ventaPosRepository, {
       query,
-      allowedFilterableFields: [
-        'vendedor.nombre',
-        'total',
-        'creadoEn',
-      ],
       allowedSearchableFields: ['vendedor.nombre'],
       relations: ['vendedor',"detalles"],
       defaultSortField: 'id',

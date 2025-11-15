@@ -17,7 +17,6 @@ export class CategoriaService {
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.categoriaRepository, {
       query,
-      allowedFilterableFields: ['descripcion'],
       allowedSearchableFields: ['nombre'],
       defaultSortField: 'id',
       useQueryBuilder: true,
