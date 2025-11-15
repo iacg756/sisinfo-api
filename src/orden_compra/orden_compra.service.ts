@@ -1,94 +1,97 @@
-import { Orden_Compra } from "./entity/orden_compra.entity";
-import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
+import { Orden_Compra } from './entity/orden_compra.entity';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Proveedor } from "../proveedor/entity/proveedor.entity";
-import { CreateOrdenCompra } from "./entity/dtos/CreateOrdenCompra.dto";
-import { NotFoundException } from "@nestjs/common";
-import { Detalle_Orden_Compra } from "src/detalle_orden_compra/entity/detalle_orden_compra.entity";
-import { Producto } from "src/producto/entity/producto.entity";
-import { PaginationQueryDto } from "src/common/dto/paginationQuery.dto";
-import { paginate } from "src/common/helpers/pagination.helper";
+import { Proveedor } from '../proveedor/entity/proveedor.entity';
+import { CreateOrdenCompra } from './entity/dtos/CreateOrdenCompra.dto';
+import { NotFoundException } from '@nestjs/common';
+import { Detalle_Orden_Compra } from 'src/detalle_orden_compra/entity/detalle_orden_compra.entity';
+import { Producto } from 'src/producto/entity/producto.entity';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { paginate } from 'src/common/helpers/pagination.helper';
 
 @Injectable()
-export class OrdenCompraService{
-    constructor(
-        @InjectRepository(Orden_Compra)
-        private readonly ordenCompraRepository: Repository<Orden_Compra>,
-        @InjectRepository(Proveedor)
-        private readonly proveedorRepository: Repository<Proveedor>,
-        @InjectRepository(Producto)
-        private readonly productoRepository: Repository<Producto>,
-        @InjectRepository(Detalle_Orden_Compra)
-        private readonly detalleRepository: Repository<Detalle_Orden_Compra>,
-    ) {}
+export class OrdenCompraService {
+  constructor(
+    @InjectRepository(Orden_Compra)
+    private readonly ordenCompraRepository: Repository<Orden_Compra>,
+    @InjectRepository(Proveedor)
+    private readonly proveedorRepository: Repository<Proveedor>,
+    @InjectRepository(Producto)
+    private readonly productoRepository: Repository<Producto>,
+    @InjectRepository(Detalle_Orden_Compra)
+    private readonly detalleRepository: Repository<Detalle_Orden_Compra>,
+  ) {}
 
-    async createOrdenCompra(body: CreateOrdenCompra){
+  async createOrdenCompra(body: CreateOrdenCompra) {
+    const proveedor = await this.proveedorRepository.findOneBy({
+      id: body.proveedor_id,
+    });
+    if (!proveedor) throw new NotFoundException('Proveedor no encontrado');
 
-        const proveedor = await this.proveedorRepository.findOneBy({
-            id: body.proveedor_id,
-          });
-          if (!proveedor) throw new NotFoundException('Proveedor no encontrado');
+    const nuevaOrden = this.ordenCompraRepository.create({
+      proveedor: proveedor,
+      estado: 'pendiente',
+    });
 
-          const nuevaOrden = this.ordenCompraRepository.create({
-            proveedor: proveedor,
-            estado: 'pendiente',
-          });
-          
-          const ordenGuardada = await this.ordenCompraRepository.save(nuevaOrden);
-          const detalles: Detalle_Orden_Compra[] = [];
-          
-          for (const detalle of body.detalles) {
-            const producto = await this.productoRepository.findOneBy({
-              id: detalle.productoId,
-            });
-            if (!producto)
-              throw new NotFoundException(`Producto ${detalle.productoId} no encontrado`);
+    const ordenGuardada = await this.ordenCompraRepository.save(nuevaOrden);
+    const detalles: Detalle_Orden_Compra[] = [];
 
-            const nuevoDetalle = this.detalleRepository.create({
-              ordenCompra: ordenGuardada,
-              producto: producto,
-              cantidadSolicitada: detalle.cantidad,
-            });
-            detalles.push(nuevoDetalle);
-          }
-          await this.detalleRepository.save(detalles);
+    for (const detalle of body.detalles) {
+      const producto = await this.productoRepository.findOneBy({
+        id: detalle.productoId,
+      });
+      if (!producto)
+        throw new NotFoundException(
+          `Producto ${detalle.productoId} no encontrado`,
+        );
 
-          return await this.ordenCompraRepository.findOne({
-            where: { id: ordenGuardada.id },
-            relations: ['proveedor', 'detalles', 'detalles.producto'],
-          });
+      const nuevoDetalle = this.detalleRepository.create({
+        ordenCompra: ordenGuardada,
+        producto: producto,
+        cantidadSolicitada: detalle.cantidad,
+      });
+      detalles.push(nuevoDetalle);
     }
+    await this.detalleRepository.save(detalles);
 
-    async deleteOrdenCompra(id: number) {
-        const ordenCompra = await this.ordenCompraRepository.findOne({
-          where: { id },
-          relations: ['detalles']
-        });
-      
-        if (!ordenCompra) throw new NotFoundException('Orden de compra no encontrada');
- 
-        if (ordenCompra.detalles && ordenCompra.detalles.length > 0) {
-          await this.detalleRepository.remove(ordenCompra.detalles);
-        }
-        return await this.ordenCompraRepository.remove(ordenCompra);
-    } 
+    return await this.ordenCompraRepository.findOne({
+      where: { id: ordenGuardada.id },
+      relations: ['proveedor', 'detalles', 'detalles.producto'],
+    });
+  }
 
-    async getOrdenCompra(id: number) {
-        const ordenCompra = await this.ordenCompraRepository.findOne({
-          where: { id },
-          relations: ['proveedor', 'detalles', 'detalles.producto'],
-        });
-      
-        if (!ordenCompra) throw new NotFoundException('Orden de compra no encontrada');
-        return ordenCompra;
+  async deleteOrdenCompra(id: number) {
+    const ordenCompra = await this.ordenCompraRepository.findOne({
+      where: { id },
+      relations: ['detalles'],
+    });
+
+    if (!ordenCompra)
+      throw new NotFoundException('Orden de compra no encontrada');
+
+    if (ordenCompra.detalles && ordenCompra.detalles.length > 0) {
+      await this.detalleRepository.remove(ordenCompra.detalles);
     }
+    return await this.ordenCompraRepository.remove(ordenCompra);
+  }
+
+  async getOrdenCompra(id: number) {
+    const ordenCompra = await this.ordenCompraRepository.findOne({
+      where: { id },
+      relations: ['proveedor', 'detalles', 'detalles.producto'],
+    });
+
+    if (!ordenCompra)
+      throw new NotFoundException('Orden de compra no encontrada');
+    return ordenCompra;
+  }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.ordenCompraRepository, {
       query,
-      allowedSearchableFields: ['proveedor.nombre', 'valor'],
-      relations: ['proveedor',"detalles"],
+      allowedSearchableFields: ['id', 'proveedor.nombre', 'valor'],
+      relations: ['proveedor', 'detalles'],
       defaultSortField: 'id',
       useQueryBuilder: true,
     });
