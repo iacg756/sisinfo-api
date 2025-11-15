@@ -11,14 +11,16 @@ import {
 import { VentaPosService } from './VentaPos.service';
 import { CreateVentaPosDto } from './entity/dto/CreateVentaPos.dto';
 import { UpdateVentaPosDto } from './entity/dto/UpdateVentaPos.dto';
+import { FilterQuery } from 'src/common/decorators/filter-query.decorator';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 
 @Controller('venta_pos')
 export class VentaPosController {
   constructor(private readonly ventaPosService: VentaPosService) {}
-
+  
   @Get()
-  async getAll() {
-    return await this.ventaPosService.getAll();
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.ventaPosService.findAll(paginationQuery);
   }
 
   @Get('like/:search')

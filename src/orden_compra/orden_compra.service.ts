@@ -7,6 +7,8 @@ import { CreateOrdenCompra } from "./entity/dtos/CreateOrdenCompra.dto";
 import { NotFoundException } from "@nestjs/common";
 import { Detalle_Orden_Compra } from "src/detalle_orden_compra/entity/detalle_orden_compra.entity";
 import { Producto } from "src/producto/entity/producto.entity";
+import { PaginationQueryDto } from "src/common/dto/paginationQuery.dto";
+import { paginate } from "src/common/helpers/pagination.helper";
 
 @Injectable()
 export class OrdenCompraService{
@@ -82,9 +84,18 @@ export class OrdenCompraService{
         return ordenCompra;
     }
 
-    async getAllOrdenesCompra() {
-      const ordenCompra = await this.ordenCompraRepository.find({
-      });
-      return ordenCompra;
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.ordenCompraRepository, {
+      query,
+      allowedFilterableFields: [
+        'estado',
+        'fechaCreacion',
+        'proveedor.nombre',
+      ],
+      allowedSearchableFields: ['proveedor.nombre', 'valor'],
+      relations: ['proveedor',"detalles"],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
   }
 }

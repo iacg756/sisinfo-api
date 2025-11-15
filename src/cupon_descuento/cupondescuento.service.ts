@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { Cupon_Descuento } from './entity/cupon_descuento.entity';
 import { CreateCuponDescuento } from './entity/dtos/CreateCuponDescuento.dto';
 import { UpdateCuponDescuento } from './entity/dtos/UpdateCuponDescuento.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { paginate } from 'src/common/helpers/pagination.helper';
 @Injectable()
 export class CuponDescuentoService {
   constructor(
@@ -11,11 +13,22 @@ export class CuponDescuentoService {
     private cupondescuentoRepository: Repository<Cupon_Descuento>,
    ) {}
 
-  async getAll() {
-    const found = await this.cupondescuentoRepository.find();
-    return found;
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.cupondescuentoRepository, {
+      query,
+      allowedFilterableFields: [
+        'codigo',
+        'fecha_vencimiento',
+        'es_porcentaje',
+        'usos_disponibles',
+        'valor',
+      ],
+      allowedSearchableFields: ['codigo', 'valor'],
+      relations: [],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
   }
-
   async getOne(id: number) {
     const foundById = await this.cupondescuentoRepository.findOneBy({ id });
     if (!foundById) throw new NotFoundException('Cupon no encontrado');

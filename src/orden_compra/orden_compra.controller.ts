@@ -9,6 +9,8 @@ import {
   } from '@nestjs/common';
   import { OrdenCompraService } from './orden_compra.service';
   import { CreateOrdenCompra } from './entity/dtos/CreateOrdenCompra.dto';
+import { FilterQuery } from 'src/common/decorators/filter-query.decorator';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
   
   @Controller('ordencompra')
   export class OrdenCompraController {
@@ -29,10 +31,9 @@ import {
       return await this.ordenCompraService.getOrdenCompra(id);
     }
 
-    @Get()
-    async getAllOrdenesCompra() {
-      return await this.ordenCompraService.getAllOrdenesCompra();
-    }
-
+  @Get()
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.ordenCompraService.findAll(paginationQuery);
+  }
   }
   

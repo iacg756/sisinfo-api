@@ -2,6 +2,8 @@ import { Controller,Get,Post, Body, Param, Delete, Put, Query} from '@nestjs/com
 import { CreateCuponDescuento } from './entity/dtos/CreateCuponDescuento.dto'; 
 import { CuponDescuentoService } from './cupondescuento.service'; 
 import { UpdateCuponDescuento } from './entity/dtos/UpdateCuponDescuento.dto'; 
+import { FilterQuery } from 'src/common/decorators/filter-query.decorator';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 
 
 @Controller('cupones')
@@ -9,9 +11,10 @@ export class CuponDescuentoController {
   constructor(private readonly cuponService: CuponDescuentoService) {}
 
   @Get()
-  async getAll() {
-    return await this.cuponService.getAll();
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.cuponService.findAll(paginationQuery);
   }
+  
   @Get(':id')
   async getOne(@Param('id') id: number) {
     return await this.cuponService.getOne(id);

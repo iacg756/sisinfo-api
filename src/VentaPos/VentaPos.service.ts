@@ -11,6 +11,8 @@ import { Producto } from 'src/producto/entity/producto.entity';
 import { Usuario } from 'src/usuario/entity/usuario.entity';
 import { CreateVentaPosDto } from './entity/dto/CreateVentaPos.dto';
 import { UpdateVentaPosDto } from './entity/dto/UpdateVentaPos.dto';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { paginate } from 'src/common/helpers/pagination.helper';
 
 @Injectable()
 export class VentaPosService {
@@ -25,6 +27,22 @@ export class VentaPosService {
     private usuarioRepository: Repository<Usuario>,
     private readonly dataSource: DataSource,
   ) {}
+
+  
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.ventaPosRepository, {
+      query,
+      allowedFilterableFields: [
+        'vendedor.nombre',
+        'total',
+        'creadoEn',
+      ],
+      allowedSearchableFields: ['vendedor.nombre'],
+      relations: ['vendedor',"detalles"],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
+  }
 
   async getAll() {
     const found = await this.ventaPosRepository.find({
