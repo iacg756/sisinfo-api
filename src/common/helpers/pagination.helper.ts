@@ -11,7 +11,6 @@ import { PaginationResult } from '../interface/paginationResult.interface';
 
 export interface PaginateOptions<T extends ObjectLiteral> {
   query: PaginationQueryDto;
-  allowedFilterableFields?: ((keyof T & string) | string)[];
   allowedSearchableFields: ((keyof T & string) | string)[];
   relations?: string[];
   defaultSortField?: keyof T & string;
@@ -32,7 +31,6 @@ export async function paginate<T extends ObjectLiteral>(
     filter,
   } = options.query;
   const {
-    allowedFilterableFields = [],
     allowedSearchableFields,
     relations = [],
     defaultSortField,
@@ -85,7 +83,6 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
       searchFields,
       filter,
     },
-    allowedFilterableFields = [],
     allowedSearchableFields,
     relations = [],
     defaultSortField,
@@ -109,13 +106,7 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
   });
 
   if (filter && Object.keys(filter).length > 0) {
-    applyFilters(
-      queryBuilder,
-      filter,
-      alias,
-      allowedFilterableFields,
-      joinedRelations,
-    );
+    applyFilters(queryBuilder, filter, alias, joinedRelations);
   }
 
   if (search && search.trim().length > 0) {
@@ -183,7 +174,6 @@ function applyFilters<T extends ObjectLiteral>(
   queryBuilder: SelectQueryBuilder<T>,
   filter: Record<string, any>,
   alias: string,
-  allowedFields: string[],
   joinedRelations: Set<string>,
   prefix: string = '',
 ) {
@@ -191,18 +181,7 @@ function applyFilters<T extends ObjectLiteral>(
     const fullField = prefix ? `${prefix}.${field}` : field;
 
     if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      applyFilters(
-        queryBuilder,
-        value,
-        alias,
-        allowedFields,
-        joinedRelations,
-        fullField,
-      );
-      return;
-    }
-
-    if (!allowedFields.includes(fullField)) {
+      applyFilters(queryBuilder, value, alias, joinedRelations, fullField);
       return;
     }
 
