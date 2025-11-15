@@ -96,13 +96,41 @@ async function paginateWithQueryBuilder<T extends ObjectLiteral>(
     repository.createQueryBuilder(alias);
 
   const joinedRelations = new Set<string>();
+  const joinedPaths = new Map<string, string>(); // Track relation path -> alias
 
   relations.forEach((relation) => {
-    queryBuilder = queryBuilder.leftJoinAndSelect(
-      `${alias}.${relation}`,
-      relation,
-    );
-    joinedRelations.add(relation);
+    const parts = relation.split('.');
+    let currentPath = '';
+    let parentAlias = alias;
+    
+    parts.forEach((part, index) => {
+      const previousPath = currentPath;
+      currentPath = currentPath ? `${currentPath}.${part}` : part;
+      
+      // Check if this path has already been joined
+      if (joinedPaths.has(currentPath)) {
+        parentAlias = joinedPaths.get(currentPath)!;
+        return;
+      }
+      
+      // Generate unique alias for this relation
+      // Use simple name for first level, full path for nested to avoid conflicts
+      const relationAlias = index === 0 ? part : currentPath.replace(/\./g, '__');
+      
+      // Join this relation
+      queryBuilder = queryBuilder.leftJoinAndSelect(
+        `${parentAlias}.${part}`,
+        relationAlias,
+      );
+      
+      // Track this join
+      joinedPaths.set(currentPath, relationAlias);
+      joinedRelations.add(part);
+      joinedRelations.add(currentPath);
+      
+      // Update parent for next iteration
+      parentAlias = relationAlias;
+    });
   });
 
   if (filter && Object.keys(filter).length > 0) {

@@ -15,11 +15,11 @@
     id: number;
 
     // ← Mantén las claves foráneas (pero NO como primary)
-    @ManyToOne(() => Orden_Compra, {eager: true})
+    @ManyToOne(() => Orden_Compra)
     @JoinColumn({ name: 'orden_compra_id' })
     ordenCompra: Orden_Compra;
 
-    @ManyToOne(() => Producto, {eager: true})
+    @ManyToOne(() => Producto)
     @JoinColumn({ name: 'producto_id' })
     producto: Producto;
 

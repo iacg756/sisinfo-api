@@ -91,7 +91,7 @@ export class OrdenCompraService {
     return await paginate(this.ordenCompraRepository, {
       query,
       allowedSearchableFields: ['id', 'proveedor.nombre', 'valor'],
-      relations: ['proveedor', 'detalles'],
+      relations: ['proveedor', 'detalles', 'detalles.producto'],
       defaultSortField: 'id',
       useQueryBuilder: true,
     });
