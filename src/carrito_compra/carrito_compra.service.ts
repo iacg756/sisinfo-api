@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { Carrito_Compra } from './entity/carrito_compra.entity';
 import { Detalle_Carrito } from '../detalle_carrito/entity/detalle_carrito.entity';
 import { Producto } from '../producto/entity/producto.entity';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { paginate } from 'src/common/helpers/pagination.helper';
 
 @Injectable()
 export class CarritoCompraService {
@@ -16,6 +18,15 @@ export class CarritoCompraService {
     private productoRepository: Repository<Producto>,
   ) {}
 
+    async findAll(query: PaginationQueryDto) {
+      return await paginate(this.carritoRepository, {
+        query,
+        allowedSearchableFields: ['id', 'usuario.nombre'],
+        relations: ['detalles',"usuario_id", 'detalles.producto',"detalles.carrito"],
+        defaultSortField: 'id',
+        useQueryBuilder: true,
+      });
+    }
   async crearCarritoParaUsuario(usuario: any) {
     const nuevoCarrito = this.carritoRepository.create({ usuario_id: usuario });
     return this.carritoRepository.save(nuevoCarrito);

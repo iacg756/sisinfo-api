@@ -13,6 +13,8 @@ import {
 import { CarritoCompraService } from './carrito_compra.service';
 import { UpdateProductoCarrito } from './entity/dto/UpdateProductoCarrito.dto';
 import { AddProductoCarrito } from './entity/dto/AddProductoCarrito.dto';
+import { FilterQuery } from 'src/common/decorators/filter-query.decorator';
+import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 
 @Controller('carrito') 
 export class CarritoCompraController {
@@ -24,6 +26,11 @@ export class CarritoCompraController {
     //return this.carritoService.verMiCarrito(usuarioId);
   //}
 
+  @Get()
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.carritoService.findAll(paginationQuery);
+  }
+  
 @Get(":id")
 verCarrito(@Param("id") id:number){
     return this.carritoService.verMiCarrito(id);
