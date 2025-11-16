@@ -8,6 +8,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Rol } from 'src/rol/entity/rol.entity';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
+import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
+import { CarritoCompraModule } from 'src/carrito_compra/carrito_compra.module';
 
 @Module({
   imports: [
@@ -18,11 +20,12 @@ import { JwtModule } from '@nestjs/jwt';
       signOptions: { expiresIn: '1h' },
     }),
     PassportModule,
+    CarritoCompraModule
   ],
 
   controllers: [AuthController],
 
-  providers: [AuthService,HashingService],
+  providers: [AuthService,HashingService,CarritoCompraService],
 
 })
 export class AuthModule {}
