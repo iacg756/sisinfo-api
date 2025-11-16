@@ -33,7 +33,7 @@ export class VentaPosService {
     return await paginate(this.ventaPosRepository, {
       query,
       allowedSearchableFields: ['vendedor.nombre'],
-      relations: ['vendedor',"detalles"],
+      relations: ['vendedor', 'detalles', 'detalles.producto'],
       defaultSortField: 'id',
       useQueryBuilder: true,
     });
