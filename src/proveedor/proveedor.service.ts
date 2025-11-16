@@ -80,14 +80,14 @@ export class ProveedorService {
     return await this.proveedorRepository.remove(proveedor);
   }
 
-  async update(id: number, body: UpdateProveedor) {
-    const proveedor = await this.proveedorRepository.findOneBy({ id });
-    if (!proveedor) throw new NotFoundException('Proveedor no encontrado');
-    proveedor.nombre = body.nombre;
-    proveedor.telefono = body.telefono;
-    proveedor.email = body.email;
-    proveedor.direccion = body.direccion;
-    await this.proveedorRepository.save(proveedor);
-    return this.getOne(id);
-  }
+    async update(id:number, body:UpdateProveedor){
+        const proveedor = await this.proveedorRepository.findOneBy({id});
+        if(!proveedor) throw new NotFoundException('Proveedor no encontrado');
+        proveedor.nombre = body.nombre;
+        proveedor.telefono = body.telefono;
+        proveedor.email = body.email;
+        proveedor.direccion = body.direccion;
+        await this.proveedorRepository.save(proveedor);
+        return this.getOne(id);
+    }
 }

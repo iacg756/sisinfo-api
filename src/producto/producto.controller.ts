@@ -12,6 +12,7 @@ import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { ProductoService } from './producto.service';
 import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { ReduceStock } from './entity/dtos/ReduceStock.dto';
 import { FilterQuery } from '../common/decorators/filter-query.decorator';
 
 @Controller('producto')
@@ -42,6 +43,11 @@ export class ProductoController {
   @Post()
   async createProducto(@Body() body: CreateProducto) {
     return await this.productoService.create(body);
+  }
+
+  @Put('reducirStock')
+  async reduceStock(@Body() body:ReduceStock[]) {
+    return await this.productoService.reduceStock(body);
   }
 
   @Delete(':id')

@@ -10,7 +10,9 @@ export class DetalleVentaPos {
   @PrimaryColumn({ name: 'producto_id' })
   productoId: number;
 
-  @ManyToOne(() => VentaPos)
+  @ManyToOne(() => VentaPos, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'venta_pos_id' })
   ventaPos: VentaPos;
 

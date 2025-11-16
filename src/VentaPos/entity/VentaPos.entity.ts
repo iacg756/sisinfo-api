@@ -8,7 +8,8 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Usuario } from '../../usuario/entity/usuario.entity';
-import { DetalleVentaPos} from 'src/DetalleVentaPos/entity/DetalleVentaPos.entity';
+import { DetalleVentaPos } from 'src/DetalleVentaPos/entity/DetalleVentaPos.entity';
+import { Delete } from '@nestjs/common';
 
 @Entity()
 export class VentaPos {

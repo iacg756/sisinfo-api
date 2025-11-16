@@ -10,7 +10,6 @@ import { DetalleVentaPos } from './DetalleVentaPos/entity/DetalleVentaPos.entity
 import { Detalle_Orden_Compra } from './detalle_orden_compra/entity/detalle_orden_compra.entity';
 import { Suministro_Producto } from './suministro_producto/entity/suministro_producto.entity';
 import { Orden_Compra } from './orden_compra/entity/orden_compra.entity';
-import { ProductoModule } from './producto/producto.module';
 import { VentaPos } from './VentaPos/entity/VentaPos.entity';
 import { Pedido } from './pedido/entity/pedido.entity';
 import { Carrito_Compra } from './carrito_compra/entity/carrito_compra.entity';
@@ -31,6 +30,8 @@ import { VentaPosModule } from './VentaPos/VentaPos.module';
 import { CuponDescuentoModule } from './cupon_descuento/cupondescuento.module';
 import { ProveedorModule } from './proveedor/proveedor.module';
 import { OrdenCompraModule } from './orden_compra/orden_compra.module';
+import { AlertaModule } from './alerta/alerta.module';
+import { ProductoModule } from './producto/producto.module';
 
 @Module({
   imports: [
@@ -78,8 +79,10 @@ import { OrdenCompraModule } from './orden_compra/orden_compra.module';
     LoteModule,
     ProveedorModule,
     OrdenCompraModule,
+    AlertaModule,
     CuponDescuentoModule,
     ProveedorModule,
+
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -18,6 +18,11 @@ import { FilterQuery } from '../common/decorators/filter-query.decorator';
 export class LoteController {
   constructor(private readonly loteService: LoteService) {}
 
+  @Post('checkvencidos')
+  async checkCreateLote(){ 
+    return await this.loteService.checkLotesVencidos();
+  }
+
   @Post()
   async createLote(@Body() body: CreateLote) {
     return await this.loteService.create(body);

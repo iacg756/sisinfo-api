@@ -96,4 +96,11 @@ export class OrdenCompraService {
       useQueryBuilder: true,
     });
   }
+    async updateOrdenCompraRecibido(id:number){
+      const orden_Compra = await this.ordenCompraRepository.findOneBy({id});
+      if(!orden_Compra) throw new NotFoundException('Orden de compra no encontrada');
+      orden_Compra.estado="recibido";
+      await this.ordenCompraRepository.save(orden_Compra);
+      return orden_Compra;
+    }
 }

@@ -7,5 +7,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: password
       MYSQL_DATABASE: MercadoLite
+      TZ: America/La_Paz
+    command: --default-time-zone=-04:00
     ports:
       - "3306:3306"

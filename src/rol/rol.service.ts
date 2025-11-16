@@ -2,6 +2,7 @@ import { Injectable ,NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Rol } from './entity/rol.entity';
+import { CreateRol } from './entity/dtos/CreateRol.dto';
 @Injectable()
 export class RolService{
 
@@ -19,5 +20,13 @@ export class RolService{
         const foundById = await this.rolRepository.findOneBy({ id });
         if (!foundById) throw new NotFoundException(`Rol no encontrado`);
         return foundById;
+    }
+
+    async createRol(body: CreateRol){
+        const newRol = await this.rolRepository.create({
+            nombre: body.nombre,
+            descripcion: body.descripcion
+        });
+        return await this.rolRepository.save(newRol);
     }
 }

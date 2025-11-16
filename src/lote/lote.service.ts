@@ -5,6 +5,9 @@ import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
 import { CreateLote } from './entity/dtos/CreateLote.dto';
 import { UpdateLote } from './entity/dtos/UpdateLote.dto';
+import { Usuario } from 'src/usuario/entity/usuario.entity';
+import { In } from 'typeorm';
+import { Alerta } from 'src/alerta/entity/alerta.entity';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 import { paginate } from 'src/common/helpers/pagination.helper';
 
@@ -15,6 +18,10 @@ export class LoteService {
     private loteRepository: Repository<Lote>,
     @InjectRepository(Producto)
     private productoRepository: Repository<Producto>,
+    @InjectRepository(Usuario)
+    private usuarioRepository: Repository<Usuario>,
+    @InjectRepository(Alerta)
+    private alertaRepository: Repository<Alerta>,
   ) {}
 
   async findAll(query: PaginationQueryDto) {
@@ -152,25 +159,52 @@ export class LoteService {
     return loteAEncontrar;
   }
 
-  async create(body: CreateLote) {
-    const producto = await this.productoRepository.findOneBy({
-      id: body.producto_id,
-    });
+  async create(body:CreateLote){
+    const producto = await this.productoRepository.findOneBy({id: body.producto_id,});
 
-    if (!producto) {
-      throw new NotFoundException(
-        `El producto con ID '${body.producto_id}' no existe.`,
-      );
+      if (!producto) {
+          throw new NotFoundException(`El producto con ID '${body.producto_id}' no existe.`,
+          );
+        }
+
+        const lote = this.loteRepository.create({
+            codigoLote:body.codigoLote,
+            fechaVencimiento:body.fechaVencimiento,
+            cantidad:body.cantidad,
+            producto,
+        });
+      producto.stock=producto.stock+body.cantidad;
+      await this.productoRepository.save(producto);
+        return await this.loteRepository.save(lote);
+  }
+
+  async checkLotesVencidos() {
+
+    for(const lote of await this.loteRepository.find()){
+      const fechaVenc = new Date(lote.fechaVencimiento); 
+      const hoy = new Date();
+      if(fechaVenc <= hoy && lote.esta_vencido == false){
+        lote.esta_vencido=true;
+
+        const usuarios = await this.usuarioRepository.find({ 
+          where: { 
+            rol: { 
+              nombre: In(['Admin', 'Almacen'])
+            } 
+          },
+          relations: ['rol']
+        }); 
+        for (const usuario of usuarios) {
+          const alerta = this.alertaRepository.create({
+            titulo: `Lote vencido: ${lote.codigoLote}`,
+            descripcion: `El lote con código ${lote.codigoLote} del producto ${lote.producto.nombre} ha vencido el ${lote.fechaVencimiento.toDateString()}.`,
+            usuario_Id: usuario.id
+          });
+          await this.alertaRepository.save(alerta);
+        }
+        await this.loteRepository.save(lote);
+      }
     }
-
-    const lote = this.loteRepository.create({
-      codigoLote: body.codigoLote,
-      fechaVencimiento: body.fechaVencimiento,
-      cantidad: body.cantidad,
-      producto,
-    });
-    producto.stock = producto.stock + body.cantidad;
-    await this.productoRepository.save(producto);
-    return await this.loteRepository.save(lote);
+    return { message: 'Lotes vencidos actualizados correctamente.' };
   }
 }

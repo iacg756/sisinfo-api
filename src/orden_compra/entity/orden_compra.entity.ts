@@ -31,7 +31,7 @@ export class Orden_Compra {
 
   @Column({
     type: 'enum',
-    enum: ['pendiente', 'recibido', 'cancelado'],
+    enum: ['pendiente', 'recibido'],
     default: 'pendiente'
   })
   estado: string;
