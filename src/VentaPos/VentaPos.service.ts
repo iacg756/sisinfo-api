@@ -28,11 +28,10 @@ export class VentaPosService {
     private readonly dataSource: DataSource,
   ) {}
 
-  
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.ventaPosRepository, {
       query,
-      allowedSearchableFields: ['vendedor.nombre'],
+      allowedSearchableFields: ['id', 'vendedor.nombre'],
       relations: ['vendedor', 'detalles', 'detalles.producto'],
       defaultSortField: 'id',
       useQueryBuilder: true,
@@ -47,66 +46,64 @@ export class VentaPosService {
   }
 
   async create(body: CreateVentaPosDto) {
-    return this.dataSource.transaction(
-      async (entityManager: EntityManager) => {
-        const vendedor = await entityManager.findOneBy(Usuario, {
-          id: body.vendedor_id,
+    return this.dataSource.transaction(async (entityManager: EntityManager) => {
+      const vendedor = await entityManager.findOneBy(Usuario, {
+        id: body.vendedor_id,
+      });
+      if (!vendedor) {
+        throw new NotFoundException(
+          `Vendedor con ID ${body.vendedor_id} no encontrado`,
+        );
+      }
+
+      const nuevaVenta = entityManager.create(VentaPos, {
+        vendedor: vendedor,
+        total: 0,
+      });
+      const ventaGuardada = await entityManager.save(nuevaVenta);
+
+      let totalCalculado = 0;
+      const detallesAGuardar: DetalleVentaPos[] = [];
+
+      for (const detalleDto of body.detalles) {
+        const producto = await entityManager.findOneBy(Producto, {
+          id: detalleDto.producto_id,
         });
-        if (!vendedor) {
+        if (!producto) {
           throw new NotFoundException(
-            `Vendedor con ID ${body.vendedor_id} no encontrado`,
+            `Producto con ID ${detalleDto.producto_id} no encontrado`,
           );
         }
 
-        const nuevaVenta = entityManager.create(VentaPos, {
-          vendedor: vendedor,
-          total: 0,
-        });
-        const ventaGuardada = await entityManager.save(nuevaVenta);
-
-        let totalCalculado = 0;
-        const detallesAGuardar: DetalleVentaPos[] = [];
-
-        for (const detalleDto of body.detalles) {
-          const producto = await entityManager.findOneBy(Producto, {
-            id: detalleDto.producto_id,
-          });
-          if (!producto) {
-            throw new NotFoundException(
-              `Producto con ID ${detalleDto.producto_id} no encontrado`,
-            );
-          }
-
-          if (producto.stock < detalleDto.cantidad) {
-            throw new BadRequestException(
-              `Stock insuficiente para "${producto.nombre}". Stock actual: ${producto.stock}`,
-            );
-          }
-          producto.stock -= detalleDto.cantidad;
-          await entityManager.save(producto);
-
-          const precioCongelado = producto.precio;
-          totalCalculado += precioCongelado * detalleDto.cantidad;
-
-          const nuevoDetalle = entityManager.create(DetalleVentaPos, {
-            ventaPos: ventaGuardada,
-            producto: producto,
-            cantidad: detalleDto.cantidad,
-            precioUnitarioCongelado: precioCongelado,
-            ventaPosId: ventaGuardada.id,
-            productoId: producto.id,
-          });
-          detallesAGuardar.push(nuevoDetalle);
+        if (producto.stock < detalleDto.cantidad) {
+          throw new BadRequestException(
+            `Stock insuficiente para "${producto.nombre}". Stock actual: ${producto.stock}`,
+          );
         }
+        producto.stock -= detalleDto.cantidad;
+        await entityManager.save(producto);
 
-        await entityManager.save(detallesAGuardar);
+        const precioCongelado = producto.precio;
+        totalCalculado += precioCongelado * detalleDto.cantidad;
 
-        ventaGuardada.total = totalCalculado;
-        await entityManager.save(ventaGuardada);
+        const nuevoDetalle = entityManager.create(DetalleVentaPos, {
+          ventaPos: ventaGuardada,
+          producto: producto,
+          cantidad: detalleDto.cantidad,
+          precioUnitarioCongelado: precioCongelado,
+          ventaPosId: ventaGuardada.id,
+          productoId: producto.id,
+        });
+        detallesAGuardar.push(nuevoDetalle);
+      }
 
-        return { ...ventaGuardada, detalles: detallesAGuardar };
-      },
-    );
+      await entityManager.save(detallesAGuardar);
+
+      ventaGuardada.total = totalCalculado;
+      await entityManager.save(ventaGuardada);
+
+      return { ...ventaGuardada, detalles: detallesAGuardar };
+    });
   }
 
   async delete(id: number) {
