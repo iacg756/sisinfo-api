@@ -15,7 +15,7 @@ async function bootstrap() {
   );
   const allowedOrigins = [
     'http://localhost:4000', // desarrollo local
-    'https://mercado-lite-web-production.up.railway.app/', // frontend desplegado en Railway
+    'https://mercado-lite-web-production.up.railway.app', // frontend desplegado en Railway
   ];
 
   app.enableCors({
