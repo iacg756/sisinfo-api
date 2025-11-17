@@ -32,10 +32,19 @@ import { ProveedorModule } from './proveedor/proveedor.module';
 import { OrdenCompraModule } from './orden_compra/orden_compra.module';
 import { AlertaModule } from './alerta/alerta.module';
 import { ProductoModule } from './producto/producto.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
-// @ts-ignore
 @Module({
   imports: [
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 60,
+          limit: 100,
+        },
+      ],
+    }),
     ConfigModule.forRoot({
       envFilePath: '.development.env',
     }),
@@ -85,6 +94,12 @@ import { ProductoModule } from './producto/producto.module';
     ProveedorModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

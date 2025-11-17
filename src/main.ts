@@ -13,7 +13,20 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  app.enableCors();
+  const allowedOrigins = [
+    'http://localhost:4000', // desarrollo local
+    'https://mercado-lite-web-production.up.railway.app/', // frontend desplegado en Railway
+  ];
+
+  app.enableCors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Origin not allowed by CORS'));
+      }
+    },
+  });
 
   await app.listen(3000);
   console.log(`Aplicación corriendo en: http://localhost:3000`);
