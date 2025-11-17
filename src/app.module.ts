@@ -33,6 +33,7 @@ import { OrdenCompraModule } from './orden_compra/orden_compra.module';
 import { AlertaModule } from './alerta/alerta.module';
 import { ProductoModule } from './producto/producto.module';
 
+// @ts-ignore
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -41,7 +42,7 @@ import { ProductoModule } from './producto/producto.module';
     TypeOrmModule.forRoot({
       type: 'mysql',
       host: process.env.DATABASE_HOST,
-      port: 3306,
+      port: Number(process.env.DATABASE_PORT),
       username: process.env.DATABASE_USER,
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_NAME,
@@ -82,7 +83,6 @@ import { ProductoModule } from './producto/producto.module';
     AlertaModule,
     CuponDescuentoModule,
     ProveedorModule,
-
   ],
   controllers: [AppController],
   providers: [AppService],
