@@ -32,7 +32,7 @@ export class Pedido {
   cupon: Cupon_Descuento;
 
   @Column({ name: 'direccion_envio', length: 255 })
-  direccionEnvio: string;
+  direccion_envio: string;
 
   @Column({
     name: 'costo_envio_calculado',
@@ -40,7 +40,7 @@ export class Pedido {
     precision: 10,
     scale: 2,
   })
-  costoEnvioCalculado: number;
+  costo_envio_calculado: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total: number;
@@ -57,22 +57,22 @@ export class Pedido {
     type: 'enum',
     enum: ['domicilio', 'retiro_tienda'],
   })
-  tipoEntrega: string;
+  tipo_entrega: string;
 
   @Column({
     name: 'metodo_pago',
     type: 'enum',
     enum: ['contra_entrega', 'pago_local'],
   })
-  metodoPago: string;
+  metodo_pago: string;
 
   @Column({
     name: 'fecha_entrega_programada',
     type: 'timestamp',
     nullable: true,
   })
-  fechaEntregaProgramada: Date;
+  fecha_entrega_programada: Date;
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
-  creadoEn: Date;
+  creado_en: Date;
 }
