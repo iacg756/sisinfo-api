@@ -41,4 +41,7 @@ export class Usuario {
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creadoEn: Date;
+
+  @Column({ nullable: true })
+  refresh_token: string;
 }

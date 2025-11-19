@@ -9,6 +9,7 @@ import { LoginDto } from './dto/login.dto';
 import { Rol } from 'src/rol/entity/rol.entity';
 import { JwtService } from '@nestjs/jwt';
 import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -65,6 +66,11 @@ async login(loginDto: LoginDto) {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
+    
+ const refreshToken = this.jwtService.sign(
+    { id: user.id },
+    { secret: process.env.JWT_REFRESH_SECRET, expiresIn: '7d' },
+  );
 
     const payload = { 
       id: user.id, 
@@ -73,9 +79,14 @@ async login(loginDto: LoginDto) {
       rol: user.rol.nombre,
       email: user.email,
     };
+ 
+    const hashedRefreshToken = await this.hashingService.hash(refreshToken);
+    user.refresh_token = hashedRefreshToken;
+    await this.userRepository.save(user);
 
     return {
       access_token: this.jwtService.sign(payload),
+      refresh_token: refreshToken,
       usuario: {
       id: user.id, 
       nombre: user.nombre,
@@ -85,4 +96,10 @@ async login(loginDto: LoginDto) {
       },
     };
   }
+    
+  async logout(userId: number) {
+    await this.userRepository.update({ id: userId }, { refresh_token: "" });
+    return { message: 'Logged out successfully' };
+  }
+
 }
