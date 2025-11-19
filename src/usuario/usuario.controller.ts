@@ -41,4 +41,9 @@ export class UsuarioController {
   async deleteUser(@Param('id') id: number) {
     return this.userService.delete(id);
   }
+
+  @Get(':id')
+  async getById(@Param('id') id:number){
+    return await this.userService.findById(id);
+  }
 }

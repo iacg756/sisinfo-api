@@ -7,6 +7,7 @@ import { HashingService } from '../common/hashing/hashing.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Rol } from 'src/rol/entity/rol.entity';
+import { JwtService } from '@nestjs/jwt';
 import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
 @Injectable()
 export class AuthService {
@@ -17,6 +18,7 @@ export class AuthService {
     private readonly rolRepository:Repository<Rol>,
     private readonly carritoService:CarritoCompraService,
     private readonly hashingService: HashingService, 
+    private jwtService: JwtService,
     
   ) {}
   
@@ -24,7 +26,7 @@ export class AuthService {
     const hashedPassword = await this.hashingService.hash(
       registerDto.password,
     );
-    const role = await this.rolRepository.findOne({ where: { nombre: "Cliente" } });
+    const role = await this.rolRepository.findOne({ where: { nombre: "cliente" } });
     var user = this.userRepository.create({
     ...registerDto,
       passwordHash: hashedPassword,
@@ -46,10 +48,11 @@ export class AuthService {
 async login(loginDto: LoginDto) {
 
     const user = await this.userRepository
-      .createQueryBuilder('user')
-      .where('user.email = :email', { email: loginDto.email })
-      .addSelect('user.passwordHash') 
-      .getOne();
+  .createQueryBuilder("user")
+  .leftJoinAndSelect("user.rol", "rol")
+  .addSelect(["user.id", "user.email", "user.passwordHash"])
+  .where("user.email = :email", { email: loginDto.email })
+  .getOne();
 
     if (!user) {
       throw new UnauthorizedException('Credenciales inválidas');
@@ -62,7 +65,24 @@ async login(loginDto: LoginDto) {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
-    const { passwordHash, ...result } = user;
-    return result; 
+
+    const payload = { 
+      id: user.id, 
+      nombre: user.nombre,
+      rol_id:user.rol.id,
+      rol: user.rol.nombre,
+      email: user.email,
+    };
+
+    return {
+      access_token: this.jwtService.sign(payload),
+      usuario: {
+      id: user.id, 
+      nombre: user.nombre,
+      rol_id:user.rol.id,
+      rol: user.rol.nombre,
+      email: user.email,
+      },
+    };
   }
 }

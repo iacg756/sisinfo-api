@@ -47,6 +47,7 @@ import { APP_GUARD } from '@nestjs/core';
     }),
     ConfigModule.forRoot({
       envFilePath: '.development.env',
+      isGlobal:true
     }),
     TypeOrmModule.forRoot({
       type: 'mysql',
