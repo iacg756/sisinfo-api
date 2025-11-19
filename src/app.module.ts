@@ -34,6 +34,7 @@ import { AlertaModule } from './alerta/alerta.module';
 import { ProductoModule } from './producto/producto.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { PedidoModule } from './pedido/pedido.module';
 
 @Module({
   imports: [
@@ -92,6 +93,7 @@ import { APP_GUARD } from '@nestjs/core';
     AlertaModule,
     CuponDescuentoModule,
     ProveedorModule,
+    PedidoModule,
   ],
   controllers: [AppController],
   providers: [
