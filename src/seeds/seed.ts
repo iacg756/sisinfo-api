@@ -96,13 +96,13 @@ async function bootstrap() {
     });
   }
   const adminUser = {
-      ci: faker.string.numeric(8),
-      email: 'admin@example.com',
-      passwordHash,
-      nombre: 'Admin User',
-      telefono: faker.phone.number(),
-      direccion: faker.location.streetAddress(),
-      rol: roles[0], // Admin
+    ci: faker.string.numeric(8),
+    email: 'admin@example.com',
+    passwordHash,
+    nombre: 'Admin User',
+    telefono: faker.phone.number(),
+    direccion: faker.location.streetAddress(),
+    rol: roles[0], // Admin
   };
   const createdUsers = await usuarioRepo.save([...usuarios, adminUser]);
   console.log('Usuarios seeded');
@@ -193,7 +193,7 @@ async function bootstrap() {
         producto = createdProductos[faker.number.int({ min: 0, max: createdProductos.length - 1 })];
       } while (usedProductIds.has(producto.id));
       usedProductIds.add(producto.id);
-      
+
       detalles.push({
         ordenCompra: orden,
         producto: producto,
@@ -226,7 +226,7 @@ async function bootstrap() {
       const cantidad = faker.number.int({ min: 1, max: 5 });
       const precioUnitarioCongelado = parseFloat(producto.precio.toString());
       totalVenta += cantidad * precioUnitarioCongelado;
-      
+
       detalles.push({
         ventaPosId: venta.id,
         productoId: producto.id,
@@ -237,7 +237,7 @@ async function bootstrap() {
       });
     }
     await detalleVentaPosRepo.save(detalles);
-    
+
     venta.total = totalVenta;
     await ventaPosRepo.save(venta);
   }
