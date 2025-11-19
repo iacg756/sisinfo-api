@@ -1,0 +1,169 @@
+import { Injectable, NotFoundException,BadRequestException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
+import { PaginationResult } from '../common/interface/paginationResult.interface';
+import { paginate } from '../common/helpers/pagination.helper';
+import { Pedido } from './entity/pedido.entity';
+import { CreatePedido } from './entity/dtos/CreatePedido.dto';
+import { Usuario } from 'src/usuario/entity/usuario.entity';
+import { Zona_Geografica } from 'src/zona_geografica/entity/zona_geografica.entity'; 
+//import { Cupon_Descuento } from 'src/cupon_descuento/entity/cupon_descuento.entity'; 
+import { Carrito_Compra } from 'src/carrito_compra/entity/carrito_compra.entity';
+import { Detalle_Pedido } from 'src/detalle_pedido/entity/detalle_pedido.entity';
+import { Producto } from 'src/producto/entity/producto.entity'; 
+import { CuponDescuentoService } from 'src/cupon_descuento/cupondescuento.service';
+import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
+@Injectable()
+export class PedidoService {
+  constructor(
+    @InjectRepository(Pedido)
+    private pedidoRepository: Repository<Pedido>,
+    @InjectRepository(Zona_Geografica)
+    private zonaRepository: Repository<Zona_Geografica>,
+    @InjectRepository(Detalle_Pedido)
+    private detallePedidoRepository: Repository<Detalle_Pedido>,
+    @InjectRepository(Producto)
+    private productoRepository: Repository<Producto>,
+    @InjectRepository(Usuario)
+    private usuarioRepository: Repository<Usuario>,
+
+    private cuponService: CuponDescuentoService,
+    private carritoService: CarritoCompraService,
+  ) {}
+
+  async createPedido(usuarioId: number, dto: CreatePedido) {
+    if (!['domicilio', 'retiro'].includes(dto.tipo_entrega)) {
+       throw new BadRequestException('Tipo de entrega inválido');
+    }
+    // Validar usuario
+    const usuario = await this.usuarioRepository.findOneBy({id:usuarioId});
+    if (!usuario) {
+       throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const carrito = await this.obtenerCarrito(usuarioId);
+    // Validar carrito vacío
+    if (!carrito.detalles || carrito.detalles.length === 0) {
+       throw new BadRequestException('El carrito está vacío');
+    }
+
+    // Validar productos duplicados en el carrito
+    const productosIds = carrito.detalles.map(item => item.producto.id);
+    const productosUnicos = new Set(productosIds);
+    if (productosIds.length !== productosUnicos.size) {
+        throw new BadRequestException('El carrito contiene productos duplicados');
+    }
+
+    const totalPedido = this.calcularTotalCarrito(carrito);
+    // Validar método de pago
+    const metodosValidos = ['efectivo', 'tarjeta', 'transferencia'];
+    if (!metodosValidos.includes(dto.metodo_pago)) {
+        throw new BadRequestException('Método de pago inválido');
+    }
+    
+    let descuentoInfo;
+    if (dto.codigo_cupon) {
+        descuentoInfo = await this.aplicarCupon(dto.codigo_cupon, totalPedido);
+    }
+
+    // Validar fecha de entrega programada (si existe)
+    if (dto.fecha_entrega_programada && dto.fecha_entrega_programada < new Date()) {
+       throw new BadRequestException('La fecha de entrega no puede ser anterior a hoy');
+    }
+
+    // Validar stock de todos los productos antes de crear el pedido
+    for (const item of carrito.detalles) {
+      if (item.producto.stock < item.cantidad) {
+        throw new BadRequestException(`No hay suficiente stock para el producto ${item.producto.nombre}`);
+      }
+    }
+
+    const pedido = await this.guardarPedido(usuarioId, dto, descuentoInfo);
+    await this.guardarDetallePedido(carrito, pedido);
+    await this.carritoService.vaciarCarrito(usuarioId);
+
+    const detalles = await this.detallePedidoRepository.find({
+      where: { pedido: { id: pedido.id } },
+      relations: ['producto'],
+    });
+
+    return {
+      pedido,
+      totalOriginal: totalPedido,
+      totalConDescuento: descuentoInfo?.totalConDescuento ?? totalPedido,
+      descuentoAplicado: descuentoInfo?.descuentoAplicado ?? 0,
+      detalle: detalles,
+    };
+  }
+
+  private async obtenerCarrito(usuarioId: number) {
+    const carrito = await this.carritoService.verMiCarrito(usuarioId);
+    if (!carrito || carrito.detalles.length === 0) {
+      throw new BadRequestException('El carrito está vacío');
+    }
+    return carrito;
+  }
+
+  private calcularTotalCarrito(carrito: Carrito_Compra): number {
+    let total = 0;
+    for (const item of carrito.detalles) {
+       total += item.producto.precio * item.cantidad;
+    }
+  return total;
+  }
+
+  private async aplicarCupon(codigo: string, total: number) {
+    return await this.cuponService.mostrardescuentoaplicado(codigo, total);
+  }
+
+  private async guardarPedido(usuarioId: number,dto: CreatePedido,descuentoInfo?: any,) {
+    const zona = await this.zonaRepository.findOneBy({ id: dto.zonaId });
+    if (!zona) throw new NotFoundException('Zona geográfica no encontrada');
+
+    const costoEnvio = dto.tipo_entrega === 'domicilio' ? this.calcularCostoEnvio(zona) : 0;
+
+    const pedido = this.pedidoRepository.create({
+       cliente: { id: usuarioId } as Usuario,
+       zona: { id: dto.zonaId } as Zona_Geografica,
+       direccion_envio: dto.direccion_envio,
+       costo_envio_calculado: costoEnvio,
+       total: descuentoInfo?.totalConDescuento ?? 0,
+       estado: 'pendiente',
+       tipo_entrega: dto.tipo_entrega,
+       metodo_pago: dto.metodo_pago,
+       cupon: descuentoInfo?.cupon ?? undefined,
+       fecha_entrega_programada: dto.fecha_entrega_programada ?? undefined,
+    });
+
+    return await this.pedidoRepository.save(pedido);
+}
+
+  private async guardarDetallePedido(carrito: Carrito_Compra, pedido: Pedido) {
+    for (const item of carrito.detalles) {
+        const detalle = this.detallePedidoRepository.create({
+        pedido,
+        producto: item.producto,
+        cantidad: item.cantidad,
+        precioUnitarioCongelado: item.producto.precio,
+      });
+      await this.detallePedidoRepository.save(detalle);
+      // Descontar stock del producto
+      item.producto.stock -= item.cantidad;
+      await this.productoRepository.save(item.producto);
+    }
+  }
+
+  private calcularCostoEnvio(zona: Zona_Geografica): number {
+    // Ejemplo simple según zona
+    switch (zona.id) {
+      case 1:
+        return 5; // zona 1 → $5
+      case 2:
+        return 8; // zona 2 → $8
+      default:
+        return 10; // otras zonas → $10
+    }
+  }
+
+}
