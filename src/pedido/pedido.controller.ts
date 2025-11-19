@@ -14,4 +14,30 @@ constructor(private readonly pedidoService: PedidoService) {}
     if (!usuarioId) throw new BadRequestException('UsuarioId es requerido');
     return await this.pedidoService.createPedido(usuarioId, body);
  }
+
+  @Get()
+  async findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return await this.pedidoService.findAll(paginationQuery);
+  }
+
+  @Get(':id')
+  async getOne(@Param('id') id: number) {
+    return await this.pedidoService.getOne(id);
+  }
+
+  @Get('usuario/:usuarioId')
+  async getPedidosUsuario(@Param('usuarioId') usuarioId: number) {
+    return await this.pedidoService.getPedidosByUsuario(usuarioId);
+  }
+  
+  @Put('estado/:pedidoId')
+  async updateEstado(@Param('pedidoId') pedidoId: number,@Body('estado') estado: string,
+  ) {
+    return await this.pedidoService.updateEstado(pedidoId, estado);
+  }
+
+  @Put('cancelar/:pedidoId')
+  async cancelarPedido(@Param('pedidoId') pedidoId: number) {
+    return await this.pedidoService.cancelarPedido(pedidoId);
+  }
 }

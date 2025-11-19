@@ -8,7 +8,6 @@ import { Pedido } from './entity/pedido.entity';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
 import { Usuario } from 'src/usuario/entity/usuario.entity';
 import { Zona_Geografica } from 'src/zona_geografica/entity/zona_geografica.entity'; 
-//import { Cupon_Descuento } from 'src/cupon_descuento/entity/cupon_descuento.entity'; 
 import { Carrito_Compra } from 'src/carrito_compra/entity/carrito_compra.entity';
 import { Detalle_Pedido } from 'src/detalle_pedido/entity/detalle_pedido.entity';
 import { Producto } from 'src/producto/entity/producto.entity'; 
@@ -31,6 +30,53 @@ export class PedidoService {
     private cuponService: CuponDescuentoService,
     private carritoService: CarritoCompraService,
   ) {}
+
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.pedidoRepository, {
+      query,
+      allowedSearchableFields: ['estado', 'tipo_entrega', 'metodo_pago'],
+      relations: ['cliente', 'zona', 'cupon', 'detalle', 'detalle.producto'],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
+  }
+
+  async getAll() {
+    const found = await this.pedidoRepository.find();
+    return found;
+  }
+
+
+  async getOne(id: number) {
+    const pedido = await this.pedidoRepository.findOne({
+      where: { id },
+      relations: ['cliente', 'zona', 'cupon', 'detalle'],
+    });
+    if (!pedido) throw new NotFoundException('Pedido no encontrado');
+    return pedido;
+  }
+
+  async getPedidosByUsuario(usuarioId: number) {
+    return await this.pedidoRepository.find({
+      where: { cliente: { id: usuarioId } },
+      relations: ['zona', 'detalle', 'detalle.producto', 'cupon'],
+      order: { id: 'DESC' },
+    });
+  }
+  async updateEstado(pedidoId: number, estado: string) {
+    const pedido = await this.pedidoRepository.findOneBy({ id: pedidoId });
+    if (!pedido) throw new NotFoundException('Pedido no encontrado');
+    pedido.estado = estado;
+    return await this.pedidoRepository.save(pedido);
+  }
+
+  async cancelarPedido(pedidoId: number) {
+    const pedido = await this.pedidoRepository.findOneBy({ id: pedidoId });
+    if (!pedido) throw new NotFoundException('Pedido no encontrado');
+    if (pedido.estado === 'cancelado') throw new BadRequestException('El pedido ya está cancelado');
+    pedido.estado = 'cancelado';
+    return await this.pedidoRepository.save(pedido);
+  }
 
   async createPedido(usuarioId: number, dto: CreatePedido) {
     if (!['domicilio', 'retiro'].includes(dto.tipo_entrega)) {
