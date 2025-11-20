@@ -14,7 +14,7 @@ export class RegisterDto{
   @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
   password: string;
   @IsNotEmpty()
-  telf: number;
+  telefono: string;
   @IsNotEmpty()
   direccion: string;
 }

@@ -9,6 +9,7 @@ import { CreateUsuario } from './entity/dtos/CreateUsuario.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 import { PaginationResult } from 'src/common/interface/paginationResult.interface';
 import { paginate } from 'src/common/helpers/pagination.helper';
+import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
 
 @Injectable()
 export class UsuarioService {
@@ -18,6 +19,7 @@ export class UsuarioService {
     private hashingService: HashingService,
     @InjectRepository(Rol)
     private rolRepository: Repository<Rol>,
+    private readonly carritoService:CarritoCompraService,
   ) {}
 
   async findAll(query: PaginationQueryDto) {
@@ -30,6 +32,11 @@ export class UsuarioService {
     });
   }
 
+  async findById(id:number){
+     const user= await this.userRepository.findBy({id});
+     if(!user) throw new NotFoundException("Usuario no encontrado");
+     return user
+  }
     async create(body:CreateUsuario){
         const Hash = await this.hashingService.hash(body.password);
         const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
@@ -41,6 +48,7 @@ export class UsuarioService {
         });
         await this.userRepository.save(user);
         const { passwordHash, ...result } = user;
+        await this.carritoService.crearCarritoParaUsuario(result.id);
         return result;
     }
 
