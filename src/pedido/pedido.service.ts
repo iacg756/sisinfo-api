@@ -79,8 +79,6 @@ export class PedidoService {
       detalle.producto.stock += detalle.cantidad;
       await this.productoRepository.save(detalle.producto);
     }
-
-    
     if (pedido.cupon) {
       await this.cuponService.revertirCupon(pedido.cupon.id);
     }
@@ -112,12 +110,12 @@ export class PedidoService {
     if (pedido.estado !== 'pendiente') {
       throw new BadRequestException('Solo se pueden modificar pedidos pendientes');
     }
-  // Actualizar campos si vienen en el DTO 
+
     if (dto.direccion_envio) pedido.direccion_envio = dto.direccion_envio;
     if (dto.tipo_entrega) pedido.tipo_entrega = dto.tipo_entrega;
     if (dto.metodo_pago) pedido.metodo_pago = dto.metodo_pago;
     if (dto.fecha_entrega_programada) pedido.fecha_entrega_programada = dto.fecha_entrega_programada;
-    // Actualizar zona y costo de envío si es domicilio
+    
     if (dto.zonaId && dto.tipo_entrega === 'domicilio') {
     const zona = await this.zonaRepository.findOneBy({ id: dto.zonaId });
     if (!zona) throw new NotFoundException('Zona geográfica no encontrada');
@@ -132,7 +130,20 @@ export class PedidoService {
         pedido.cupon = descuentoInfo.cupon;           // asignar el cupón aplicado
       }
     }
-    
+    return await this.pedidoRepository.save(pedido);
+  }
+
+
+  async cambiarEstadoPorRepartidor(pedidoId: number, nuevoEstado: string) {
+    const pedido = await this.pedidoRepository.findOneBy({ id: pedidoId });
+    if (!pedido) throw new NotFoundException('Pedido no encontrado');
+
+    const estadosPermitidos = ['en_camino', 'entregado','cancelado'];
+    if (!estadosPermitidos.includes(nuevoEstado)) {
+      throw new BadRequestException('Estado no permitido para repartidor');
+    }
+
+    pedido.estado = nuevoEstado;
     return await this.pedidoRepository.save(pedido);
   }
 

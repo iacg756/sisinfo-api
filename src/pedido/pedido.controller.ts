@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put,Patch, Delete, BadRequestException } from '@nestjs/common';
 import { PedidoService } from './pedido.service';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
 import { FilterQuery } from '../common/decorators/filter-query.decorator';
+import { UpdateEstadoRepartidor } from './entity/dtos/UpdateEstadoRepartidor.dto';
 
 @Controller('pedido')
 export class PedidoController {
@@ -41,7 +42,12 @@ constructor(private readonly pedidoService: PedidoService) {}
     return await this.pedidoService.cancelarPedido(pedidoId);
   }
 
-  // Endpoint DELETE /pedido/:id
+  @Patch(':id/estado-repartidor')
+  async cambiarEstadoRepartidor(@Param('id') id: number,@Body() body: UpdateEstadoRepartidor,) {
+    return this.pedidoService.cambiarEstadoPorRepartidor(id, body.estado);
+  }
+
+
   @Delete(':id')
   borrarPedido(@Param('id') pedidoId: number) {
     return this.pedidoService.borrarPedido(pedidoId);
