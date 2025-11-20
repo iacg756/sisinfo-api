@@ -19,4 +19,4 @@ import { VentaPosController } from './VentaPos.controller';
   providers: [VentaPosService],
   controllers: [VentaPosController],
 })
-export class VentaPosModule {}
+export class VentaPosModule { }
