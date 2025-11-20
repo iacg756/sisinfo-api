@@ -12,16 +12,18 @@ import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service'
 import { CarritoCompraModule } from 'src/carrito_compra/carrito_compra.module';
 import { ConfigModule } from '@nestjs/config';
 
+import { JwtStrategy } from './jwt.strategy';
+
 @Module({
   imports: [
     UsuarioModule,
     ConfigModule.forRoot({
-          envFilePath: '.development.env',
-          
-        }),
+      envFilePath: '.development.env',
+      isGlobal: true,
+    }),
     TypeOrmModule.forFeature([Rol]),
     JwtModule.register({
-      secret: process.env.JWT_SECRET , 
+      secret: process.env.JWT_SECRET,
       signOptions: { expiresIn: '1h' },
     }),
     PassportModule,
@@ -30,7 +32,8 @@ import { ConfigModule } from '@nestjs/config';
 
   controllers: [AuthController],
 
-  providers: [AuthService,HashingService,CarritoCompraService],
+  providers: [AuthService, HashingService, CarritoCompraService, JwtStrategy],
+  exports: [JwtStrategy, PassportModule]
 
 })
-export class AuthModule {}
+export class AuthModule { }

@@ -16,44 +16,44 @@ export class AuthService {
     @InjectRepository(Usuario)
     private readonly userRepository: Repository<Usuario>,
     @InjectRepository(Rol)
-    private readonly rolRepository:Repository<Rol>,
-    private readonly carritoService:CarritoCompraService,
-    private readonly hashingService: HashingService, 
+    private readonly rolRepository: Repository<Rol>,
+    private readonly carritoService: CarritoCompraService,
+    private readonly hashingService: HashingService,
     private jwtService: JwtService,
-    
-  ) {}
-  
+
+  ) { }
+
   async register(registerDto: RegisterDto) {
     const hashedPassword = await this.hashingService.hash(
       registerDto.password,
     );
     const role = await this.rolRepository.findOne({ where: { nombre: "cliente" } });
     var user = this.userRepository.create({
-    ...registerDto,
+      ...registerDto,
       passwordHash: hashedPassword,
-      rol:role==null? undefined:role,
+      rol: role == null ? undefined : role,
     });
-    
-    try{
-    await this.userRepository.save(user);
-    const { passwordHash, ...result } = user;
-    await this.carritoService.crearCarritoParaUsuario(result.id);
-    return result
+
+    try {
+      await this.userRepository.save(user);
+      const { passwordHash, ...result } = user;
+      await this.carritoService.crearCarritoParaUsuario(result.id);
+      return result
     }
-    catch(error){
-        throw Error("Correo ya en uso por otra cuenta");
+    catch (error) {
+      throw Error("Correo ya en uso por otra cuenta");
     }
   }
 
 
-async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto) {
 
     const user = await this.userRepository
-  .createQueryBuilder("user")
-  .leftJoinAndSelect("user.rol", "rol")
-  .addSelect(["user.id", "user.email", "user.passwordHash"])
-  .where("user.email = :email", { email: loginDto.email })
-  .getOne();
+      .createQueryBuilder("user")
+      .leftJoinAndSelect("user.rol", "rol")
+      .addSelect(["user.id", "user.email", "user.passwordHash"])
+      .where("user.email = :email", { email: loginDto.email })
+      .getOne();
 
     if (!user) {
       throw new UnauthorizedException('Credenciales inválidas');
@@ -66,20 +66,20 @@ async login(loginDto: LoginDto) {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
-    
- const refreshToken = this.jwtService.sign(
-    { id: user.id },
-    { secret: process.env.JWT_REFRESH_SECRET, expiresIn: '7d' },
-  );
 
-    const payload = { 
-      id: user.id, 
+    const refreshToken = this.jwtService.sign(
+      { id: user.id },
+      { secret: process.env.JWT_REFRESH_SECRET, expiresIn: '7d' },
+    );
+
+    const payload = {
+      id: user.id,
       nombre: user.nombre,
-      rol_id:user.rol.id,
+      rol_id: user.rol.id,
       rol: user.rol.nombre,
       email: user.email,
     };
- 
+
     const hashedRefreshToken = await this.hashingService.hash(refreshToken);
     user.refresh_token = hashedRefreshToken;
     await this.userRepository.save(user);
@@ -88,18 +88,75 @@ async login(loginDto: LoginDto) {
       access_token: this.jwtService.sign(payload),
       refresh_token: refreshToken,
       usuario: {
-      id: user.id, 
-      nombre: user.nombre,
-      rol_id:user.rol.id,
-      rol: user.rol.nombre,
-      email: user.email,
+        id: user.id,
+        nombre: user.nombre,
+        rol_id: user.rol.id,
+        rol: user.rol.nombre,
+        email: user.email,
       },
     };
   }
-    
+
   async logout(userId: number) {
     await this.userRepository.update({ id: userId }, { refresh_token: "" });
     return { message: 'Logged out successfully' };
+  }
+
+  async refreshToken(refreshToken: string) {
+    try {
+      const payload = this.jwtService.verify(refreshToken, {
+        secret: process.env.JWT_REFRESH_SECRET,
+      });
+
+      const user = await this.userRepository.findOne({
+        where: { id: payload.id },
+        relations: ['rol'],
+      });
+
+      if (!user || !user.refresh_token) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      const isRefreshTokenValid = await this.hashingService.compare(
+        refreshToken,
+        user.refresh_token,
+      );
+
+      if (!isRefreshTokenValid) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      const newPayload = {
+        id: user.id,
+        nombre: user.nombre,
+        rol_id: user.rol.id,
+        rol: user.rol.nombre,
+        email: user.email,
+      };
+
+      const newRefreshToken = this.jwtService.sign(
+        { id: user.id },
+        { secret: process.env.JWT_REFRESH_SECRET, expiresIn: '7d' },
+      );
+
+      const hashedRefreshToken = await this.hashingService.hash(newRefreshToken);
+      user.refresh_token = hashedRefreshToken;
+      await this.userRepository.save(user);
+
+      return {
+        access_token: this.jwtService.sign(newPayload),
+        refresh_token: newRefreshToken,
+        usuario: {
+          id: user.id,
+          nombre: user.nombre,
+          rol_id: user.rol.id,
+          rol: user.rol.nombre,
+          email: user.email,
+        },
+      };
+    } catch (e) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
   }
 
 }

@@ -7,17 +7,20 @@ import {
   Delete,
   Put,
   ParseIntPipe,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { VentaPosService } from './VentaPos.service';
 import { CreateVentaPosDto } from './entity/dto/CreateVentaPos.dto';
 import { UpdateVentaPosDto } from './entity/dto/UpdateVentaPos.dto';
 import { FilterQuery } from 'src/common/decorators/filter-query.decorator';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
+import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 
 @Controller('venta_pos')
 export class VentaPosController {
-  constructor(private readonly ventaPosService: VentaPosService) {}
-  
+  constructor(private readonly ventaPosService: VentaPosService) { }
+
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.ventaPosService.findAll(paginationQuery);
@@ -30,7 +33,9 @@ export class VentaPosController {
   }
 
   @Post()
-  async createVentaPos(@Body() body: CreateVentaPosDto) {
+  @UseGuards(JwtAuthGuard)
+  async createVentaPos(@Req() req, @Body() body: CreateVentaPosDto) {
+    body.vendedor_id = req.user.id;
     return await this.ventaPosService.create(body);
   }
 
