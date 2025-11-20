@@ -3,12 +3,14 @@ import {
   Column,
   PrimaryGeneratedColumn,
   ManyToOne,
+  OneToMany,
   JoinColumn,
   CreateDateColumn,
 } from 'typeorm';
 import { Usuario } from '../../usuario/entity/usuario.entity';
 import { Zona_Geografica } from '../../zona_geografica/entity/zona_geografica.entity';
 import { Cupon_Descuento } from '../../cupon_descuento/entity/cupon_descuento.entity';
+import { Detalle_Pedido } from 'src/detalle_pedido/entity/detalle_pedido.entity';
 
 @Entity()
 export class Pedido {
@@ -75,4 +77,8 @@ export class Pedido {
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creado_en: Date;
+
+  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, { eager: true })
+  detalles: Detalle_Pedido[];
+
 }

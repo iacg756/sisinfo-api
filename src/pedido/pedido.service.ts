@@ -13,6 +13,7 @@ import { Detalle_Pedido } from 'src/detalle_pedido/entity/detalle_pedido.entity'
 import { Producto } from 'src/producto/entity/producto.entity'; 
 import { CuponDescuentoService } from 'src/cupon_descuento/cupondescuento.service';
 import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
+import { UpdatePedido } from './entity/dtos/UpdatePedido.dto';
 @Injectable()
 export class PedidoService {
   constructor(
@@ -71,14 +72,23 @@ export class PedidoService {
   }
 
   async cancelarPedido(id: number) {
-  const pedido = await this.pedidoRepository.findOne({ where: { id } });
-  if (!pedido) throw new NotFoundException(`Pedido con id ${id} no encontrado`);
+    const pedido = await this.pedidoRepository.findOne({ where: { id } });
+    if (!pedido) throw new NotFoundException(`Pedido con id ${id} no encontrado`);
+    
+    for (const detalle of pedido.detalles) {
+      detalle.producto.stock += detalle.cantidad;
+      await this.productoRepository.save(detalle.producto);
+    }
 
-  pedido.estado = 'cancelado';
-  await this.pedidoRepository.save(pedido);
+    
+    if (pedido.cupon) {
+      await this.cuponService.revertirCupon(pedido.cupon.id);
+    }
+    pedido.estado = 'cancelado';
+    await this.pedidoRepository.save(pedido);
 
-  return { mensaje: `Pedido con id ${id} cancelado correctamente` };
-}
+    return { mensaje: `Pedido con id ${id} cancelado correctamente` };
+  }
 
 
   async borrarPedido(id: number) {
@@ -91,6 +101,42 @@ export class PedidoService {
     await this.pedidoRepository.delete(id);
     return { mensaje: `Pedido con id ${id} eliminado correctamente` };
   }
+
+  async updatePedido(pedidoId: number, dto: UpdatePedido) {
+    const pedido = await this.pedidoRepository.findOne({
+      where: { id: pedidoId },
+      relations: ['zona', 'cliente']
+    });
+    if (!pedido) throw new NotFoundException('Pedido no encontrado');
+
+    if (pedido.estado !== 'pendiente') {
+      throw new BadRequestException('Solo se pueden modificar pedidos pendientes');
+    }
+  // Actualizar campos si vienen en el DTO 
+    if (dto.direccion_envio) pedido.direccion_envio = dto.direccion_envio;
+    if (dto.tipo_entrega) pedido.tipo_entrega = dto.tipo_entrega;
+    if (dto.metodo_pago) pedido.metodo_pago = dto.metodo_pago;
+    if (dto.fecha_entrega_programada) pedido.fecha_entrega_programada = dto.fecha_entrega_programada;
+    // Actualizar zona y costo de envío si es domicilio
+    if (dto.zonaId && dto.tipo_entrega === 'domicilio') {
+    const zona = await this.zonaRepository.findOneBy({ id: dto.zonaId });
+    if (!zona) throw new NotFoundException('Zona geográfica no encontrada');
+      pedido.zona = zona;
+      pedido.costo_envio_calculado = zona.costo_envio;
+    }
+    let descuentoInfo;
+    if (dto.codigo_cupon) {
+      descuentoInfo = await this.aplicarCupon(dto.codigo_cupon, pedido.total);
+      if (descuentoInfo) {
+        pedido.total = descuentoInfo.totalConDescuento; // actualizar total con descuento
+        pedido.cupon = descuentoInfo.cupon;           // asignar el cupón aplicado
+      }
+    }
+    
+    return await this.pedidoRepository.save(pedido);
+  }
+
+
   async createPedido(usuarioId: number, dto: CreatePedido) {
     if (!['domicilio', 'retiro_tienda'].includes(dto.tipo_entrega)) {
        throw new BadRequestException('Tipo de entrega inválido');
