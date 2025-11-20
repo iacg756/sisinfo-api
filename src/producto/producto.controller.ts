@@ -17,7 +17,7 @@ import { FilterQuery } from '../common/decorators/filter-query.decorator';
 
 @Controller('producto')
 export class ProductoController {
-  constructor(private readonly productoService: ProductoService) {}
+  constructor(private readonly productoService: ProductoService) { }
 
   //@Get()
   //async getAll() {
@@ -46,8 +46,8 @@ export class ProductoController {
   }
 
   @Put('reducirStock')
-  async reduceStock(@Body() body:ReduceStock[]) {
-    return await this.productoService.reduceStock(body);
+  async reduceStock() {
+    return await this.productoService.verifyStock();
   }
 
   @Delete(':id')

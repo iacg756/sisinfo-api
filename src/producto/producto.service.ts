@@ -128,50 +128,41 @@ export class ProductoService {
     return this.getOne(id);
   }
 
-  async reduceStock(body: ReduceStock[]) {
-    for (const item of body) {
+  async verifyStock() {
+    const productos = await this.productoRepository.find();
+    for (const item of productos) {
       const producto = await this.productoRepository.findOneBy({
-        id: item.producto_Id
+        id: item.id
       });
 
       if (!producto)
         throw new NotFoundException(
-          `Producto con ID ${item.producto_Id} no encontrado`
+          `Producto con ID ${item.id} no encontrado`
         );
 
-      if (producto.stock < item.cantidad)
-        throw new Error(
-          `Stock insuficiente para el producto con ID ${item.producto_Id}, cantidad: ${producto.stock}`
-        );
-
-      if ((producto.stock - item.cantidad) <= producto.umbral_minimo) {
-        if (producto.estado_disponibilidad != 'agotado') {
-          producto.estado_disponibilidad = 'agotado';
-
-          const usuarios = await this.usuarioRepository.find({
-            where: {
-              rol: {
-                nombre: In(['Admin', 'Almacen', 'Ventas'])
-              }
-            },
-            relations: ['rol']
+      if (producto.stock < producto.umbral_minimo) {
+        const usuarios = await this.usuarioRepository.find({
+          where: {
+            rol: {
+              nombre: In(['Admin', 'Almacen', 'Ventas'])
+            }
+          },
+          relations: ['rol']
+        });
+        for (const usuario of usuarios) {
+          const alerta = this.alertaRepository.create({
+            titulo: `Stock bajo para producto ID ${producto.id}`,
+            descripcion: `El stock del producto ${producto.nombre} ha alcanzado el umbral mínimo. Stock actual: ${producto.stock}`,
+            usuario_Id: usuario.id
           });
-          for (const usuario of usuarios) {
-            const alerta = this.alertaRepository.create({
-              titulo: `Stock bajo para producto ID ${producto.id}`,
-              descripcion: `El stock del producto ${producto.nombre} ha alcanzado el umbral mínimo. Stock actual: ${producto.stock - item.cantidad}`,
-              usuario_Id: usuario.id
-            });
-            await this.alertaRepository.save(alerta);
-          }
+          await this.alertaRepository.save(alerta);
         }
       }
-
-      producto.stock = producto.stock - item.cantidad;
+      if (producto.stock == 0) {
+        producto.estado_disponibilidad = 'agotado';
+      }
       await this.productoRepository.save(producto);
     }
-
-    return { message: 'Stock reducido correctamente' };
   }
 
   async getAlertasStockBajo() {
