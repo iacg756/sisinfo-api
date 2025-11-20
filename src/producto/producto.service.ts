@@ -29,7 +29,7 @@ export class ProductoService {
     private usuarioRepository: Repository<Usuario>,
     @InjectRepository(Alerta)
     private alertaRepository: Repository<Alerta>,
-  ) {}
+  ) { }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.productoRepository, {
@@ -69,6 +69,7 @@ export class ProductoService {
       estado_disponibilidad: body.estado_disponibilidad,
       stock: body.stock,
       umbral_minimo: body.umbral_minimo,
+      foto_url: body.foto_url,
     });
 
     return await this.productoRepository.save(newProducto);
@@ -129,29 +130,29 @@ export class ProductoService {
 
   async reduceStock(body: ReduceStock[]) {
     for (const item of body) {
-      const producto = await this.productoRepository.findOneBy({ 
-        id: item.producto_Id 
+      const producto = await this.productoRepository.findOneBy({
+        id: item.producto_Id
       });
- 
-      if (!producto) 
+
+      if (!producto)
         throw new NotFoundException(
           `Producto con ID ${item.producto_Id} no encontrado`
         );
-  
-      if (producto.stock < item.cantidad) 
+
+      if (producto.stock < item.cantidad)
         throw new Error(
           `Stock insuficiente para el producto con ID ${item.producto_Id}, cantidad: ${producto.stock}`
         );
-        
+
       if ((producto.stock - item.cantidad) <= producto.umbral_minimo) {
         if (producto.estado_disponibilidad != 'agotado') {
           producto.estado_disponibilidad = 'agotado';
-          
-          const usuarios = await this.usuarioRepository.find({ 
-            where: { 
-              rol: { 
+
+          const usuarios = await this.usuarioRepository.find({
+            where: {
+              rol: {
                 nombre: In(['Admin', 'Almacen', 'Ventas'])
-              } 
+              }
             },
             relations: ['rol']
           });
@@ -165,15 +166,15 @@ export class ProductoService {
           }
         }
       }
-  
+
       producto.stock = producto.stock - item.cantidad;
       await this.productoRepository.save(producto);
     }
-  
+
     return { message: 'Stock reducido correctamente' };
   }
 
-  async getAlertasStockBajo(){
+  async getAlertasStockBajo() {
     const productos = await this.productoRepository
       .createQueryBuilder('producto')
       .where('producto.stock <= producto.umbral_minimo')
