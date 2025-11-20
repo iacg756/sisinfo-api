@@ -4,8 +4,11 @@ import {
   IsNumber,
   IsEnum,
   IsOptional,
-  IsDate
+  IsDate,
+  IsArray,
+  ValidateNested
 } from 'class-validator';
+import { DetalleVentaPosDto } from 'src/DetalleVentaPos/entity/dto/DetalleVentaPos.dto';
 
 export class UpdatePedido {
 
@@ -33,4 +36,11 @@ export class UpdatePedido {
   @Type(() => Date)
   @IsDate()
   fecha_entrega_programada?: Date;
+
+  // CAMBIOS EN LOS PRODUCTOS DEL PEDIDO
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => DetalleVentaPosDto)
+  cambios?: DetalleVentaPosDto[];
 }

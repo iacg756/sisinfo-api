@@ -82,12 +82,7 @@ export class CuponDescuentoService {
       throw new NotFoundException('El monto de la compra debe ser mayor al valor del cupón');
     }
   }
-
   const totalConDescuento = total - descuento;
-  if (cupon.usos_disponibles !== null && cupon.usos_disponibles !== undefined) {
-    cupon.usos_disponibles -= 1;
-    await this.cupondescuentoRepository.save(cupon);
-  }
 
   return{
     cupon,
@@ -97,16 +92,4 @@ export class CuponDescuentoService {
     codigo:cupon.codigo,
   }
  }
-
-  async revertirCupon(cuponId: number, cantidad: number = 1) {
-    const cupon = await this.cupondescuentoRepository.findOneBy({ id: cuponId });
-    if (!cupon) throw new NotFoundException('Cupon no encontrado');
-
-    if (cupon.usos_disponibles !== null && cupon.usos_disponibles !== undefined) {
-      cupon.usos_disponibles += cantidad; // restaura el uso
-      await this.cupondescuentoRepository.save(cupon);
-    }
-    return cupon;
-  }
-
 }
