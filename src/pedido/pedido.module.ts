@@ -10,13 +10,17 @@ import { Zona_Geografica } from 'src/zona_geografica/entity/zona_geografica.enti
 import { Carrito_Compra } from 'src/carrito_compra/entity/carrito_compra.entity';
 import { CuponDescuentoService } from 'src/cupon_descuento/cupondescuento.service';
 import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
+import { CuponDescuentoModule } from 'src/cupon_descuento/cupondescuento.module';
+import { CarritoCompraModule } from 'src/carrito_compra/carrito_compra.module';
 
 @Module({
 imports: [
 TypeOrmModule.forFeature([Pedido, Detalle_Pedido, Producto, Usuario, Zona_Geografica, Carrito_Compra]),
+CuponDescuentoModule,
+CarritoCompraModule,
 ],
 controllers: [PedidoController],
-providers: [PedidoService, CuponDescuentoService, CarritoCompraService],
+providers: [PedidoService],
 exports: [TypeOrmModule],
 })
 export class PedidoModule {}

@@ -16,10 +16,12 @@ export class CreatePedido {
   metodo_pago: string;
 
   @IsNumber()
-  zonaId:number;
+  @IsOptional()
+  zonaId?:number;
 
   @IsString()
-  direccion_envio:string;
+  @IsOptional()
+  direccion_envio?:string;
 
   @IsString()
   @IsOptional()

@@ -35,7 +35,7 @@ export class PedidoService {
     return await paginate(this.pedidoRepository, {
       query,
       allowedSearchableFields: ['estado', 'tipo_entrega', 'metodo_pago'],
-      relations: ['cliente', 'zona', 'cupon', 'detalle', 'detalle.producto'],
+      relations: ['cliente', 'zona', 'cupon', 'repartidor'],
       defaultSortField: 'id',
       useQueryBuilder: true,
     });
@@ -70,16 +70,29 @@ export class PedidoService {
     return await this.pedidoRepository.save(pedido);
   }
 
-  async cancelarPedido(pedidoId: number) {
-    const pedido = await this.pedidoRepository.findOneBy({ id: pedidoId });
-    if (!pedido) throw new NotFoundException('Pedido no encontrado');
-    if (pedido.estado === 'cancelado') throw new BadRequestException('El pedido ya está cancelado');
-    pedido.estado = 'cancelado';
-    return await this.pedidoRepository.save(pedido);
-  }
+  async cancelarPedido(id: number) {
+  const pedido = await this.pedidoRepository.findOne({ where: { id } });
+  if (!pedido) throw new NotFoundException(`Pedido con id ${id} no encontrado`);
 
+  pedido.estado = 'cancelado';
+  await this.pedidoRepository.save(pedido);
+
+  return { mensaje: `Pedido con id ${id} cancelado correctamente` };
+}
+
+
+  async borrarPedido(id: number) {
+    const pedido = await this.pedidoRepository.findOne({ where: { id } });
+
+    if (!pedido) {
+      throw new NotFoundException(`Pedido con id ${id} no encontrado`);
+    }
+
+    await this.pedidoRepository.delete(id);
+    return { mensaje: `Pedido con id ${id} eliminado correctamente` };
+  }
   async createPedido(usuarioId: number, dto: CreatePedido) {
-    if (!['domicilio', 'retiro'].includes(dto.tipo_entrega)) {
+    if (!['domicilio', 'retiro_tienda'].includes(dto.tipo_entrega)) {
        throw new BadRequestException('Tipo de entrega inválido');
     }
     // Validar usuario
@@ -103,7 +116,7 @@ export class PedidoService {
 
     const totalPedido = this.calcularTotalCarrito(carrito);
     // Validar método de pago
-    const metodosValidos = ['efectivo', 'tarjeta', 'transferencia'];
+    const metodosValidos = ['contra_entrega', 'pago_local'];
     if (!metodosValidos.includes(dto.metodo_pago)) {
         throw new BadRequestException('Método de pago inválido');
     }
@@ -167,12 +180,12 @@ export class PedidoService {
     const zona = await this.zonaRepository.findOneBy({ id: dto.zonaId });
     if (!zona) throw new NotFoundException('Zona geográfica no encontrada');
 
-    const costoEnvio = dto.tipo_entrega === 'domicilio' ? this.calcularCostoEnvio(zona) : 0;
+     const costoEnvio = dto.tipo_entrega === 'domicilio' ? zona.costo_envio : 0;
 
     const pedido = this.pedidoRepository.create({
        cliente: { id: usuarioId } as Usuario,
-       zona: { id: dto.zonaId } as Zona_Geografica,
-       direccion_envio: dto.direccion_envio,
+       zona: dto.tipo_entrega === 'domicilio' ? { id: dto.zonaId } as Zona_Geografica : undefined,
+       direccion_envio: dto.direccion_envio=== 'domicilio' ? dto.direccion_envio : 'retiro_tienda',
        costo_envio_calculado: costoEnvio,
        total: descuentoInfo?.totalConDescuento ?? 0,
        estado: 'pendiente',

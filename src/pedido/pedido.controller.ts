@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Query, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, BadRequestException } from '@nestjs/common';
 import { PedidoService } from './pedido.service';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
@@ -39,5 +39,11 @@ constructor(private readonly pedidoService: PedidoService) {}
   @Put('cancelar/:pedidoId')
   async cancelarPedido(@Param('pedidoId') pedidoId: number) {
     return await this.pedidoService.cancelarPedido(pedidoId);
+  }
+
+  // Endpoint DELETE /pedido/:id
+  @Delete(':id')
+  borrarPedido(@Param('id') pedidoId: number) {
+    return this.pedidoService.borrarPedido(pedidoId);
   }
 }
