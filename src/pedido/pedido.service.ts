@@ -72,7 +72,11 @@ export class PedidoService {
   }
 
   async cancelarPedido(id: number) {
-    const pedido = await this.pedidoRepository.findOne({ where: { id } });
+    const pedido = await this.pedidoRepository.findOne({
+      where: { id },
+      relations: ['detalles', 'detalles.producto', 'cupon'],
+    }) ;
+
     if (!pedido) throw new NotFoundException(`Pedido con id ${id} no encontrado`);
     
     for (const detalle of pedido.detalles) {
@@ -87,7 +91,6 @@ export class PedidoService {
 
     return { mensaje: `Pedido con id ${id} cancelado correctamente` };
   }
-
 
   async borrarPedido(id: number) {
     const pedido = await this.pedidoRepository.findOne({ where: { id } });
@@ -133,7 +136,6 @@ export class PedidoService {
     return await this.pedidoRepository.save(pedido);
   }
 
-
   async cambiarEstadoPorRepartidor(pedidoId: number, nuevoEstado: string) {
     const pedido = await this.pedidoRepository.findOneBy({ id: pedidoId });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
@@ -143,6 +145,15 @@ export class PedidoService {
       throw new BadRequestException('Estado no permitido para repartidor');
     }
 
+    if (nuevoEstado === 'cancelado') {
+      for (const detalle of pedido.detalles) {
+        detalle.producto.stock += detalle.cantidad;
+        await this.productoRepository.save(detalle.producto);
+      }
+      if (pedido.cupon) {
+        await this.cuponService.revertirCupon(pedido.cupon.id);
+      }
+    }
     pedido.estado = nuevoEstado;
     return await this.pedidoRepository.save(pedido);
   }
@@ -269,17 +280,4 @@ export class PedidoService {
       await this.productoRepository.save(item.producto);
     }
   }
-
-  private calcularCostoEnvio(zona: Zona_Geografica): number {
-    // Ejemplo simple según zona
-    switch (zona.id) {
-      case 1:
-        return 5; // zona 1 → $5
-      case 2:
-        return 8; // zona 2 → $8
-      default:
-        return 10; // otras zonas → $10
-    }
-  }
-
 }
