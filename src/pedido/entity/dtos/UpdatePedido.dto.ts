@@ -37,7 +37,6 @@ export class UpdatePedido {
   @IsDate()
   fecha_entrega_programada?: Date;
 
-  // CAMBIOS EN LOS PRODUCTOS DEL PEDIDO
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })

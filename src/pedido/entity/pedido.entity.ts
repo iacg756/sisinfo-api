@@ -31,7 +31,7 @@ export class Pedido {
 
   @ManyToOne(() => Cupon_Descuento, { nullable: true })
   @JoinColumn({ name: 'cupon_id' })
-  cupon: Cupon_Descuento;
+  cupon: Cupon_Descuento|null;
 
   @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;

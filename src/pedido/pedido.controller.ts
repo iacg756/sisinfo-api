@@ -3,7 +3,6 @@ import { PedidoService } from './pedido.service';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
 import { FilterQuery } from '../common/decorators/filter-query.decorator';
-import { UpdateEstadoRepartidor } from './entity/dtos/UpdateEstadoRepartidor.dto';
 import { UpdatePedido } from './entity/dtos/UpdatePedido.dto';
 
 @Controller('pedido')
