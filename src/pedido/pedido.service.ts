@@ -52,13 +52,29 @@ export class PedidoService {
   async getPedidosByUsuario(usuarioId: number) {
     const pedidos = await this.pedidoRepository.find({
       where: { cliente: { id: usuarioId } },
-      relations: ['zona','cupon', 'detalles', 'detalles.producto'],
+      relations: ['zona','cupon', 'detalles','detalles.producto'],
       order: { id: 'DESC' },
     });
     if (pedidos.length == 0) {
       return { mensaje: "Aun no has realizado ningún pedido" };
     } 
-    return pedidos;
+    return pedidos.map(pedido => ({
+      pedidoId: pedido.id,
+      estado: pedido.estado,
+      tipo_entrega: pedido.tipo_entrega,
+      total: Number(pedido.total),
+      totalConDescuento: pedido.cupon ? Number(pedido.total) : Number(pedido.total), // si ya calculas el total con descuento
+      descuentoAplicado: pedido.cupon ? Number(pedido.total) - Number(pedido.total) : 0, // opcional
+      fecha_entrega: pedido.fecha_entrega_programada,
+      direccion: pedido.direccion_envio,
+      cupon: pedido.cupon ? { codigo: pedido.cupon.codigo, valor: Number(pedido.cupon.valor) } : null,
+      detalles: pedido.detalles.map(d => ({
+        productoId: d.producto.id,
+        nombre: d.producto.nombre,
+        cantidad: d.cantidad,
+        precioUnitario: Number(d.precioUnitarioCongelado),
+      })),
+    }));
   }
 
   async listarPedidosDisponibles() {
@@ -82,12 +98,14 @@ export class PedidoService {
 
       await this.carritoService.vaciarCarrito(usuarioId);
       return {
-        pedido,
+        pedidoId: pedido.id,
+        clienteId: usuario.id,
+        direccion: pedido.direccion_envio ,
         totalOriginal,
         totalConDescuento: descuentoInfo?.totalConDescuento ?? totalOriginal,
         descuentoAplicado: descuentoInfo?.descuentoAplicado ?? 0,
-        detalles,
         fecha_entrega_programada: pedido.fecha_entrega_programada,
+        detalles,
       };
     });
   }
@@ -110,7 +128,28 @@ export class PedidoService {
 
       if (dto.codigo_cupon !== undefined) await this.revertirCupon(pedido, dto.codigo_cupon, entityManager);
 
-      return entityManager.save(pedido);
+      await entityManager.save(pedido);
+
+      const detallesPlanos = pedido.detalles.map(d => ({
+      productoId: d.producto.id,
+      nombre: d.producto.nombre,
+      cantidad: d.cantidad,
+      precioUnitario: Number(d.precioUnitarioCongelado),
+    }));
+
+      return {
+      pedidoId: pedido.id,
+      clienteId: pedido.cliente.id,
+      direccion: pedido.direccion_envio,
+      total: Number(pedido.total),
+      estado: pedido.estado,
+      tipo_entrega: pedido.tipo_entrega,
+      metodo_pago: pedido.metodo_pago,
+      fecha_entrega: pedido.fecha_entrega_programada,
+      detalles: detallesPlanos,
+      costo_envio_calculado: Number(pedido.costo_envio_calculado),
+      cupon: pedido.cupon ? { codigo: pedido.cupon.codigo, valor: Number(pedido.cupon.valor) } : null,
+    };
     });
   }
 
@@ -134,17 +173,6 @@ export class PedidoService {
       return pedido;
     });
   }
-
-
-  async borrarPedido(id: number) {
-    const pedido = await this.pedidoRepository.findOne({ where: { id } });
-    if (!pedido) {
-      throw new NotFoundException(`Pedido con id ${id} no encontrado`);
-    }
-    await this.pedidoRepository.delete(id);
-    return { mensaje: `Pedido con id ${id} eliminado correctamente` };
-  }
-
 
   async tomarPedido(pedidoId: number, repartidorId: number) {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
@@ -337,9 +365,14 @@ export class PedidoService {
           .execute()
       )
     );
+   const detallesGuardados = await entityManager.save(detalles);
 
-    return entityManager.save(detalles);
-
+    return detallesGuardados.map((d) => ({
+      productoId: d.productoId,
+      nombre: d.producto.nombre,
+      cantidad: d.cantidad,
+      precioUnitario: Number(d.precioUnitarioCongelado),
+    }));
   }
 
   private actualizarDatosBasicosPedido(pedido: Pedido, dto: UpdatePedido) {
@@ -411,7 +444,7 @@ export class PedidoService {
   private async obtenerPedidoConDetalles(id: number, manager: EntityManager) {
     const pedido = await manager.findOne(Pedido, {
       where: { id },
-      relations: ['detalles', 'detalles.producto', 'cupon', 'zona']
+      relations: ['cliente', 'cupon', 'zona', 'detalles','detalles.producto']
     });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
     return pedido;

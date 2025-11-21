@@ -35,11 +35,6 @@ constructor(private readonly pedidoService: PedidoService) {}
     return await this.pedidoService.cancelarPedido(pedidoId);
   }
 
-  @Delete(':id')
-  borrarPedido(@Param('id') pedidoId: number) {
-    return this.pedidoService.borrarPedido(pedidoId);
-  }
-
   @Patch(':pedidoId/editardetalles')
   async editarDetalles(@Param('pedidoId') pedidoId: number,@Body() body: UpdatePedido) {
     return await this.pedidoService.updatePedido(pedidoId, body);

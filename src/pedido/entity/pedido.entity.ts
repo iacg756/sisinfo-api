@@ -78,7 +78,7 @@ export class Pedido {
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creado_en: Date;
 
-  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, { eager: true })
+  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, { eager: true ,cascade: true, onDelete: 'CASCADE'})
   detalles: Detalle_Pedido[];
 
 }
