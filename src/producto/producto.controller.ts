@@ -35,18 +35,13 @@ export class ProductoController {
     return this.productoService.getAll();
   }
 
-  @Get('alertas/stock-bajo')
-  async getAlertasStockBajo() {
-    return await this.productoService.getAlertasStockBajo();
-  }
-
   @Post()
   async createProducto(@Body() body: CreateProducto) {
     return await this.productoService.create(body);
   }
 
-  @Put('reducirStock')
-  async reduceStock() {
+  @Put('verificar-stock')
+  async verificarStock() {
     return await this.productoService.verifyStock();
   }
 

@@ -16,10 +16,10 @@ import { FilterQuery } from '../common/decorators/filter-query.decorator';
 
 @Controller('lote')
 export class LoteController {
-  constructor(private readonly loteService: LoteService) {}
+  constructor(private readonly loteService: LoteService) { }
 
-  @Post('checkvencidos')
-  async checkCreateLote(){ 
+  @Put('verificar-vencidos')
+  async checkCreateLote() {
     return await this.loteService.checkLotesVencidos();
   }
 
