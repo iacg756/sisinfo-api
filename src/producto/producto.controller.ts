@@ -24,7 +24,7 @@ import { Roles } from '../authentication/roles.decorator';
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) { }
 
-  @Roles('admin', 'cliente','almacen')
+  @Roles('admin', 'cliente','almacen','vendedor','ventas')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.productoService.findAll(paginationQuery);
