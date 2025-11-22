@@ -19,8 +19,8 @@ export class UsuarioService {
     private hashingService: HashingService,
     @InjectRepository(Rol)
     private rolRepository: Repository<Rol>,
-    private readonly carritoService:CarritoCompraService,
-  ) {}
+    private readonly carritoService: CarritoCompraService,
+  ) { }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.userRepository, {
@@ -32,25 +32,25 @@ export class UsuarioService {
     });
   }
 
-  async findById(id:number){
-     const user= await this.userRepository.findBy({id});
-     if(!user) throw new NotFoundException("Usuario no encontrado");
-     return user
+  async findById(id: number) {
+    const user = (await this.userRepository.findBy({ id }))[0];
+    if (!user) throw new NotFoundException("Usuario no encontrado");
+    return user
   }
-    async create(body:CreateUsuario){
-        const Hash = await this.hashingService.hash(body.password);
-        const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
-        if(!rol) throw new NotFoundException("Rol inexistente");
-        var user = this.userRepository.create({
-        ...body,
-        passwordHash:Hash,
-        rol:rol==null? undefined:rol,
-        });
-        await this.userRepository.save(user);
-        const { passwordHash, ...result } = user;
-        await this.carritoService.crearCarritoParaUsuario(result.id);
-        return result;
-    }
+  async create(body: CreateUsuario) {
+    const Hash = await this.hashingService.hash(body.password);
+    const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
+    if (!rol) throw new NotFoundException("Rol inexistente");
+    var user = this.userRepository.create({
+      ...body,
+      passwordHash: Hash,
+      rol: rol == null ? undefined : rol,
+    });
+    await this.userRepository.save(user);
+    const { passwordHash, ...result } = user;
+    await this.carritoService.crearCarritoParaUsuario(result.id);
+    return result;
+  }
 
   async delete(id: number) {
     return await this.userRepository.delete(id);
