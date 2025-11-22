@@ -19,10 +19,7 @@ import { FilterQuery } from '../common/decorators/filter-query.decorator';
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) { }
 
-  //@Get()
-  //async getAll() {
-  //return await this.productoService.getAll();
-  //}
+
 
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {

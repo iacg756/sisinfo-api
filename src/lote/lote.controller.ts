@@ -19,7 +19,7 @@ export class LoteController {
   constructor(private readonly loteService: LoteService) { }
 
   @Put('verificar-vencidos')
-  async checkCreateLote() {
+  async verificarVencidos() {
     return await this.loteService.checkLotesVencidos();
   }
 
@@ -29,7 +29,7 @@ export class LoteController {
   }
 
   @Post('procesarvencidos')
-  async procesarlotesvencidos() {
+  async procesarVencidos() {
     return this.loteService.actualizarVencidos();
   }
 
@@ -45,13 +45,10 @@ export class LoteController {
 
   @Post('alertas')
   async generarAlertas() {
-    return this.loteService.AlertasProximosaVencimiento();
+    return this.loteService.getAlertasProximosAVencimiento();
   }
 
-  //@Get()
-  //async getAll() {
-  //return this.loteService.getAll();
-  //}
+
 
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
