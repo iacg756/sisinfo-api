@@ -23,31 +23,31 @@ import { Roles } from '../authentication/roles.decorator';
 export class LoteController {
   constructor(private readonly loteService: LoteService) { }
 
-  
+  @Roles('admin','almacen')
   @Put('verificar-vencidos')
   async verificarVencidos() {
     return await this.loteService.checkLotesVencidos();
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Post()
   async createLote(@Body() body: CreateLote) {
     return await this.loteService.create(body);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Post('procesarvencidos')
   async procesarVencidos() {
     return this.loteService.actualizarVencidos();
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Delete(':id')
   async deleteLote(@Param('id') id: number) {
     return await this.loteService.delete(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Put(':id')
   async updateLote(@Param('id') id: number, @Body() body: UpdateLote) {
     return await this.loteService.update(id, body);
@@ -58,12 +58,13 @@ export class LoteController {
   // async generarAlertas() {
   //   return this.loteService.getAlertasProximosAVencimiento();
   // }
-
+  @Roles('admin','almacen')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.loteService.findAll(paginationQuery);
   }
 
+  @Roles('admin','almacen')
   @Get('vencidos')
   async getVencidos() {
     return this.loteService.getLotesVencidos();

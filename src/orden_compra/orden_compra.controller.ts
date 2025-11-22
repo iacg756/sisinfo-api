@@ -21,31 +21,31 @@ import { Roles } from '../authentication/roles.decorator';
 export class OrdenCompraController {
   constructor(private readonly ordenCompraService: OrdenCompraService) {}
 
-  @Roles('admin')
+    @Roles('admin','almacen')
   @Post()
   async createOrdenCompra(@Body() body: CreateOrdenCompra) {
     return await this.ordenCompraService.create(body);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Delete(':id')
   async deleteOrdenCompra(@Param('id') id: number) {
     return await this.ordenCompraService.delete(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Get(':id')
   async getOrdenCompra(@Param('id') id: number) {
     return await this.ordenCompraService.getOrdenCompra(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Put(':id')
   async updateEstadoOrdenCompra(@Param('id') id: number) {
     return await this.ordenCompraService.updateOrdenCompraRecibido(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.ordenCompraService.findAll(paginationQuery);

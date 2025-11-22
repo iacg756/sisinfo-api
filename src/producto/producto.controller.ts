@@ -24,36 +24,37 @@ import { Roles } from '../authentication/roles.decorator';
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) { }
 
-  @Roles('admin', 'cliente')
+  @Roles('admin', 'cliente','almacen')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.productoService.findAll(paginationQuery);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Post()
   async createProducto(@Body() body: CreateProducto) {
     return await this.productoService.create(body);
   }
 
+  @Roles('admin','almacen')
   @Put('verificar-stock')
   async verificarStock() {
     return await this.productoService.verifyStock();
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Delete(':id')
   async deleteProducto(@Param('id') id: number) {
     return await this.productoService.delete(id);
   }
 
-  @Roles('admin',"cliente")
+  @Roles('admin',"cliente",'almacen')
   @Get(':id')
   async getOne(@Param('id') id: number) {
     return await this.productoService.getOne(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Put(':id')
   async updateProducto(@Param('id') id: number, @Body() body: UpdateProducto) {
     return await this.productoService.update(id, body);

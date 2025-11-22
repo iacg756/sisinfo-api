@@ -30,31 +30,31 @@ export class ProveedorController {
    // return this.proveedorService.findAll({} as PaginationQueryDto);
  // }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.proveedorService.findAll(paginationQuery);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Post()
   async createProveedor(@Body() body: CreateProveedor) {
     return await this.proveedorService.create(body);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Get(':id')
   async getOneProveedor(@Param('id') id: number) {
     return await this.proveedorService.getOne(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Delete(':id')
   async deleteProveedor(@Param('id') id: number) {
     return await this.proveedorService.delete(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Put(':id')
   async updateProveedor(
     @Param('id') id: number,

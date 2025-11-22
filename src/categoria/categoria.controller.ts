@@ -29,7 +29,7 @@ export class CategoriaController {
     return this.categoriaService.getAll();
   }
 
-  @Roles('admin')
+  @Roles('admin','almacen')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.categoriaService.findAll(paginationQuery);

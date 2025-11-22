@@ -24,39 +24,39 @@ import { Roles } from '../authentication/roles.decorator';
 export class VentaPosController {
   constructor(private readonly ventaPosService: VentaPosService) { }
 
-  @Roles('admin')
+  @Roles('admin','vendedor','ventas')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.ventaPosService.findAll(paginationQuery);
   }
 
-  @Roles('admin')
+  @Roles('admin','vendedor','ventas')
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.ventaPosService.searchByName(search);
     return this.ventaPosService.getAll();
   }
 
-  @Roles('admin')
+  @Roles('admin','vendedor','ventas')
   @Post()
   async createVentaPos(@Req() req, @Body() body: CreateVentaPosDto) {
     body.vendedor_id = req.user.id;
     return await this.ventaPosService.create(body);
   }
 
-  @Roles('admin')
+  @Roles('admin','vendedor','ventas')
   @Delete(':id')
   async deleteVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.delete(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','vendedor','ventas')
   @Get(':id')
   async getOneVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.getOne(id);
   }
 
-  @Roles('admin')
+  @Roles('admin','vendedor','ventas')
   @Put(':id')
   async updateVentaPos(
     @Param('id', ParseIntPipe) id: number,
