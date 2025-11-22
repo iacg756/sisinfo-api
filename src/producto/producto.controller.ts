@@ -17,12 +17,9 @@ import { FilterQuery } from '../common/decorators/filter-query.decorator';
 
 @Controller('producto')
 export class ProductoController {
-  constructor(private readonly productoService: ProductoService) {}
+  constructor(private readonly productoService: ProductoService) { }
 
-  //@Get()
-  //async getAll() {
-  //return await this.productoService.getAll();
-  //}
+
 
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
@@ -35,19 +32,14 @@ export class ProductoController {
     return this.productoService.getAll();
   }
 
-  @Get('alertas/stock-bajo')
-  async getAlertasStockBajo() {
-    return await this.productoService.getAlertasStockBajo();
-  }
-
   @Post()
   async createProducto(@Body() body: CreateProducto) {
     return await this.productoService.create(body);
   }
 
-  @Put('reducirStock')
-  async reduceStock(@Body() body:ReduceStock[]) {
-    return await this.productoService.reduceStock(body);
+  @Put('verificar-stock')
+  async verificarStock() {
+    return await this.productoService.verifyStock();
   }
 
   @Delete(':id')
