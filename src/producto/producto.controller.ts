@@ -14,24 +14,23 @@ import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 import { ReduceStock } from './entity/dtos/ReduceStock.dto';
 import { FilterQuery } from '../common/decorators/filter-query.decorator';
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
+import { RolesGuard } from '../authentication/roles.guard';
+import { Roles } from '../authentication/roles.decorator';
 
 @Controller('producto')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) { }
 
-
-
+  @Roles('admin', 'cliente')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.productoService.findAll(paginationQuery);
   }
 
-  @Get('like/:search')
-  async getAllSearch(@Param('search') search: string) {
-    if (search) return this.productoService.searchByName(search);
-    return this.productoService.getAll();
-  }
-
+  @Roles('admin')
   @Post()
   async createProducto(@Body() body: CreateProducto) {
     return await this.productoService.create(body);
@@ -42,16 +41,19 @@ export class ProductoController {
     return await this.productoService.verifyStock();
   }
 
+  @Roles('admin')
   @Delete(':id')
   async deleteProducto(@Param('id') id: number) {
     return await this.productoService.delete(id);
   }
 
+  @Roles('admin',"cliente")
   @Get(':id')
   async getOne(@Param('id') id: number) {
     return await this.productoService.getOne(id);
   }
 
+  @Roles('admin')
   @Put(':id')
   async updateProducto(@Param('id') id: number, @Body() body: UpdateProducto) {
     return await this.productoService.update(id, body);

@@ -16,39 +16,47 @@ import { UpdateVentaPosDto } from './entity/dto/UpdateVentaPos.dto';
 import { FilterQuery } from 'src/common/decorators/filter-query.decorator';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
+import { RolesGuard } from '../authentication/roles.guard';
+import { Roles } from '../authentication/roles.decorator';
 
 @Controller('venta_pos')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class VentaPosController {
   constructor(private readonly ventaPosService: VentaPosService) { }
 
+  @Roles('admin')
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.ventaPosService.findAll(paginationQuery);
   }
 
+  @Roles('admin')
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.ventaPosService.searchByName(search);
     return this.ventaPosService.getAll();
   }
 
+  @Roles('admin')
   @Post()
-  @UseGuards(JwtAuthGuard)
   async createVentaPos(@Req() req, @Body() body: CreateVentaPosDto) {
     body.vendedor_id = req.user.id;
     return await this.ventaPosService.create(body);
   }
 
+  @Roles('admin')
   @Delete(':id')
   async deleteVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.delete(id);
   }
 
+  @Roles('admin')
   @Get(':id')
-  async getOne(@Param('id', ParseIntPipe) id: number) {
+  async getOneVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.getOne(id);
   }
 
+  @Roles('admin')
   @Put(':id')
   async updateVentaPos(
     @Param('id', ParseIntPipe) id: number,

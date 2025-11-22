@@ -41,11 +41,6 @@ export class ProductoService {
     });
   }
 
-  async getAll() {
-    const found = await this.productoRepository.find();
-    return found;
-  }
-
   async create(body: CreateProducto) {
     const proveedor = await this.proveedorRepository.findOneBy({
       id: body.proveedorId,
