@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Req, Res } from "@nestjs/common"
+import { Controller, Post, Body, UseGuards, Req, Res, Get } from "@nestjs/common"
 import type { Response } from 'express';
 import { AuthService } from "./auth.service"
 import { LoginDto } from "./dto/login.dto"
@@ -48,5 +48,11 @@ export class AuthController {
         });
 
         return result;
+    }
+
+    @Get('check-status')
+    @UseGuards(JwtAuthGuard)
+    async checkStatus(@Req() req) {
+        return this.authService.checkStatus(req.user.id);
     }
 }

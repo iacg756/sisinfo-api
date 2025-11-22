@@ -51,7 +51,7 @@ export class AuthService {
     const user = await this.userRepository
       .createQueryBuilder("user")
       .leftJoinAndSelect("user.rol", "rol")
-      .addSelect(["user.id", "user.email", "user.passwordHash"])
+      .addSelect(["user.id", "user.email", "user.passwordHash", "user.nombre", "user.foto_url", "user.telefono", "user.direccion"])
       .where("user.email = :email", { email: loginDto.email })
       .getOne();
 
@@ -93,6 +93,9 @@ export class AuthService {
         rol_id: user.rol.id,
         rol: user.rol.nombre,
         email: user.email,
+        foto_url: user.foto_url,
+        telefono: user.telefono,
+        direccion: user.direccion,
       },
     };
   }
@@ -152,11 +155,38 @@ export class AuthService {
           rol_id: user.rol.id,
           rol: user.rol.nombre,
           email: user.email,
+          foto_url: user.foto_url,
+          telefono: user.telefono,
+          direccion: user.direccion,
         },
       };
     } catch (e) {
       throw new UnauthorizedException('Invalid refresh token');
     }
+  }
+
+  async checkStatus(userId: number) {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['rol'],
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    return {
+      usuario: {
+        id: user.id,
+        nombre: user.nombre,
+        rol_id: user.rol.id,
+        rol: user.rol.nombre,
+        email: user.email,
+        foto_url: user.foto_url,
+        telefono: user.telefono,
+        direccion: user.direccion,
+      },
+    };
   }
 
 }
