@@ -9,10 +9,10 @@ import { UpdatePedido } from './entity/dtos/UpdatePedido.dto';
 export class PedidoController {
 constructor(private readonly pedidoService: PedidoService) {}
 
-  @Post('usuario/:usuarioId')
-  async createPedido(@Param('usuarioId') usuarioId: number,@Body() body: CreatePedido,) {
-    if (!usuarioId) throw new BadRequestException('UsuarioId es requerido');
-    return await this.pedidoService.createPedido(usuarioId, body);
+  @Post('usuario/:usuario_id')
+  async createPedido(@Param('usuario_id') usuario_id: number,@Body() body: CreatePedido,) {
+    if (!usuario_id) throw new BadRequestException('UsuarioId es requerido');
+    return await this.pedidoService.createPedido(usuario_id, body);
   }
 
   @Get()
@@ -25,19 +25,19 @@ constructor(private readonly pedidoService: PedidoService) {}
     return await this.pedidoService.getOne(id);
   }
 
-  @Get('usuario/:usuarioId')
-  async getPedidosUsuario(@Param('usuarioId') usuarioId: number) {
-    return await this.pedidoService.getPedidosByUsuario(usuarioId);
+  @Get('usuario/:usuario_id')
+  async getPedidosUsuario(@Param('usuario_id') usuario_id: number) {
+    return await this.pedidoService.getPedidosByUsuario(usuario_id);
   }
 
-  @Put('cancelar/:pedidoId')
-  async cancelarPedido(@Param('pedidoId') pedidoId: number) {
-    return await this.pedidoService.cancelarPedido(pedidoId);
+  @Put('cancelar/:pedido_id')
+  async cancelarPedido(@Param('pedido_id') pedido_id: number) {
+    return await this.pedidoService.cancelarPedido(pedido_id);
   }
 
-  @Patch(':pedidoId/editardetalles')
-  async editarDetalles(@Param('pedidoId') pedidoId: number,@Body() body: UpdatePedido) {
-    return await this.pedidoService.updatePedido(pedidoId, body);
+  @Patch(':pedido_id/editardetalles')
+  async editarDetalles(@Param('pedido_id') pedido_id: number,@Body() body: UpdatePedido) {
+    return await this.pedidoService.updatePedido(pedido_id, body);
   }
 
   @Get('repartidor/disponibles')
@@ -45,14 +45,19 @@ constructor(private readonly pedidoService: PedidoService) {}
     return await this.pedidoService.listarPedidosDisponibles(); 
   }
 
-  @Post(':pedidoId/tomar/:repartidorId')
-  async tomar(@Param('pedidoId') pedidoId: number,@Param('repartidorId') repartidorId: number,) {
-    return await this.pedidoService.tomarPedido(pedidoId, repartidorId);
+  @Post(':pedido_id/tomar/:repartidor_id')
+  async tomar(@Param('pedido_id') pedido_id: number,@Param('repartidor_id') repartidor_id: number,) {
+    return await this.pedidoService.tomarPedido(pedido_id, repartidor_id);
   }
 
-  @Post(':pedidoId/entregado/:repartidorId')
-  async entregar(@Param('pedidoId') pedidoId: number,@Param('repartidorId') repartidorId: number,) {
-    return await this.pedidoService.marcarComoEntregado(pedidoId, repartidorId);
+  @Post(':pedido_id/entregado/:repartidor_id')
+  async entregado(@Param('pedido_id') pedido_id: number,@Param('repartidor_id') repartidor_id: number,) {
+    return await this.pedidoService.marcarComoEntregado(pedido_id, repartidor_id);
+  }
+
+  @Get('validarcupon/:usuario_id/:codigo_cupon')
+  async validarCupon( @Param('codigo_cupon') codigo_cupon: string, @Param('usuario_id') usuario_id: number,) {
+    return await this.pedidoService.validarCupon(codigo_cupon, usuario_id);
   }
 
 }
