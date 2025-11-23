@@ -27,11 +27,11 @@ export class Pedido {
 
   @ManyToOne(() => Zona_Geografica)
   @JoinColumn({ name: 'zona_id' })
-  zona: Zona_Geografica;
+  zona: Zona_Geografica |null;
 
   @ManyToOne(() => Cupon_Descuento, { nullable: true })
   @JoinColumn({ name: 'cupon_id' })
-  cupon: Cupon_Descuento|null;
+  cupon: Cupon_Descuento |null;
 
   @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;
@@ -45,7 +45,11 @@ export class Pedido {
   costo_envio_calculado: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
-  total: number;
+  total_original: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  total_con_descuento: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  total_final: number;
 
   @Column({
     type: 'enum',

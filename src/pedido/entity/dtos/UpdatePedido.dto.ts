@@ -22,7 +22,7 @@ export class UpdatePedido {
 
   @IsNumber()
   @IsOptional()
-  zonaId?:number;
+  zona_id?:number;
 
   @IsString()
   @IsOptional()
