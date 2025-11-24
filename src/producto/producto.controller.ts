@@ -19,13 +19,14 @@ import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 import { RolesGuard } from '../authentication/roles.guard';
 import { Roles } from '../authentication/roles.decorator';
 import { Role } from '../common/enums/role.enum';
+import { Public } from '../authentication/public.decorator';
 
 @Controller('producto')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ProductoController {
   constructor(private readonly productoService: ProductoService) { }
 
-  @Roles(Role.ADMIN, Role.CLIENTE, Role.ALMACEN, Role.VENDEDOR, Role.VENTAS)
+  @Public()
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.productoService.findAll(paginationQuery);
@@ -49,7 +50,7 @@ export class ProductoController {
     return await this.productoService.delete(id);
   }
 
-  @Roles(Role.ADMIN, Role.CLIENTE, Role.ALMACEN)
+  @Public()
   @Get(':id')
   async getOne(@Param('id') id: number) {
     return await this.productoService.getOne(id);

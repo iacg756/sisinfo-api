@@ -17,20 +17,21 @@ import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 import { RolesGuard } from '../authentication/roles.guard';
 import { Roles } from '../authentication/roles.decorator';
 import { Role } from '../common/enums/role.enum';
+import { Public } from '../authentication/public.decorator';
 
 @Controller('categoria')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class CategoriaController {
   constructor(private readonly categoriaService: CategoriaService) { }
 
-  @Roles(Role.ADMIN)
+  @Public()
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.categoriaService.searchByName(search);
     return this.categoriaService.getAll();
   }
 
-  @Roles(Role.ADMIN, Role.ALMACEN)
+  @Public()
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.categoriaService.findAll(paginationQuery);
@@ -57,7 +58,7 @@ export class CategoriaController {
     return this.categoriaService.update(id, body);
   }
 
-  @Roles(Role.ADMIN)
+  @Public()
   @Get(':id')
   async getOne(@Param('id') id: number) {
     return await this.categoriaService.getOne(id);
