@@ -8,7 +8,7 @@ import {
   IsArray,
   ValidateNested
 } from 'class-validator';
-import { DetalleVentaPosDto } from 'src/DetalleVentaPos/entity/dto/DetalleVentaPos.dto';
+import { DetallePedidoDto } from 'src/detalle_pedido/entity/dtos/DetallePedido.dto'; 
 
 export class UpdatePedido {
 
@@ -40,6 +40,6 @@ export class UpdatePedido {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => DetalleVentaPosDto)
-  cambios?: DetalleVentaPosDto[];
+  @Type(() => DetallePedidoDto)
+  cambios?: DetallePedidoDto[];
 }

@@ -121,14 +121,7 @@ export class PedidoService {
       await this.carritoService.vaciarCarrito(usuario_id);
       return {
         pedido_id: pedidoGuardado,
-        cliente_id: usuario.id,
-        direccion: pedido.direccion_envio ,
-        fecha_entrega_programada: pedido.fecha_entrega_programada,
-        total_original: totales.totalOriginal,
-        total_con_descuento: totales.totalConDescuento,
-        total_final: totales.totalFinal,
-        costo_envio: totales.costoEnvio,
-        total: totales.totalFinal,
+       // pedido,
         detalles,
         mensaje: dto.tipo_entrega === 'retiro_tienda' ? 'El pedido se anulará si no se recoge en 1 hora.' : undefined,  
       };
@@ -321,7 +314,7 @@ export class PedidoService {
         pedido,
         producto: item.producto,
         cantidad: item.cantidad,
-        precio_unitario_congelado: item.producto.precio,
+        precioUnitarioCongelado: item.producto.precio,
         pedido_id: pedido.id,
         producto_id: item.producto.id,
       })
@@ -335,58 +328,71 @@ export class PedidoService {
       producto_id: d.productoId,
       nombre: d.producto.nombre,
       cantidad: d.cantidad,
-      precio_unitario_congelado: Number(d.precioUnitarioCongelado),
+      precioUnitarioCongelado: Number(d.precioUnitarioCongelado),
     }));
   }
 
   private async actualizarDetalleProducto(detalle: Detalle_Pedido,nuevaCantidad: number,entityManager: EntityManager) {
     const producto = detalle.producto;
+    if (nuevaCantidad > 0) {
+    // Devolver stock de la cantidad anterior antes de actualizar
     await this.ajustarStock(producto.id, detalle.cantidad, entityManager, false);
 
     const productoActualizado = await entityManager.findOne(Producto, { where: { id: producto.id } });
-    if (!productoActualizado) throw new NotFoundException(`Producto con id ${producto.id} no encontrado`);
-    if (productoActualizado.stock < nuevaCantidad) throw new BadRequestException(`Stock insuficiente para ${producto.nombre}`);
+    if (!productoActualizado)
+      throw new NotFoundException(`Producto con id ${producto.id} no encontrado`);
+    if (productoActualizado.stock < nuevaCantidad)
+      throw new BadRequestException(`Stock insuficiente para ${producto.nombre}`);
 
     detalle.cantidad = nuevaCantidad;
     detalle.precioUnitarioCongelado = producto.precio;
     await entityManager.save(detalle);
+
     await this.ajustarStock(producto.id, nuevaCantidad, entityManager, true);
+  } else {
+    // Si la cantidad es 0 → eliminar producto y devolver stock
+    await this.ajustarStock(producto.id, detalle.cantidad, entityManager, false);
+    await entityManager.delete(Detalle_Pedido, {
+     pedidoId: detalle.pedidoId,
+     productoId: detalle.productoId,
+    });
+  }  
   }
 
   private async actualizarDetallesPedido(pedido: Pedido, cambios: any[], entityManager: EntityManager) {
-    const productosActuales = pedido.detalles.map(d => d.producto.id);
-    const productosNuevos = cambios.map(c => c.producto_id);
-    const eliminados = productosActuales.filter(id => !productosNuevos.includes(id));
-    await Promise.all(
-      eliminados.map(async (id) => {
-        const detalle = pedido.detalles.find(d => d.producto.id === id);
-        if (!detalle) return;
-
-        await this.ajustarStock(detalle.producto.id, detalle.cantidad, entityManager, false);
-        await entityManager.delete(Detalle_Pedido, detalle);
-      })
-    );
     for (const cambio of cambios) {
-      const detalle = pedido.detalles.find(d => d.producto.id === cambio.producto_id);
+      const detalleExistente = pedido.detalles.find(
+        d => d.producto.id === cambio.producto_id
+      );
       const nuevaCantidad = cambio.cantidad;
-      if (!detalle) {
-        const producto = await entityManager.findOne(Producto, { where: { id: cambio.producto_id } });
-        if (!producto) throw new NotFoundException(`Producto con id ${cambio.producto_id} no encontrado`);
-        if (producto.stock < nuevaCantidad) throw new BadRequestException(`Stock insuficiente para ${producto.nombre}`);
 
-        const nuevoDetalle = entityManager.create(Detalle_Pedido, {
-          pedido,
-          producto,
-          cantidad: nuevaCantidad,
-          precio_unitario_congelado: producto.precio,
-          pedido_id: pedido.id,
-          producto_id: producto.id,
-        });
-        await entityManager.save(nuevoDetalle);
-        await this.ajustarStock(producto.id, nuevaCantidad, entityManager, true);
-        pedido.detalles.push(nuevoDetalle as any);
-      } else {
-        await this.actualizarDetalleProducto(detalle, nuevaCantidad, entityManager);
+      if (detalleExistente) { 
+        await this.actualizarDetalleProducto(detalleExistente, nuevaCantidad, entityManager);
+        if (nuevaCantidad <= 0) {
+          pedido.detalles = pedido.detalles.filter(d => d.producto.id !== cambio.producto_id);
+        }
+      }else {
+         if (nuevaCantidad > 0) {
+          // Agregar producto nuevo
+          const producto = await entityManager.findOne(Producto, { where: { id: cambio.producto_id } });
+          if (!producto)
+            throw new NotFoundException(`Producto con id ${cambio.producto_id} no encontrado`);
+          if (producto.stock < nuevaCantidad)
+            throw new BadRequestException(`Stock insuficiente para ${producto.nombre}`);
+
+          const nuevoDetalle = entityManager.create(Detalle_Pedido, {
+            pedido,
+            producto,
+            cantidad: nuevaCantidad,
+            precioUnitarioCongelado: producto.precio,
+            pedido_id: pedido.id,
+            producto_id: producto.id,
+          });
+
+          await entityManager.save(nuevoDetalle);
+          await this.ajustarStock(producto.id, nuevaCantidad, entityManager, true);
+          pedido.detalles.push(nuevoDetalle as any);
+        }
       }
     }
   }
@@ -399,8 +405,8 @@ export class PedidoService {
       totalConDescuento = descuentoInfo.totalConDescuento;
       descuentoAplicado = descuentoInfo.descuentoAplicado;
     }
-    const costoEnvio = tipo_entrega === 'domicilio' ? (zona?.costo_envio ?? 0) : 0;
-    const totalFinal = totalConDescuento + costoEnvio;
+    const costoEnvio = tipo_entrega === 'domicilio' ? Number(zona?.costo_envio ?? 0) : 0;
+    const totalFinal = Number(totalConDescuento) + costoEnvio;
     return { totalOriginal, descuentoAplicado, totalConDescuento, costoEnvio, totalFinal };
   }
 
@@ -447,51 +453,54 @@ export class PedidoService {
     return total;
   }
 
-  private calcularFechaEntrega(tipo_entrega: string, totalCarrito: number, fechaSolicitada?: Date): Date {
+  private calcularFechaEntrega(tipo_entrega: string,totalCarrito: number, fechaSolicitada?: Date): Date {
     const HORA_APERTURA = 8;    
     const HORA_CIERRE = 22;      
     const MINUTOS_MINIMOS_RETIRO = 60;
     const TIMEZONE = 'America/La_Paz';
     const ahora = new Date(new Date().toLocaleString('en-US', { timeZone: TIMEZONE }));
     let fechaEntrega: Date = new Date(ahora);
-   
+
     if (tipo_entrega === 'retiro_tienda') {
       const horaCierre = new Date(ahora);
       horaCierre.setHours(HORA_CIERRE, 0, 0, 0);
+
       const minutosRestantes = (horaCierre.getTime() - ahora.getTime()) / 60000;
       if (minutosRestantes < MINUTOS_MINIMOS_RETIRO) {
-        throw new BadRequestException(  `No puedes pedir retiro en tienda. Solo quedan ${Math.floor(minutosRestantes)} minutos antes del cierre.`);
+        throw new BadRequestException(  `No puedes pedir retiro en tienda. Solo quedan ${Math.floor(minutosRestantes)} minutos antes del cierre.` );
       }
+      // Entrega = ahora + 60 min, pero no pasa la hora de cierre
       fechaEntrega = new Date(Math.min(ahora.getTime() + MINUTOS_MINIMOS_RETIRO * 60000, horaCierre.getTime()));
     } else {
       if (tipo_entrega === 'domicilio') {
-        if (totalCarrito <= 500) {
+        if (totalCarrito < 500 && fechaSolicitada) {
+          throw new BadRequestException( 'No se puede programar la entrega. El monto mínimo para programar pedido a domicilio es 500.');
+        }
+        if (!fechaSolicitada || totalCarrito < 500) {
           fechaEntrega = new Date(ahora);
         } else {
-          if (!fechaSolicitada) {
-            fechaEntrega = new Date(ahora);
-          } else {
-            const fecha = new Date(fechaSolicitada);
-            if (isNaN(fecha.getTime())) {
-              throw new BadRequestException('Fecha de entrega inválida');
-            }
-            const fechaMax = new Date(ahora.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 días
-            if (fecha < ahora || fecha > fechaMax) {
-              throw new BadRequestException('Fecha de entrega programada inválida. Debe estar dentro de 7 días.');
-            }
-            const horaSolicitada = fecha.getHours();
-            if (horaSolicitada < HORA_APERTURA || horaSolicitada >= HORA_CIERRE) {
-              throw new BadRequestException(`La entrega programada debe estar entre las ${HORA_APERTURA}:00 y ${HORA_CIERRE}:00 (hora Bolivia).`);
-            }
-            fechaEntrega = fecha;
+          // Validación de fecha programada
+          const fecha = new Date(fechaSolicitada);
+          if (isNaN(fecha.getTime())) {
+            throw new BadRequestException('Fecha de entrega inválida');
           }
+          const fechaMax = new Date(ahora.getTime() + 7 * 24 * 60 * 60 * 1000); // +7 días
+          if (fecha < ahora || fecha > fechaMax) {
+            throw new BadRequestException('Fecha de entrega programada inválida. Debe estar dentro de los próximos 7 días.');
+          }
+          const horaSolicitada = fecha.getHours();
+          if (horaSolicitada < HORA_APERTURA || horaSolicitada >= HORA_CIERRE) {
+            throw new BadRequestException(`La entrega programada debe estar entre las ${HORA_APERTURA}:00 y ${HORA_CIERRE}:00 (hora Bolivia).`);
+          }
+          fechaEntrega = fecha;
         }
       } else {
         throw new BadRequestException('Tipo de entrega no válido');
       }
-    }
+    } 
     return fechaEntrega;
   }
+
   
   private validarHorarioPedido() {
     const ahora = new Date();

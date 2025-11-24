@@ -1,11 +1,11 @@
-import { IsInt, IsPositive } from 'class-validator';
+import { IsInt, Min,IsPositive } from 'class-validator';
 
-export class CreateDetallePedidoDto {
+export class DetallePedidoDto {
   @IsInt()
   @IsPositive()
   producto_id: number;
 
   @IsInt()
-  @IsPositive()
+  @Min(0)
   cantidad: number;
 }

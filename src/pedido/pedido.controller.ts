@@ -65,7 +65,7 @@ constructor(private readonly pedidoService: PedidoService) {}
     return await this.pedidoService.finalizarRetiroEnTienda(pedido_id);
   }
 
-  @Get('anularpedido')
+  @Post('anularpedido')
   async anularpedidosnorecogidos() {
     return await this.pedidoService.handleCron();
   }
