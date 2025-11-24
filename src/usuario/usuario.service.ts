@@ -37,6 +37,7 @@ export class UsuarioService {
     if (!user) throw new NotFoundException("Usuario no encontrado");
     return user
   }
+  
   async create(body: CreateUsuario) {
     const Hash = await this.hashingService.hash(body.password);
     const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
