@@ -18,45 +18,46 @@ import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
 import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 import { RolesGuard } from '../authentication/roles.guard';
 import { Roles } from '../authentication/roles.decorator';
+import { Role } from '../common/enums/role.enum';
 
 @Controller('venta_pos')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class VentaPosController {
   constructor(private readonly ventaPosService: VentaPosService) { }
 
-  @Roles('admin','vendedor','ventas')
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.ventaPosService.findAll(paginationQuery);
   }
 
-  @Roles('admin','vendedor','ventas')
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.ventaPosService.searchByName(search);
     return this.ventaPosService.getAll();
   }
 
-  @Roles('admin','vendedor','ventas')
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
   @Post()
   async createVentaPos(@Req() req, @Body() body: CreateVentaPosDto) {
     body.vendedor_id = req.user.id;
     return await this.ventaPosService.create(body);
   }
 
-  @Roles('admin','vendedor','ventas')
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
   @Delete(':id')
   async deleteVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.delete(id);
   }
 
-  @Roles('admin','vendedor','ventas')
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
   @Get(':id')
   async getOneVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.getOne(id);
   }
 
-  @Roles('admin','vendedor','ventas')
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
   @Put(':id')
   async updateVentaPos(
     @Param('id', ParseIntPipe) id: number,

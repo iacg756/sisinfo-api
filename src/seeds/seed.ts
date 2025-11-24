@@ -19,6 +19,7 @@ import { DetalleVentaPos } from '../DetalleVentaPos/entity/DetalleVentaPos.entit
 import { Carrito_Compra } from '../carrito_compra/entity/carrito_compra.entity';
 import { Detalle_Carrito } from '../detalle_carrito/entity/detalle_carrito.entity';
 import { HashingService } from 'src/common/hashing/hashing.service';
+import { Role } from '../common/enums/role.enum';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -81,12 +82,12 @@ async function bootstrap() {
 
   // Seed Roles
   const roles = await rolRepo.save([
-    { nombre: 'Admin', descripcion: 'Administrador del sistema' },
-    { nombre: 'Vendedor', descripcion: 'Vendedor de la tienda' },
-    { nombre: 'Cliente', descripcion: 'Cliente de la tienda' },
-    { nombre: 'Almacen', descripcion: 'Encargado de almacen' },
-    { nombre: 'Repartidor', descripcion: 'Encargado de repartos' },
-    { nombre: 'Ventas', descripcion: 'Encargado de ventas' },
+    { nombre: Role.ADMIN, descripcion: 'Administrador del sistema' },
+    { nombre: Role.VENDEDOR, descripcion: 'Vendedor de la tienda' },
+    { nombre: Role.CLIENTE, descripcion: 'Cliente de la tienda' },
+    { nombre: Role.ALMACEN, descripcion: 'Encargado de almacen' },
+    { nombre: Role.REPARTIDOR, descripcion: 'Encargado de repartos' },
+    { nombre: Role.VENTAS, descripcion: 'Encargado de ventas' },
   ]);
   console.log('Roles seeded');
 

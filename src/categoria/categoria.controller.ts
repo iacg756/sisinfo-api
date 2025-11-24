@@ -16,38 +16,39 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 import { RolesGuard } from '../authentication/roles.guard';
 import { Roles } from '../authentication/roles.decorator';
+import { Role } from '../common/enums/role.enum';
 
 @Controller('categoria')
-@UseGuards(JwtAuthGuard,RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class CategoriaController {
-  constructor(private readonly categoriaService: CategoriaService) {}
+  constructor(private readonly categoriaService: CategoriaService) { }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.categoriaService.searchByName(search);
     return this.categoriaService.getAll();
   }
 
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.categoriaService.findAll(paginationQuery);
   }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Post()
   async createCategoria(@Body() body: CreateCategoria) {
     return await this.categoriaService.create(body);
   }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Delete(':id')
   async deleteCategoria(@Param('id') id: number) {
     return await this.categoriaService.delete(id);
   }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Put(':id')
   async updateCategoria(
     @Param('id') id: number,
@@ -56,7 +57,7 @@ export class CategoriaController {
     return this.categoriaService.update(id, body);
   }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Get(':id')
   async getOne(@Param('id') id: number) {
     return await this.categoriaService.getOne(id);

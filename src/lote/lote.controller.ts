@@ -17,54 +17,55 @@ import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 import { RolesGuard } from '../authentication/roles.guard';
 import { Roles } from '../authentication/roles.decorator';
+import { Role } from '../common/enums/role.enum';
 
 @Controller('lote')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class LoteController {
   constructor(private readonly loteService: LoteService) { }
 
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Put('verificar-vencidos')
   async verificarVencidos() {
     return await this.loteService.checkLotesVencidos();
   }
 
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Post()
   async createLote(@Body() body: CreateLote) {
     return await this.loteService.create(body);
   }
 
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Post('procesarvencidos')
   async procesarVencidos() {
     return this.loteService.actualizarVencidos();
   }
 
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Delete(':id')
   async deleteLote(@Param('id') id: number) {
     return await this.loteService.delete(id);
   }
 
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Put(':id')
   async updateLote(@Param('id') id: number, @Body() body: UpdateLote) {
     return await this.loteService.update(id, body);
   }
 
-  // @Roles('admin')
+  // @Roles('Admin')
   // @Post('alertas')
   // async generarAlertas() {
   //   return this.loteService.getAlertasProximosAVencimiento();
   // }
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.loteService.findAll(paginationQuery);
   }
 
-  @Roles('admin','almacen')
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Get('vencidos')
   async getVencidos() {
     return this.loteService.getLotesVencidos();

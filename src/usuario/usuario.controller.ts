@@ -16,39 +16,40 @@ import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 import { UseGuards } from '@nestjs/common';
 import { RolesGuard } from '../authentication/roles.guard';
 import { Roles } from '../authentication/roles.decorator';
+import { Role } from '../common/enums/role.enum';
 
 @Controller('usuario')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UsuarioController {
-  constructor(private readonly userService: UsuarioService) {}
+  constructor(private readonly userService: UsuarioService) { }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.userService.findAll(paginationQuery);
   }
-  
-  @Roles('admin')
+
+  @Roles(Role.ADMIN)
   @Post()
   async createUsuario(@Body() body: CreateUsuario) {
     return this.userService.create(body);
   }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Put(':id')
   async updateUsuario(@Param('id') id: number, @Body() body: UpdateUsuario) {
     return await this.userService.update(id, body);
   }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Delete(':id')
   async deleteUsuario(@Param('id') id: number) {
     return this.userService.delete(id);
   }
 
-  @Roles('admin')
+  @Roles(Role.ADMIN)
   @Get(':id')
-  async getUsuarioById(@Param('id') id:number){
+  async getUsuarioById(@Param('id') id: number) {
     return await this.userService.findById(id);
   }
 }
