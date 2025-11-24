@@ -17,8 +17,8 @@ export class VentaPos {
   id: number;
 
   @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'vendedor_id' })
-  vendedor: Usuario;
+  @JoinColumn({ name: 'VENTAS_id' })
+  VENTAS: Usuario;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total: number;

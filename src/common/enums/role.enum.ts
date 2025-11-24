@@ -1,8 +1,8 @@
 export enum Role {
-    ADMIN = 'Admin',
-    VENDEDOR = 'Vendedor',
     CLIENTE = 'Cliente',
+    ADMIN = 'Admin',
+    VENTAS = 'Ventas',
     ALMACEN = 'Almacen',
     REPARTIDOR = 'Repartidor',
-    VENTAS = 'Ventas',
+    SOPORTE = 'Soporte',
 }

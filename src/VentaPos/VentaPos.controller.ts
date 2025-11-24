@@ -25,39 +25,39 @@ import { Role } from '../common/enums/role.enum';
 export class VentaPosController {
   constructor(private readonly ventaPosService: VentaPosService) { }
 
-  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
+  @Roles(Role.ADMIN, Role.VENTAS, Role.VENTAS)
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.ventaPosService.findAll(paginationQuery);
   }
 
-  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
+  @Roles(Role.ADMIN, Role.VENTAS, Role.VENTAS)
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.ventaPosService.searchByName(search);
     return this.ventaPosService.getAll();
   }
 
-  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
+  @Roles(Role.ADMIN, Role.VENTAS, Role.VENTAS)
   @Post()
   async createVentaPos(@Req() req, @Body() body: CreateVentaPosDto) {
-    body.vendedor_id = req.user.id;
+    body.VENTAS_id = req.user.id;
     return await this.ventaPosService.create(body);
   }
 
-  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
+  @Roles(Role.ADMIN, Role.VENTAS, Role.VENTAS)
   @Delete(':id')
   async deleteVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.delete(id);
   }
 
-  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
+  @Roles(Role.ADMIN, Role.VENTAS, Role.VENTAS)
   @Get(':id')
   async getOneVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.getOne(id);
   }
 
-  @Roles(Role.ADMIN, Role.VENDEDOR, Role.VENTAS)
+  @Roles(Role.ADMIN, Role.VENTAS, Role.VENTAS)
   @Put(':id')
   async updateVentaPos(
     @Param('id', ParseIntPipe) id: number,

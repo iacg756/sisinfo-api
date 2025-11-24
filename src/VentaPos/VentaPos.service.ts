@@ -26,13 +26,13 @@ export class VentaPosService {
     @InjectRepository(Usuario)
     private usuarioRepository: Repository<Usuario>,
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.ventaPosRepository, {
       query,
-      allowedSearchableFields: ['id', 'vendedor.nombre'],
-      relations: ['vendedor', 'detalles', 'detalles.producto'],
+      allowedSearchableFields: ['id', 'VENTAS.nombre'],
+      relations: ['VENTAS', 'detalles', 'detalles.producto'],
       defaultSortField: 'id',
       useQueryBuilder: true,
     });
@@ -40,24 +40,24 @@ export class VentaPosService {
 
   async getAll() {
     const found = await this.ventaPosRepository.find({
-      relations: ['vendedor', 'detalles', 'detalles.producto'],
+      relations: ['VENTAS', 'detalles', 'detalles.producto'],
     });
     return found;
   }
 
   async create(body: CreateVentaPosDto) {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
-      const vendedor = await entityManager.findOneBy(Usuario, {
-        id: body.vendedor_id,
+      const VENTAS = await entityManager.findOneBy(Usuario, {
+        id: body.VENTAS_id,
       });
-      if (!vendedor) {
+      if (!VENTAS) {
         throw new NotFoundException(
-          `Vendedor con ID ${body.vendedor_id} no encontrado`,
+          `VENTAS con ID ${body.VENTAS_id} no encontrado`,
         );
       }
 
       const nuevaVenta = entityManager.create(VentaPos, {
-        vendedor: vendedor,
+        VENTAS: VENTAS,
         total: 0,
       });
       const ventaGuardada = await entityManager.save(nuevaVenta);
@@ -117,7 +117,7 @@ export class VentaPosService {
   async getOne(id: number) {
     const foundById = await this.ventaPosRepository.findOne({
       where: { id },
-      relations: ['vendedor', 'detalles', 'detalles.producto'],
+      relations: ['VENTAS', 'detalles', 'detalles.producto'],
     });
     if (!foundById) throw new NotFoundException(`Venta POS no encontrada`);
     return foundById;
@@ -126,17 +126,17 @@ export class VentaPosService {
   async searchByName(search: string) {
     const ventas = await this.ventaPosRepository
       .createQueryBuilder('venta_pos')
-      .leftJoinAndSelect('venta_pos.vendedor', 'vendedor')
+      .leftJoinAndSelect('venta_pos.VENTAS', 'VENTAS')
       .leftJoinAndSelect('venta_pos.detalles', 'detalles')
       .leftJoinAndSelect('detalles.producto', 'producto')
-      .where('LOWER(vendedor.nombre) LIKE :name', {
+      .where('LOWER(VENTAS.nombre) LIKE :name', {
         name: `%${search.toLowerCase()}%`,
       })
       .getMany();
 
     if (ventas.length === 0) {
       throw new NotFoundException(
-        `No se encontró ninguna venta POS con un vendedor que contenga ${search}`,
+        `No se encontró ninguna venta POS con un VENTAS que contenga ${search}`,
       );
     }
     return ventas;
@@ -145,15 +145,15 @@ export class VentaPosService {
   async update(id: number, body: UpdateVentaPosDto) {
     const venta = await this.getOne(id);
 
-    if (body.vendedor_id) {
-      const vendedor = await this.usuarioRepository.findOneBy({
-        id: body.vendedor_id,
+    if (body.VENTAS_id) {
+      const VENTAS = await this.usuarioRepository.findOneBy({
+        id: body.VENTAS_id,
       });
-      if (!vendedor)
+      if (!VENTAS)
         throw new NotFoundException(
-          `Vendedor con ID ${body.vendedor_id} no encontrado`,
+          `VENTAS con ID ${body.VENTAS_id} no encontrado`,
         );
-      venta.vendedor = vendedor;
+      venta.VENTAS = VENTAS;
     }
 
     await this.ventaPosRepository.save(venta);

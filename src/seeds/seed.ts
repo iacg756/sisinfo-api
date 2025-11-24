@@ -83,11 +83,11 @@ async function bootstrap() {
   // Seed Roles
   const roles = await rolRepo.save([
     { nombre: Role.ADMIN, descripcion: 'Administrador del sistema' },
-    { nombre: Role.VENDEDOR, descripcion: 'Vendedor de la tienda' },
+    { nombre: Role.VENTAS, descripcion: 'VENTAS de la tienda' },
     { nombre: Role.CLIENTE, descripcion: 'Cliente de la tienda' },
     { nombre: Role.ALMACEN, descripcion: 'Encargado de almacen' },
     { nombre: Role.REPARTIDOR, descripcion: 'Encargado de repartos' },
-    { nombre: Role.VENTAS, descripcion: 'Encargado de ventas' },
+    { nombre: Role.SOPORTE, descripcion: 'Encargado de soporte' },
   ]);
   console.log('Roles seeded');
 

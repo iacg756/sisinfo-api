@@ -10,10 +10,10 @@ import {
 import { DetalleVentaPosDto } from 'src/DetalleVentaPos/entity/dto/DetalleVentaPos.dto';
 
 export class CreateVentaPosDto {
-  @IsInt({ message: 'El vendedor_id debe ser un número entero' })
-  @IsPositive({ message: 'El vendedor_id debe ser un número positivo' })
-  @IsNotEmpty({ message: 'El vendedor_id no puede estar vacío' })
-  vendedor_id: number;
+  @IsInt({ message: 'El VENTAS_id debe ser un número entero' })
+  @IsPositive({ message: 'El VENTAS_id debe ser un número positivo' })
+  @IsNotEmpty({ message: 'El VENTAS_id no puede estar vacío' })
+  VENTAS_id: number;
 
   @IsArray({ message: 'Los detalles deben ser un arreglo' })
   @ValidateNested({
