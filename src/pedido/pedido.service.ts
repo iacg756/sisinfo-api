@@ -34,7 +34,13 @@ export class PedidoService {
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.pedidoRepository, {
       query,
-      allowedSearchableFields: ['estado', 'tipo_entrega', 'metodo_pago'],
+      allowedSearchableFields: [
+        'id',
+        'cliente.nombre',
+        'estado',
+        'tipo_entrega',
+        'metodo_pago',
+      ],
       relations: [
         'cliente',
         'cupon',
