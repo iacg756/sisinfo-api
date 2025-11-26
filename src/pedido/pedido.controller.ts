@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Put,Patch, Delete, BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { PedidoService } from './pedido.service';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
@@ -7,7 +16,7 @@ import { UpdatePedido } from './entity/dtos/UpdatePedido.dto';
 
 @Controller('pedido')
 export class PedidoController {
-constructor(private readonly pedidoService: PedidoService) {}
+  constructor(private readonly pedidoService: PedidoService) {}
 
   @Get()
   async findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
@@ -26,22 +35,31 @@ constructor(private readonly pedidoService: PedidoService) {}
 
   @Get('repartidor/disponibles')
   async listarDisponibles() {
-    return await this.pedidoService.listarPedidosDisponibles(); 
+    return await this.pedidoService.listarPedidosDisponibles();
   }
 
   @Get('validarcupon/:usuario_id/:codigo_cupon')
-  async validarCupon( @Param('codigo_cupon') codigo_cupon: string, @Param('usuario_id') usuario_id: number,) {
+  async validarCupon(
+    @Param('codigo_cupon') codigo_cupon: string,
+    @Param('usuario_id') usuario_id: number,
+  ) {
     return await this.pedidoService.validarCupon(codigo_cupon, usuario_id);
   }
 
   @Post('usuario/:usuario_id')
-  async createPedido(@Param('usuario_id') usuario_id: number,@Body() body: CreatePedido,) {
+  async createPedido(
+    @Param('usuario_id') usuario_id: number,
+    @Body() body: CreatePedido,
+  ) {
     if (!usuario_id) throw new BadRequestException('UsuarioId es requerido');
     return await this.pedidoService.createPedido(usuario_id, body);
   }
 
   @Patch(':pedido_id/editardetalles')
-  async editarDetalles(@Param('pedido_id') pedido_id: number,@Body() body: UpdatePedido) {
+  async editarDetalles(
+    @Param('pedido_id') pedido_id: number,
+    @Body() body: UpdatePedido,
+  ) {
     return await this.pedidoService.updatePedido(pedido_id, body);
   }
 
@@ -51,13 +69,22 @@ constructor(private readonly pedidoService: PedidoService) {}
   }
 
   @Post(':pedido_id/tomar/:repartidor_id')
-  async tomar(@Param('pedido_id') pedido_id: number,@Param('repartidor_id') repartidor_id: number,) {
+  async tomar(
+    @Param('pedido_id') pedido_id: number,
+    @Param('repartidor_id') repartidor_id: number,
+  ) {
     return await this.pedidoService.tomarPedido(pedido_id, repartidor_id);
   }
 
   @Post(':pedido_id/entregado/:repartidor_id')
-  async entregado(@Param('pedido_id') pedido_id: number,@Param('repartidor_id') repartidor_id: number,) {
-    return await this.pedidoService.marcarComoEntregado(pedido_id, repartidor_id);
+  async entregado(
+    @Param('pedido_id') pedido_id: number,
+    @Param('repartidor_id') repartidor_id: number,
+  ) {
+    return await this.pedidoService.marcarComoEntregado(
+      pedido_id,
+      repartidor_id,
+    );
   }
 
   @Post(':pedido_id/retirotienda')
@@ -69,5 +96,4 @@ constructor(private readonly pedidoService: PedidoService) {}
   async anularpedidosnorecogidos() {
     return await this.pedidoService.handleCron();
   }
-
 }

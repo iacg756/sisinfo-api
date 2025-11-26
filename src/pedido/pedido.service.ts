@@ -1,7 +1,11 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 //import { Cron, CronExpression } from '@nestjs/schedule';
-import { Repository, DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { Pedido } from './entity/pedido.entity';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
 import { UpdatePedido } from './entity/dtos/UpdatePedido.dto';
@@ -15,6 +19,7 @@ import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service'
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
 import { paginate } from '../common/helpers/pagination.helper';
 import { Cupon_Descuento } from 'src/cupon_descuento/entity/cupon_descuento.entity';
+
 @Injectable()
 export class PedidoService {
   constructor(
@@ -24,13 +29,19 @@ export class PedidoService {
     private cuponService: CuponDescuentoService,
     private carritoService: CarritoCompraService,
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.pedidoRepository, {
       query,
       allowedSearchableFields: ['estado', 'tipo_entrega', 'metodo_pago'],
-      relations: ['cliente', 'cupon', 'repartidor', 'detalles', 'detalles.producto'],
+      relations: [
+        'cliente',
+        'cupon',
+        'repartidor',
+        'detalles',
+        'detalles.producto',
+      ],
       defaultSortField: 'id',
       useQueryBuilder: true,
     });
@@ -52,7 +63,7 @@ export class PedidoService {
       order: { id: 'DESC' },
     });
     if (pedidos.length == 0) {
-      return { mensaje: "Aun no has realizado ningún pedido" };
+      return { mensaje: 'Aun no has realizado ningún pedido' };
     }
     return pedidos.map((pedido) => ({
       id: pedido.id,
@@ -68,10 +79,11 @@ export class PedidoService {
       detalles: this.mapDetalles(pedido.detalles),
       cupon: pedido.cupon
         ? {
-          codigo: pedido.cupon.codigo,
-          valor: Number(pedido.cupon.valor),
-          es_porcentaje: pedido.cupon.es_porcentaje,
-        } : null,
+            codigo: pedido.cupon.codigo,
+            valor: Number(pedido.cupon.valor),
+            es_porcentaje: pedido.cupon.es_porcentaje,
+          }
+        : null,
     }));
   }
 
@@ -89,22 +101,42 @@ export class PedidoService {
       const carrito = await this.obtenerCarrito(usuario_id);
       await this.validarStock(carrito);
 
-      const zona = dto.tipo_entrega === 'domicilio'
-        ? await entityManager.findOne(Zona_Geografica, { where: { id: dto.zona_id } }) : null;
+      const zona =
+        dto.tipo_entrega === 'domicilio'
+          ? await entityManager.findOne(Zona_Geografica, {
+              where: { id: dto.zona_id },
+            })
+          : null;
 
       const totalOriginal = this.calcularTotalCarrito(carrito);
-      const totales = await this.calcularTotalesBase(totalOriginal, dto.tipo_entrega, zona ?? undefined, dto.codigo_cupon);
-      const fechaEntrega = this.calcularFechaEntrega(dto.tipo_entrega, totales.totalOriginal, dto.fecha_entrega_programada);
+      const totales = await this.calcularTotalesBase(
+        totalOriginal,
+        dto.tipo_entrega,
+        zona ?? undefined,
+        dto.codigo_cupon,
+      );
+      const fechaEntrega = this.calcularFechaEntrega(
+        dto.tipo_entrega,
+        totales.totalOriginal,
+        dto.fecha_entrega_programada,
+      );
 
       let cupon: Cupon_Descuento | null = null;
       if (dto.codigo_cupon) {
-        const descuentoInfo = await this.aplicarCupon(dto.codigo_cupon, totales.totalOriginal, entityManager);
+        const descuentoInfo = await this.aplicarCupon(
+          dto.codigo_cupon,
+          totales.totalOriginal,
+          entityManager,
+        );
         cupon = descuentoInfo.cupon;
       }
       const pedido = entityManager.create(Pedido, {
         cliente: { id: usuario_id } as Usuario,
         // zona relationship removed
-        direccion_envio: dto.tipo_entrega === 'domicilio' ? dto.direccion_envio : 'retiro_tienda',
+        direccion_envio:
+          dto.tipo_entrega === 'domicilio'
+            ? dto.direccion_envio
+            : 'retiro_tienda',
         costo_envio_calculado: zona ? zona.costo_envio : 0,
         total_original: totales.totalOriginal,
         total_con_descuento: totales.totalConDescuento,
@@ -116,14 +148,21 @@ export class PedidoService {
         cupon,
       });
       const pedidoGuardado = await entityManager.save(pedido);
-      const detalles = await this.crearDetallesPedido(carrito, pedidoGuardado, entityManager);
+      const detalles = await this.crearDetallesPedido(
+        carrito,
+        pedidoGuardado,
+        entityManager,
+      );
 
       await this.carritoService.vaciarCarrito(usuario_id);
       return {
         pedido_id: pedidoGuardado,
         // pedido,
         detalles,
-        mensaje: dto.tipo_entrega === 'retiro_tienda' ? 'El pedido se anulará si no se recoge en 1 hora.' : undefined,
+        mensaje:
+          dto.tipo_entrega === 'retiro_tienda'
+            ? 'El pedido se anulará si no se recoge en 1 hora.'
+            : undefined,
       };
     });
   }
@@ -131,8 +170,14 @@ export class PedidoService {
   async updatePedido(pedidoId: number, dto: UpdatePedido) {
     this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
-      const pedido = await this.obtenerPedidoConDetalles(pedidoId, entityManager);
-      if (pedido.estado !== 'pendiente') throw new BadRequestException('Solo se pueden modificar pedidos pendientes');
+      const pedido = await this.obtenerPedidoConDetalles(
+        pedidoId,
+        entityManager,
+      );
+      if (pedido.estado !== 'pendiente')
+        throw new BadRequestException(
+          'Solo se pueden modificar pedidos pendientes',
+        );
 
       if (dto.direccion_envio) pedido.direccion_envio = dto.direccion_envio;
       if (dto.tipo_entrega) pedido.tipo_entrega = dto.tipo_entrega;
@@ -156,30 +201,49 @@ export class PedidoService {
         });
         if (pedidoRecargado) pedido.detalles = pedidoRecargado.detalles;
       }
-      const totalOriginal = (pedido.detalles || []).reduce((sum, d) => sum + d.precioUnitarioCongelado * d.cantidad, 0);
+      const totalOriginal = (pedido.detalles || []).reduce(
+        (sum, d) => sum + d.precioUnitarioCongelado * d.cantidad,
+        0,
+      );
       // We pass null for zona because we already have the cost in pedido.costo_envio_calculado or we updated it above
-      // But wait, calculating totals base needs zona for cost. 
+      // But wait, calculating totals base needs zona for cost.
       // Let's assume if we didn't update zona, we use the existing cost.
       // Actually `calcularTotalesBase` uses `zona.costo_envio`.
       // We should probably just recalculate total final manually here since we detached zona.
 
-      const totalesDesdeDetalles = await this.calcularTotalesBase(totalOriginal, pedido.tipo_entrega, null, pedido.cupon?.codigo);
+      const totalesDesdeDetalles = await this.calcularTotalesBase(
+        totalOriginal,
+        pedido.tipo_entrega,
+        null,
+        pedido.cupon?.codigo,
+      );
       // Override cost with the one we have on pedido (which might have been updated or is existing)
       totalesDesdeDetalles.costoEnvio = Number(pedido.costo_envio_calculado);
-      totalesDesdeDetalles.totalFinal = Number(totalesDesdeDetalles.totalConDescuento) + totalesDesdeDetalles.costoEnvio;
+      totalesDesdeDetalles.totalFinal =
+        Number(totalesDesdeDetalles.totalConDescuento) +
+        totalesDesdeDetalles.costoEnvio;
 
       pedido.total_original = totalesDesdeDetalles.totalOriginal;
       pedido.total_con_descuento = totalesDesdeDetalles.totalConDescuento;
       pedido.total_final = totalesDesdeDetalles.totalFinal;
       pedido.costo_envio_calculado = totalesDesdeDetalles.costoEnvio;
       if (dto.codigo_cupon !== undefined) {
-        await this.actualizarCuponPedido(pedido, dto.codigo_cupon, entityManager);
+        await this.actualizarCuponPedido(
+          pedido,
+          dto.codigo_cupon,
+          entityManager,
+        );
       }
       const totalCarrito = pedido.detalles.reduce(
-        (sum, d) => sum + d.cantidad * d.precioUnitarioCongelado, 0
+        (sum, d) => sum + d.cantidad * d.precioUnitarioCongelado,
+        0,
       );
       if (dto.fecha_entrega_programada) {
-        pedido.fecha_entrega_programada = this.calcularFechaEntrega(pedido.tipo_entrega, totalCarrito, dto.fecha_entrega_programada);
+        pedido.fecha_entrega_programada = this.calcularFechaEntrega(
+          pedido.tipo_entrega,
+          totalCarrito,
+          dto.fecha_entrega_programada,
+        );
       }
       await entityManager.save(pedido);
       return {
@@ -203,10 +267,20 @@ export class PedidoService {
   async cancelarPedido(id: number) {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(id, entityManager);
-      if (pedido.estado !== 'pendiente') throw new BadRequestException('Solo se pueden cancelar pedidos pendientes');
-      await Promise.all(pedido.detalles.map((detalle) =>
-        this.ajustarStock(detalle.producto.id, detalle.cantidad, entityManager, false)
-      ));
+      if (pedido.estado !== 'pendiente')
+        throw new BadRequestException(
+          'Solo se pueden cancelar pedidos pendientes',
+        );
+      await Promise.all(
+        pedido.detalles.map((detalle) =>
+          this.ajustarStock(
+            detalle.producto.id,
+            detalle.cantidad,
+            entityManager,
+            false,
+          ),
+        ),
+      );
       pedido.estado = 'cancelado';
       await entityManager.save(pedido);
       await this.revertirCupon(pedido, entityManager);
@@ -217,20 +291,28 @@ export class PedidoService {
   async tomarPedido(pedidoId: number, repartidorId: number) {
     this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
-      const res = await entityManager.createQueryBuilder()
+      const res = await entityManager
+        .createQueryBuilder()
         .update(Pedido)
         .set({ repartidor: { id: repartidorId }, estado: 'en_camino' })
-        .where('id = :id AND estado = :estado AND repartidor IS NULL', { id: pedidoId, estado: 'pendiente' })
+        .where('id = :id AND estado = :estado AND repartidor IS NULL', {
+          id: pedidoId,
+          estado: 'pendiente',
+        })
         .execute();
       if (res.affected === 0) {
-        throw new BadRequestException('El pedido ya fue tomado por otro repartidor o no existe');
+        throw new BadRequestException(
+          'El pedido ya fue tomado por otro repartidor o no existe',
+        );
       }
       const pedidoActualizado = await entityManager.findOne(Pedido, {
         where: { id: pedidoId },
         relations: ['cliente', 'repartidor', 'detalles', 'detalles.producto'],
       });
       if (!pedidoActualizado) {
-        throw new NotFoundException('Pedido no encontrado después de la actualización');
+        throw new NotFoundException(
+          'Pedido no encontrado después de la actualización',
+        );
       }
       return pedidoActualizado;
     });
@@ -243,10 +325,14 @@ export class PedidoService {
         throw new NotFoundException('Pedido no encontrado');
       }
       if (!pedido.repartidor || pedido.repartidor.id !== repartidorId) {
-        throw new BadRequestException('Este pedido no está asignado a este repartidor');
+        throw new BadRequestException(
+          'Este pedido no está asignado a este repartidor',
+        );
       }
       if (pedido.estado !== 'en_camino') {
-        throw new BadRequestException('Solo se pueden entregar pedidos en camino');
+        throw new BadRequestException(
+          'Solo se pueden entregar pedidos en camino',
+        );
       }
       pedido.estado = 'entregado';
       return entityManager.save(pedido);
@@ -256,7 +342,10 @@ export class PedidoService {
   async finalizarRetiroEnTienda(pedidoId: number) {
     return this.dataSource.transaction(async (manager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(pedidoId, manager);
-      if (pedido.estado !== 'pendiente' || pedido.tipo_entrega !== 'retiro_tienda') {
+      if (
+        pedido.estado !== 'pendiente' ||
+        pedido.tipo_entrega !== 'retiro_tienda'
+      ) {
         throw new BadRequestException('No se puede finalizar este pedido');
       }
       pedido.estado = 'entregado';
@@ -264,160 +353,19 @@ export class PedidoService {
     });
   }
 
-  private async aplicarCupon(codigo: string, total: number, entityManager: EntityManager) {
-    const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(codigo, total);
-    if (!descuentoInfo.cupon) throw new BadRequestException('Cupón no válido');
-    const res = await entityManager.createQueryBuilder()
-      .update(Cupon_Descuento)
-      .set({ usos_disponibles: () => 'usos_disponibles - 1' })
-      .where('id = :id AND usos_disponibles > 0', { id: descuentoInfo.cupon.id })
-      .execute();
-    if (res.affected === 0) throw new BadRequestException('El cupón ya no tiene usos disponibles');
-
-    return descuentoInfo;
-  }
-
-  private async revertirCupon(pedido: Pedido, entityManager: EntityManager) {
-    if (pedido.cupon) {
-      await entityManager.createQueryBuilder()
-        .update(Cupon_Descuento)
-        .set({ usos_disponibles: () => 'usos_disponibles + 1' })
-        .where('id = :id', { id: pedido.cupon.id })
-        .execute();
-      pedido.cupon = null;
-    }
-  }
-
-  private async actualizarCuponPedido(pedido: Pedido, codigo_cupon: string | null | undefined, entityManager: EntityManager) {
-    if (codigo_cupon == null) {
-      if (pedido.cupon) {
-        await this.revertirCupon(pedido, entityManager)
-        pedido.total_con_descuento = pedido.total_original;
-      }
-    } else {
-      try {
-        const descuentoInfo = await this.aplicarCupon(codigo_cupon, pedido.total_original, entityManager);
-        pedido.cupon = descuentoInfo.cupon;
-        pedido.total_con_descuento = descuentoInfo.totalConDescuento;
-      } catch (error) {
-        throw new BadRequestException(error.message || 'Error aplicando cupón');
-      }
-    }
-    pedido.total_final = pedido.total_con_descuento + (pedido.costo_envio_calculado || 0);
-  }
-
   async validarCupon(codigo: string, usuarioId: number) {
     const carrito = await this.obtenerCarrito(usuarioId);
     const totalOriginal = this.calcularTotalCarrito(carrito);
-    const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(codigo, totalOriginal);
+    const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
+      codigo,
+      totalOriginal,
+    );
     return {
       totalOriginal,
       totalConDescuento: descuentoInfo.totalConDescuento,
       descuentoAplicado: descuentoInfo.descuentoAplicado,
       cupon: descuentoInfo.cupon,
     };
-  }
-
-  private async crearDetallesPedido(carrito: Carrito_Compra, pedido: Pedido, entityManager: EntityManager) {
-    const detalles = carrito.detalles.map((item) =>
-      entityManager.create(Detalle_Pedido, {
-        pedido,
-        producto: item.producto,
-        cantidad: item.cantidad,
-        precioUnitarioCongelado: item.producto.precio,
-        pedido_id: pedido.id,
-        producto_id: item.producto.id,
-      })
-    );
-    await Promise.all(
-      carrito.detalles.map((item) => this.ajustarStock(item.producto.id, item.cantidad, entityManager, true))
-    );
-    const detallesGuardados = await entityManager.save(detalles);
-
-    return detallesGuardados.map((d) => ({
-      producto_id: d.productoId,
-      nombre: d.producto.nombre,
-      cantidad: d.cantidad,
-      precioUnitarioCongelado: Number(d.precioUnitarioCongelado),
-    }));
-  }
-
-  private async actualizarDetalleProducto(detalle: Detalle_Pedido, nuevaCantidad: number, entityManager: EntityManager) {
-    const producto = detalle.producto;
-    if (nuevaCantidad > 0) {
-      // Devolver stock de la cantidad anterior antes de actualizar
-      await this.ajustarStock(producto.id, detalle.cantidad, entityManager, false);
-
-      const productoActualizado = await entityManager.findOne(Producto, { where: { id: producto.id } });
-      if (!productoActualizado)
-        throw new NotFoundException(`Producto con id ${producto.id} no encontrado`);
-      if (productoActualizado.stock < nuevaCantidad)
-        throw new BadRequestException(`Stock insuficiente para ${producto.nombre}`);
-
-      detalle.cantidad = nuevaCantidad;
-      detalle.precioUnitarioCongelado = producto.precio;
-      await entityManager.save(detalle);
-
-      await this.ajustarStock(producto.id, nuevaCantidad, entityManager, true);
-    } else {
-      // Si la cantidad es 0 → eliminar producto y devolver stock
-      await this.ajustarStock(producto.id, detalle.cantidad, entityManager, false);
-      await entityManager.delete(Detalle_Pedido, {
-        pedidoId: detalle.pedidoId,
-        productoId: detalle.productoId,
-      });
-    }
-  }
-
-  private async actualizarDetallesPedido(pedido: Pedido, cambios: any[], entityManager: EntityManager) {
-    for (const cambio of cambios) {
-      const detalleExistente = pedido.detalles.find(
-        d => d.producto.id === cambio.producto_id
-      );
-      const nuevaCantidad = cambio.cantidad;
-
-      if (detalleExistente) {
-        await this.actualizarDetalleProducto(detalleExistente, nuevaCantidad, entityManager);
-        if (nuevaCantidad <= 0) {
-          pedido.detalles = pedido.detalles.filter(d => d.producto.id !== cambio.producto_id);
-        }
-      } else {
-        if (nuevaCantidad > 0) {
-          // Agregar producto nuevo
-          const producto = await entityManager.findOne(Producto, { where: { id: cambio.producto_id } });
-          if (!producto)
-            throw new NotFoundException(`Producto con id ${cambio.producto_id} no encontrado`);
-          if (producto.stock < nuevaCantidad)
-            throw new BadRequestException(`Stock insuficiente para ${producto.nombre}`);
-
-          const nuevoDetalle = entityManager.create(Detalle_Pedido, {
-            pedido,
-            producto,
-            cantidad: nuevaCantidad,
-            precioUnitarioCongelado: producto.precio,
-            pedido_id: pedido.id,
-            producto_id: producto.id,
-          });
-
-          await entityManager.save(nuevoDetalle);
-          await this.ajustarStock(producto.id, nuevaCantidad, entityManager, true);
-          pedido.detalles.push(nuevoDetalle as any);
-        }
-      }
-    }
-  }
-
-  private async calcularTotalesBase(totalOriginal: number, tipo_entrega: string, zona?: Zona_Geografica | null, codigoCupon?: string) {
-    let descuentoAplicado = 0;
-    let totalConDescuento = totalOriginal;
-    if (codigoCupon) {
-      const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(codigoCupon, totalOriginal);
-      totalConDescuento = descuentoInfo.totalConDescuento;
-      descuentoAplicado = descuentoInfo.descuentoAplicado;
-    }
-    const costoEnvio = tipo_entrega === 'domicilio' ? Number(zona?.costo_envio ?? 0) : 0;
-    const totalFinal = Number(totalConDescuento) + costoEnvio;
-    return { totalOriginal, descuentoAplicado, totalConDescuento, costoEnvio, totalFinal };
   }
 
   //@Cron(CronExpression.EVERY_5_MINUTES)
@@ -433,11 +381,241 @@ export class PedidoService {
       relations: ['detalles', 'detalles.producto', 'cupon'],
     });
     for (const pedido of pedidos) {
-      if (pedido.fecha_entrega_programada && pedido.fecha_entrega_programada < ahora) {
+      if (
+        pedido.fecha_entrega_programada &&
+        pedido.fecha_entrega_programada < ahora
+      ) {
         await this.cancelarPedido(pedido.id);
         console.log(`Pedido ${pedido.id} anulado por no ser recogido a tiempo`);
       }
     }
+  }
+
+  private async aplicarCupon(
+    codigo: string,
+    total: number,
+    entityManager: EntityManager,
+  ) {
+    const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
+      codigo,
+      total,
+    );
+    if (!descuentoInfo.cupon) throw new BadRequestException('Cupón no válido');
+    const res = await entityManager
+      .createQueryBuilder()
+      .update(Cupon_Descuento)
+      .set({ usos_disponibles: () => 'usos_disponibles - 1' })
+      .where('id = :id AND usos_disponibles > 0', {
+        id: descuentoInfo.cupon.id,
+      })
+      .execute();
+    if (res.affected === 0)
+      throw new BadRequestException('El cupón ya no tiene usos disponibles');
+
+    return descuentoInfo;
+  }
+
+  private async revertirCupon(pedido: Pedido, entityManager: EntityManager) {
+    if (pedido.cupon) {
+      await entityManager
+        .createQueryBuilder()
+        .update(Cupon_Descuento)
+        .set({ usos_disponibles: () => 'usos_disponibles + 1' })
+        .where('id = :id', { id: pedido.cupon.id })
+        .execute();
+      pedido.cupon = null;
+    }
+  }
+
+  private async actualizarCuponPedido(
+    pedido: Pedido,
+    codigo_cupon: string | null | undefined,
+    entityManager: EntityManager,
+  ) {
+    if (codigo_cupon == null) {
+      if (pedido.cupon) {
+        await this.revertirCupon(pedido, entityManager);
+        pedido.total_con_descuento = pedido.total_original;
+      }
+    } else {
+      try {
+        const descuentoInfo = await this.aplicarCupon(
+          codigo_cupon,
+          pedido.total_original,
+          entityManager,
+        );
+        pedido.cupon = descuentoInfo.cupon;
+        pedido.total_con_descuento = descuentoInfo.totalConDescuento;
+      } catch (error) {
+        throw new BadRequestException(error.message || 'Error aplicando cupón');
+      }
+    }
+    pedido.total_final =
+      pedido.total_con_descuento + (pedido.costo_envio_calculado || 0);
+  }
+
+  private async crearDetallesPedido(
+    carrito: Carrito_Compra,
+    pedido: Pedido,
+    entityManager: EntityManager,
+  ) {
+    const detalles = carrito.detalles.map((item) =>
+      entityManager.create(Detalle_Pedido, {
+        pedido,
+        producto: item.producto,
+        cantidad: item.cantidad,
+        precioUnitarioCongelado: item.producto.precio,
+        pedido_id: pedido.id,
+        producto_id: item.producto.id,
+      }),
+    );
+    await Promise.all(
+      carrito.detalles.map((item) =>
+        this.ajustarStock(item.producto.id, item.cantidad, entityManager, true),
+      ),
+    );
+    const detallesGuardados = await entityManager.save(detalles);
+
+    return detallesGuardados.map((d) => ({
+      producto_id: d.productoId,
+      nombre: d.producto.nombre,
+      cantidad: d.cantidad,
+      precioUnitarioCongelado: Number(d.precioUnitarioCongelado),
+    }));
+  }
+
+  private async actualizarDetalleProducto(
+    detalle: Detalle_Pedido,
+    nuevaCantidad: number,
+    entityManager: EntityManager,
+  ) {
+    const producto = detalle.producto;
+    if (nuevaCantidad > 0) {
+      // Devolver stock de la cantidad anterior antes de actualizar
+      await this.ajustarStock(
+        producto.id,
+        detalle.cantidad,
+        entityManager,
+        false,
+      );
+
+      const productoActualizado = await entityManager.findOne(Producto, {
+        where: { id: producto.id },
+      });
+      if (!productoActualizado)
+        throw new NotFoundException(
+          `Producto con id ${producto.id} no encontrado`,
+        );
+      if (productoActualizado.stock < nuevaCantidad)
+        throw new BadRequestException(
+          `Stock insuficiente para ${producto.nombre}`,
+        );
+
+      detalle.cantidad = nuevaCantidad;
+      detalle.precioUnitarioCongelado = producto.precio;
+      await entityManager.save(detalle);
+
+      await this.ajustarStock(producto.id, nuevaCantidad, entityManager, true);
+    } else {
+      // Si la cantidad es 0 → eliminar producto y devolver stock
+      await this.ajustarStock(
+        producto.id,
+        detalle.cantidad,
+        entityManager,
+        false,
+      );
+      await entityManager.delete(Detalle_Pedido, {
+        pedidoId: detalle.pedidoId,
+        productoId: detalle.productoId,
+      });
+    }
+  }
+
+  private async actualizarDetallesPedido(
+    pedido: Pedido,
+    cambios: any[],
+    entityManager: EntityManager,
+  ) {
+    for (const cambio of cambios) {
+      const detalleExistente = pedido.detalles.find(
+        (d) => d.producto.id === cambio.producto_id,
+      );
+      const nuevaCantidad = cambio.cantidad;
+
+      if (detalleExistente) {
+        await this.actualizarDetalleProducto(
+          detalleExistente,
+          nuevaCantidad,
+          entityManager,
+        );
+        if (nuevaCantidad <= 0) {
+          pedido.detalles = pedido.detalles.filter(
+            (d) => d.producto.id !== cambio.producto_id,
+          );
+        }
+      } else {
+        if (nuevaCantidad > 0) {
+          // Agregar producto nuevo
+          const producto = await entityManager.findOne(Producto, {
+            where: { id: cambio.producto_id },
+          });
+          if (!producto)
+            throw new NotFoundException(
+              `Producto con id ${cambio.producto_id} no encontrado`,
+            );
+          if (producto.stock < nuevaCantidad)
+            throw new BadRequestException(
+              `Stock insuficiente para ${producto.nombre}`,
+            );
+
+          const nuevoDetalle = entityManager.create(Detalle_Pedido, {
+            pedido,
+            producto,
+            cantidad: nuevaCantidad,
+            precioUnitarioCongelado: producto.precio,
+            pedido_id: pedido.id,
+            producto_id: producto.id,
+          });
+
+          await entityManager.save(nuevoDetalle);
+          await this.ajustarStock(
+            producto.id,
+            nuevaCantidad,
+            entityManager,
+            true,
+          );
+          pedido.detalles.push(nuevoDetalle as any);
+        }
+      }
+    }
+  }
+
+  private async calcularTotalesBase(
+    totalOriginal: number,
+    tipo_entrega: string,
+    zona?: Zona_Geografica | null,
+    codigoCupon?: string,
+  ) {
+    let descuentoAplicado = 0;
+    let totalConDescuento = totalOriginal;
+    if (codigoCupon) {
+      const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
+        codigoCupon,
+        totalOriginal,
+      );
+      totalConDescuento = descuentoInfo.totalConDescuento;
+      descuentoAplicado = descuentoInfo.descuentoAplicado;
+    }
+    const costoEnvio =
+      tipo_entrega === 'domicilio' ? Number(zona?.costo_envio ?? 0) : 0;
+    const totalFinal = Number(totalConDescuento) + costoEnvio;
+    return {
+      totalOriginal,
+      descuentoAplicado,
+      totalConDescuento,
+      costoEnvio,
+      totalFinal,
+    };
   }
 
   private async obtenerCarrito(usuarioId: number) {
@@ -451,7 +629,9 @@ export class PedidoService {
   private async validarStock(carrito: Carrito_Compra) {
     for (const item of carrito.detalles) {
       if (item.producto.stock < item.cantidad) {
-        throw new BadRequestException(`Stock insuficiente para ${item.producto.nombre}`);
+        throw new BadRequestException(
+          `Stock insuficiente para ${item.producto.nombre}`,
+        );
       }
     }
   }
@@ -463,12 +643,18 @@ export class PedidoService {
     return total;
   }
 
-  private calcularFechaEntrega(tipo_entrega: string, totalCarrito: number, fechaSolicitada?: Date): Date {
+  private calcularFechaEntrega(
+    tipo_entrega: string,
+    totalCarrito: number,
+    fechaSolicitada?: Date,
+  ): Date {
     const HORA_APERTURA = 8;
     const HORA_CIERRE = 22;
     const MINUTOS_MINIMOS_RETIRO = 60;
     const TIMEZONE = 'America/La_Paz';
-    const ahora = new Date(new Date().toLocaleString('en-US', { timeZone: TIMEZONE }));
+    const ahora = new Date(
+      new Date().toLocaleString('en-US', { timeZone: TIMEZONE }),
+    );
     let fechaEntrega: Date = new Date(ahora);
 
     if (tipo_entrega === 'retiro_tienda') {
@@ -477,14 +663,23 @@ export class PedidoService {
 
       const minutosRestantes = (horaCierre.getTime() - ahora.getTime()) / 60000;
       if (minutosRestantes < MINUTOS_MINIMOS_RETIRO) {
-        throw new BadRequestException(`No puedes pedir retiro en tienda. Solo quedan ${Math.floor(minutosRestantes)} minutos antes del cierre.`);
+        throw new BadRequestException(
+          `No puedes pedir retiro en tienda. Solo quedan ${Math.floor(minutosRestantes)} minutos antes del cierre.`,
+        );
       }
       // Entrega = ahora + 60 min, pero no pasa la hora de cierre
-      fechaEntrega = new Date(Math.min(ahora.getTime() + MINUTOS_MINIMOS_RETIRO * 60000, horaCierre.getTime()));
+      fechaEntrega = new Date(
+        Math.min(
+          ahora.getTime() + MINUTOS_MINIMOS_RETIRO * 60000,
+          horaCierre.getTime(),
+        ),
+      );
     } else {
       if (tipo_entrega === 'domicilio') {
         if (totalCarrito < 500 && fechaSolicitada) {
-          throw new BadRequestException('No se puede programar la entrega. El monto mínimo para programar pedido a domicilio es 500.');
+          throw new BadRequestException(
+            'No se puede programar la entrega. El monto mínimo para programar pedido a domicilio es 500.',
+          );
         }
         if (!fechaSolicitada || totalCarrito < 500) {
           fechaEntrega = new Date(ahora);
@@ -496,11 +691,15 @@ export class PedidoService {
           }
           const fechaMax = new Date(ahora.getTime() + 7 * 24 * 60 * 60 * 1000); // +7 días
           if (fecha < ahora || fecha > fechaMax) {
-            throw new BadRequestException('Fecha de entrega programada inválida. Debe estar dentro de los próximos 7 días.');
+            throw new BadRequestException(
+              'Fecha de entrega programada inválida. Debe estar dentro de los próximos 7 días.',
+            );
           }
           const horaSolicitada = fecha.getHours();
           if (horaSolicitada < HORA_APERTURA || horaSolicitada >= HORA_CIERRE) {
-            throw new BadRequestException(`La entrega programada debe estar entre las ${HORA_APERTURA}:00 y ${HORA_CIERRE}:00 (hora Bolivia).`);
+            throw new BadRequestException(
+              `La entrega programada debe estar entre las ${HORA_APERTURA}:00 y ${HORA_CIERRE}:00 (hora Bolivia).`,
+            );
           }
           fechaEntrega = fecha;
         }
@@ -511,27 +710,36 @@ export class PedidoService {
     return fechaEntrega;
   }
 
-
   private validarHorarioPedido() {
     const ahora = new Date();
     // Convertimos la hora actual del servidor a hora Bolivia (GMT-4)
     const boliviaTime = new Date(
-      ahora.toLocaleString("en-US", { timeZone: "America/La_Paz" })
+      ahora.toLocaleString('en-US', { timeZone: 'America/La_Paz' }),
     );
     const hora = boliviaTime.getHours();
     const minuto = boliviaTime.getMinutes();
-    const HORA_INICIO = 8;   // 08:00 AM
-    const HORA_FIN = 22;     // 10:00 PM
+    const HORA_INICIO = 8; // 08:00 AM
+    const HORA_FIN = 22; // 10:00 PM
     if (hora < HORA_INICIO) {
-      throw new BadRequestException("Los pedidos solo pueden realizarse entre las 08:00 y 22:00 (hora Bolivia)");
+      throw new BadRequestException(
+        'Los pedidos solo pueden realizarse entre las 08:00 y 22:00 (hora Bolivia)',
+      );
     }
     if (hora > HORA_FIN || (hora === HORA_FIN && minuto > 0)) {
-      throw new BadRequestException("Los pedidos solo pueden realizarse entre las 08:00 y 22:00 (hora Bolivia)");
+      throw new BadRequestException(
+        'Los pedidos solo pueden realizarse entre las 08:00 y 22:00 (hora Bolivia)',
+      );
     }
   }
 
-  private async ajustarStock(productoId: number, cantidad: number, entityManager: EntityManager, esRestar = true) {
-    await entityManager.createQueryBuilder()
+  private async ajustarStock(
+    productoId: number,
+    cantidad: number,
+    entityManager: EntityManager,
+    esRestar = true,
+  ) {
+    await entityManager
+      .createQueryBuilder()
       .update(Producto)
       .set({ stock: () => `stock ${esRestar ? '-' : '+'} ${cantidad}` })
       .where('id = :id', { id: productoId })
@@ -547,14 +755,17 @@ export class PedidoService {
   private async obtenerPedidoConDetalles(id: number, manager: EntityManager) {
     const pedido = await manager.findOne(Pedido, {
       where: { id },
-      relations: ['cliente', 'cupon', 'detalles', 'detalles.producto']
+      relations: ['cliente', 'cupon', 'detalles', 'detalles.producto'],
     });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
     return pedido;
   }
 
   private async obtenerPedido(id: number, manager: EntityManager) {
-    const pedido = await manager.findOne(Pedido, { where: { id }, relations: ['repartidor'] });
+    const pedido = await manager.findOne(Pedido, {
+      where: { id },
+      relations: ['repartidor'],
+    });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
     return pedido;
   }
@@ -566,7 +777,7 @@ export class PedidoService {
   }
 
   private mapDetalles(detalles: Detalle_Pedido[]) {
-    return detalles.map(d => ({
+    return detalles.map((d) => ({
       producto_id: d.producto.id,
       nombre: d.producto.nombre,
       cantidad: d.cantidad,
