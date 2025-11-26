@@ -22,7 +22,7 @@ export class RolService{
         return foundById;
     }
 
-    async createRol(body: CreateRol){
+    async create(body: CreateRol){
         const newRol = await this.rolRepository.create({
             nombre: body.nombre,
             descripcion: body.descripcion

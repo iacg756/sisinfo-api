@@ -22,7 +22,7 @@ export class LoteService {
     private usuarioRepository: Repository<Usuario>,
     @InjectRepository(Alerta)
     private alertaRepository: Repository<Alerta>,
-  ) {}
+  ) { }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.loteRepository, {
@@ -59,24 +59,24 @@ export class LoteService {
     };
   }
 
-  async AlertasProximosaVencimiento() {
-    const hoy = new Date();
-    const fechaLimite = new Date();
-    fechaLimite.setDate(fechaLimite.getDate() + 7);
+  // async getAlertasProximosAVencimiento() {
+  //   const hoy = new Date();
+  //   const fechaLimite = new Date();
+  //   fechaLimite.setDate(fechaLimite.getDate() + 7);
 
-    const lotes = await this.loteRepository.find({
-      where: {
-        fechaVencimiento: Between(hoy, fechaLimite),
-        esta_vencido: false,
-      },
-      relations: ['producto'],
-    });
+  //   const lotes = await this.loteRepository.find({
+  //     where: {
+  //       fechaVencimiento: Between(hoy, fechaLimite),
+  //       esta_vencido: false,
+  //     },
+  //     relations: ['producto'],
+  //   });
 
-    return {
-      message: `${lotes.length} lotes próximos a vencer`,
-      lotes,
-    };
-  }
+  //   return {
+  //     message: `${lotes.length} lotes próximos a vencer`,
+  //     lotes,
+  //   };
+  // }
 
   async getAll() {
     return await this.loteRepository.find({ relations: ['producto'] });
@@ -89,32 +89,32 @@ export class LoteService {
     });
   }
 
-  async getLotesProximosaVencer(diasAntes = 7) {
-    const hoy = new Date();
-    const fechaLimite = new Date();
-    fechaLimite.setDate(fechaLimite.getDate() + diasAntes);
+  // async getLotesProximosaVencer(diasAntes = 7) {
+  //   const hoy = new Date();
+  //   const fechaLimite = new Date();
+  //   fechaLimite.setDate(fechaLimite.getDate() + diasAntes);
 
-    const lotes = await this.loteRepository.find({
-      where: {
-        fechaVencimiento: LessThan(fechaLimite),
-        esta_vencido: false,
-      },
-      relations: ['producto'],
-    });
-    const MS_POR_DIA = 1000 * 60 * 60 * 24;
-    const lotesConDias = lotes.map((lote) => ({
-      ...lote,
-      dias_restantes: Math.ceil(
-        (lote.fechaVencimiento.getTime() - hoy.getTime()) / MS_POR_DIA,
-      ),
-    }));
-    return {
-      message: `${lotes.length} lotes próximos a vencer`,
-      lotes: lotesConDias,
-    };
-  }
+  //   const lotes = await this.loteRepository.find({
+  //     where: {
+  //       fechaVencimiento: LessThan(fechaLimite),
+  //       esta_vencido: false,
+  //     },
+  //     relations: ['producto'],
+  //   });
+  //   const MS_POR_DIA = 1000 * 60 * 60 * 24;
+  //   const lotesConDias = lotes.map((lote) => ({
+  //     ...lote,
+  //     dias_restantes: Math.ceil(
+  //       (lote.fechaVencimiento.getTime() - hoy.getTime()) / MS_POR_DIA,
+  //     ),
+  //   }));
+  //   return {
+  //     message: `${lotes.length} lotes próximos a vencer`,
+  //     lotes: lotesConDias,
+  //   };
+  // }
 
-  async deleteLote(idLote: number) {
+  async delete(idLote: number) {
     const lote = await this.loteRepository.findOneBy({
       id: idLote,
     });
@@ -132,7 +132,7 @@ export class LoteService {
     return await this.loteRepository.delete(idLote);
   }
 
-  async updateLote(idLote: number, body: UpdateLote) {
+  async update(idLote: number, body: UpdateLote) {
     const loteAEncontrar = await this.loteRepository.findOneBy({ id: idLote });
     if (!loteAEncontrar) throw new NotFoundException('Lote no registrado');
 
@@ -159,41 +159,41 @@ export class LoteService {
     return loteAEncontrar;
   }
 
-  async create(body:CreateLote){
-    const producto = await this.productoRepository.findOneBy({id: body.producto_id,});
+  async create(body: CreateLote) {
+    const producto = await this.productoRepository.findOneBy({ id: body.producto_id, });
 
-      if (!producto) {
-          throw new NotFoundException(`El producto con ID '${body.producto_id}' no existe.`,
-          );
-        }
+    if (!producto) {
+      throw new NotFoundException(`El producto con ID '${body.producto_id}' no existe.`,
+      );
+    }
 
-        const lote = this.loteRepository.create({
-            codigoLote:body.codigoLote,
-            fechaVencimiento:body.fechaVencimiento,
-            cantidad:body.cantidad,
-            producto,
-        });
-      producto.stock=producto.stock+body.cantidad;
-      await this.productoRepository.save(producto);
-        return await this.loteRepository.save(lote);
+    const lote = this.loteRepository.create({
+      codigoLote: body.codigoLote,
+      fechaVencimiento: body.fechaVencimiento,
+      cantidad: body.cantidad,
+      producto,
+    });
+    producto.stock = producto.stock + body.cantidad;
+    await this.productoRepository.save(producto);
+    return await this.loteRepository.save(lote);
   }
 
   async checkLotesVencidos() {
 
-    for(const lote of await this.loteRepository.find()){
-      const fechaVenc = new Date(lote.fechaVencimiento); 
+    for (const lote of await this.loteRepository.find()) {
+      const fechaVenc = new Date(lote.fechaVencimiento);
       const hoy = new Date();
-      if(fechaVenc <= hoy && lote.esta_vencido == false){
-        lote.esta_vencido=true;
+      if (fechaVenc <= hoy && lote.esta_vencido == false) {
+        lote.esta_vencido = true;
 
-        const usuarios = await this.usuarioRepository.find({ 
-          where: { 
-            rol: { 
+        const usuarios = await this.usuarioRepository.find({
+          where: {
+            rol: {
               nombre: In(['Admin', 'Almacen'])
-            } 
+            }
           },
           relations: ['rol']
-        }); 
+        });
         for (const usuario of usuarios) {
           const alerta = this.alertaRepository.create({
             titulo: `Lote vencido: ${lote.codigoLote}`,

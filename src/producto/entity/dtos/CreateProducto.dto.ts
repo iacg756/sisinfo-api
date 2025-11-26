@@ -38,4 +38,6 @@ export class CreateProducto {
   @IsInt()
   @Min(0)
   umbral_minimo: number;
+  @IsString()
+  foto_url?: string;
 }

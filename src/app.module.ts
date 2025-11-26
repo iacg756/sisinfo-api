@@ -36,6 +36,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { PedidoModule } from './pedido/pedido.module';
 import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
+import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
     }),
     ConfigModule.forRoot({
       envFilePath: '.development.env',
+      isGlobal: true
     }),
     TypeOrmModule.forRoot({
       type: 'mysql',
@@ -96,6 +98,7 @@ import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
     ProveedorModule,
     PedidoModule,
     ZonaGeograficaModule,
+    CloudinaryModule,
   ],
   controllers: [AppController],
   providers: [

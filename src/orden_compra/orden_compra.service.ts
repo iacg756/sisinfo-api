@@ -23,7 +23,7 @@ export class OrdenCompraService {
     private readonly detalleRepository: Repository<Detalle_Orden_Compra>,
   ) {}
 
-  async createOrdenCompra(body: CreateOrdenCompra) {
+  async create(body: CreateOrdenCompra) {
     const proveedor = await this.proveedorRepository.findOneBy({
       id: body.proveedor_id,
     });
@@ -61,7 +61,7 @@ export class OrdenCompraService {
     });
   }
 
-  async deleteOrdenCompra(id: number) {
+  async delete(id: number) {
     const ordenCompra = await this.ordenCompraRepository.findOne({
       where: { id },
       relations: ['detalles'],
