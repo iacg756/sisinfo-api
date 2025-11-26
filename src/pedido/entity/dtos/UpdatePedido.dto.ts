@@ -8,29 +8,29 @@ import {
   IsArray,
   ValidateNested
 } from 'class-validator';
-import { DetallePedidoDto } from 'src/detalle_pedido/entity/dtos/DetallePedido.dto'; 
+import { DetallePedidoDto } from 'src/detalle_pedido/entity/dtos/DetallePedido.dto';
 
 export class UpdatePedido {
 
   @IsOptional()
-  @IsEnum(['domicilio', 'retiro_tienda']) 
+  @IsEnum(['domicilio', 'retiro_tienda'])
   tipo_entrega?: string;
-  
+
   @IsOptional()
-  @IsEnum(['contra_entrega', 'pago_local']) 
+  @IsEnum(['contra_entrega', 'pago_local'])
   metodo_pago?: string;
 
   @IsNumber()
   @IsOptional()
-  zona_id?:number;
+  zona_id?: number;
 
   @IsString()
   @IsOptional()
-  direccion_envio?:string;
+  direccion_envio?: string;
 
   @IsString()
   @IsOptional()
-  codigo_cupon?:string;
+  codigo_cupon?: string;
 
   @IsOptional()
   @Type(() => Date)
@@ -42,4 +42,13 @@ export class UpdatePedido {
   @ValidateNested({ each: true })
   @Type(() => DetallePedidoDto)
   cambios?: DetallePedidoDto[];
+
+  @IsNumber()
+  @IsOptional()
+  repartidor_id?: number;
+
+  @IsString()
+  @IsOptional()
+  @IsEnum(['pendiente', 'en_camino', 'entregado', 'cancelado'])
+  estado?: string;
 }

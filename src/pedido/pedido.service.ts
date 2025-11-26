@@ -29,7 +29,7 @@ export class PedidoService {
     private cuponService: CuponDescuentoService,
     private carritoService: CarritoCompraService,
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.pedidoRepository, {
@@ -85,10 +85,10 @@ export class PedidoService {
       detalles: this.mapDetalles(pedido.detalles),
       cupon: pedido.cupon
         ? {
-            codigo: pedido.cupon.codigo,
-            valor: Number(pedido.cupon.valor),
-            es_porcentaje: pedido.cupon.es_porcentaje,
-          }
+          codigo: pedido.cupon.codigo,
+          valor: Number(pedido.cupon.valor),
+          es_porcentaje: pedido.cupon.es_porcentaje,
+        }
         : null,
     }));
   }
@@ -110,8 +110,8 @@ export class PedidoService {
       const zona =
         dto.tipo_entrega === 'domicilio'
           ? await entityManager.findOne(Zona_Geografica, {
-              where: { id: dto.zona_id },
-            })
+            where: { id: dto.zona_id },
+          })
           : null;
 
       const totalOriginal = this.calcularTotalCarrito(carrito);
@@ -174,20 +174,44 @@ export class PedidoService {
   }
 
   async updatePedido(pedidoId: number, dto: UpdatePedido) {
+    console.log(dto);
     this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(
         pedidoId,
         entityManager,
       );
-      if (pedido.estado !== 'pendiente')
+      if (pedido.estado === 'cancelado' || pedido.estado === 'entregado')
         throw new BadRequestException(
-          'Solo se pueden modificar pedidos pendientes',
+          'Solo se pueden modificar pedidos pendientes o en camino',
         );
 
       if (dto.direccion_envio) pedido.direccion_envio = dto.direccion_envio;
       if (dto.tipo_entrega) pedido.tipo_entrega = dto.tipo_entrega;
       if (dto.metodo_pago) pedido.metodo_pago = dto.metodo_pago;
+
+      if (dto.repartidor_id) {
+        const repartidor = await this.obtenerUsuario(entityManager, dto.repartidor_id);
+        pedido.repartidor = repartidor;
+      }
+
+      if (dto.estado && dto.estado !== pedido.estado) {
+        if (dto.estado === 'cancelado') {
+          await Promise.all(
+            pedido.detalles.map((detalle) =>
+              this.ajustarStock(
+                detalle.producto.id,
+                detalle.cantidad,
+                entityManager,
+                false,
+              ),
+            ),
+          );
+          await this.revertirCupon(pedido, entityManager);
+        }
+        pedido.estado = dto.estado;
+      }
+
       if (pedido.tipo_entrega === 'domicilio') {
         if (dto.zona_id) {
           // We just calculate cost, we don't save the zone relation anymore
