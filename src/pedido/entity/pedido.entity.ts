@@ -8,7 +8,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { Usuario } from '../../usuario/entity/usuario.entity';
-import { Zona_Geografica } from '../../zona_geografica/entity/zona_geografica.entity';
+
 import { Cupon_Descuento } from '../../cupon_descuento/entity/cupon_descuento.entity';
 import { Detalle_Pedido } from 'src/detalle_pedido/entity/detalle_pedido.entity';
 
@@ -25,13 +25,11 @@ export class Pedido {
   @JoinColumn({ name: 'repartidor_id' })
   repartidor: Usuario;
 
-  @ManyToOne(() => Zona_Geografica)
-  @JoinColumn({ name: 'zona_id' })
-  zona: Zona_Geografica |null;
+
 
   @ManyToOne(() => Cupon_Descuento, { nullable: true })
   @JoinColumn({ name: 'cupon_id' })
-  cupon: Cupon_Descuento |null;
+  cupon: Cupon_Descuento | null;
 
   @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;
@@ -82,7 +80,7 @@ export class Pedido {
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creado_en: Date;
 
-  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, { eager: true ,cascade: true, onDelete: 'CASCADE'})
+  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, { eager: true, cascade: true, onDelete: 'CASCADE' })
   detalles: Detalle_Pedido[];
 
 }

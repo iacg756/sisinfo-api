@@ -30,7 +30,7 @@ export class PedidoService {
     return await paginate(this.pedidoRepository, {
       query,
       allowedSearchableFields: ['estado', 'tipo_entrega', 'metodo_pago'],
-      relations: ['cliente', 'zona', 'cupon', 'repartidor', 'detalles', 'detalles.producto'],
+      relations: ['cliente', 'cupon', 'repartidor', 'detalles', 'detalles.producto'],
       defaultSortField: 'id',
       useQueryBuilder: true,
     });
@@ -39,7 +39,7 @@ export class PedidoService {
   async getOne(id: number) {
     const pedido = await this.pedidoRepository.findOne({
       where: { id },
-      relations: ['cliente', 'zona', 'cupon', 'detalles', 'detalles.producto'],
+      relations: ['cliente', 'cupon', 'detalles', 'detalles.producto'],
     });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
     return pedido;
@@ -48,7 +48,7 @@ export class PedidoService {
   async getPedidosByUsuario(usuarioId: number) {
     const pedidos = await this.pedidoRepository.find({
       where: { cliente: { id: usuarioId } },
-      relations: ['zona', 'cupon', 'detalles', 'detalles.producto'],
+      relations: ['cupon', 'detalles', 'detalles.producto'],
       order: { id: 'DESC' },
     });
     if (pedidos.length == 0) {
@@ -78,7 +78,7 @@ export class PedidoService {
   async listarPedidosDisponibles() {
     return await this.pedidoRepository.find({
       where: { estado: 'pendiente', tipo_entrega: 'domicilio' },
-      relations: ['cliente', 'zona', 'repartidor'],
+      relations: ['cliente', 'repartidor'],
     });
   }
 
@@ -103,7 +103,7 @@ export class PedidoService {
       }
       const pedido = entityManager.create(Pedido, {
         cliente: { id: usuario_id } as Usuario,
-        zona: zona ?? undefined,
+        // zona relationship removed
         direccion_envio: dto.tipo_entrega === 'domicilio' ? dto.direccion_envio : 'retiro_tienda',
         costo_envio_calculado: zona ? zona.costo_envio : 0,
         total_original: totales.totalOriginal,
@@ -139,14 +139,14 @@ export class PedidoService {
       if (dto.metodo_pago) pedido.metodo_pago = dto.metodo_pago;
       if (pedido.tipo_entrega === 'domicilio') {
         if (dto.zona_id) {
-          pedido.zona = await this.obtenerZona(entityManager, dto.zona_id);
-        } else {
-          if (!pedido.zona) {
-            throw new BadRequestException('Se requiere una zona para el domicilio');
-          }
+          // We just calculate cost, we don't save the zone relation anymore
+          const zona = await this.obtenerZona(entityManager, dto.zona_id);
+          pedido.costo_envio_calculado = zona.costo_envio;
         }
+        // else keep existing cost
       } else {
-        pedido.zona = null; // retiro_tienda no tiene zona
+        // retiro_tienda
+        pedido.costo_envio_calculado = 0;
       }
       if (dto.cambios?.length) {
         await this.actualizarDetallesPedido(pedido, dto.cambios, entityManager);
@@ -157,7 +157,17 @@ export class PedidoService {
         if (pedidoRecargado) pedido.detalles = pedidoRecargado.detalles;
       }
       const totalOriginal = (pedido.detalles || []).reduce((sum, d) => sum + d.precioUnitarioCongelado * d.cantidad, 0);
-      const totalesDesdeDetalles = await this.calcularTotalesBase(totalOriginal, pedido.tipo_entrega, pedido.zona, pedido.cupon?.codigo);
+      // We pass null for zona because we already have the cost in pedido.costo_envio_calculado or we updated it above
+      // But wait, calculating totals base needs zona for cost. 
+      // Let's assume if we didn't update zona, we use the existing cost.
+      // Actually `calcularTotalesBase` uses `zona.costo_envio`.
+      // We should probably just recalculate total final manually here since we detached zona.
+
+      const totalesDesdeDetalles = await this.calcularTotalesBase(totalOriginal, pedido.tipo_entrega, null, pedido.cupon?.codigo);
+      // Override cost with the one we have on pedido (which might have been updated or is existing)
+      totalesDesdeDetalles.costoEnvio = Number(pedido.costo_envio_calculado);
+      totalesDesdeDetalles.totalFinal = Number(totalesDesdeDetalles.totalConDescuento) + totalesDesdeDetalles.costoEnvio;
+
       pedido.total_original = totalesDesdeDetalles.totalOriginal;
       pedido.total_con_descuento = totalesDesdeDetalles.totalConDescuento;
       pedido.total_final = totalesDesdeDetalles.totalFinal;
@@ -217,7 +227,7 @@ export class PedidoService {
       }
       const pedidoActualizado = await entityManager.findOne(Pedido, {
         where: { id: pedidoId },
-        relations: ['cliente', 'zona', 'repartidor', 'detalles', 'detalles.producto'],
+        relations: ['cliente', 'repartidor', 'detalles', 'detalles.producto'],
       });
       if (!pedidoActualizado) {
         throw new NotFoundException('Pedido no encontrado después de la actualización');
@@ -537,7 +547,7 @@ export class PedidoService {
   private async obtenerPedidoConDetalles(id: number, manager: EntityManager) {
     const pedido = await manager.findOne(Pedido, {
       where: { id },
-      relations: ['cliente', 'cupon', 'zona', 'detalles', 'detalles.producto']
+      relations: ['cliente', 'cupon', 'detalles', 'detalles.producto']
     });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
     return pedido;
