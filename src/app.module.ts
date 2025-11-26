@@ -35,6 +35,7 @@ import { ProductoModule } from './producto/producto.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { PedidoModule } from './pedido/pedido.module';
+import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
 
 @Module({
   imports: [
@@ -94,6 +95,7 @@ import { PedidoModule } from './pedido/pedido.module';
     CuponDescuentoModule,
     ProveedorModule,
     PedidoModule,
+    ZonaGeograficaModule,
   ],
   controllers: [AppController],
   providers: [
@@ -104,4 +106,4 @@ import { PedidoModule } from './pedido/pedido.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }
