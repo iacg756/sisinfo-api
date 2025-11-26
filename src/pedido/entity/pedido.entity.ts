@@ -3,12 +3,14 @@ import {
   Column,
   PrimaryGeneratedColumn,
   ManyToOne,
+  OneToMany,
   JoinColumn,
   CreateDateColumn,
 } from 'typeorm';
 import { Usuario } from '../../usuario/entity/usuario.entity';
-import { Zona_Geografica } from '../../zona_geografica/entity/zona_geografica.entity';
+
 import { Cupon_Descuento } from '../../cupon_descuento/entity/cupon_descuento.entity';
+import { Detalle_Pedido } from 'src/detalle_pedido/entity/detalle_pedido.entity';
 
 @Entity()
 export class Pedido {
@@ -23,16 +25,14 @@ export class Pedido {
   @JoinColumn({ name: 'repartidor_id' })
   repartidor: Usuario;
 
-  @ManyToOne(() => Zona_Geografica)
-  @JoinColumn({ name: 'zona_id' })
-  zona: Zona_Geografica;
+
 
   @ManyToOne(() => Cupon_Descuento, { nullable: true })
   @JoinColumn({ name: 'cupon_id' })
-  cupon: Cupon_Descuento;
+  cupon: Cupon_Descuento | null;
 
   @Column({ name: 'direccion_envio', length: 255 })
-  direccionEnvio: string;
+  direccion_envio: string;
 
   @Column({
     name: 'costo_envio_calculado',
@@ -40,10 +40,14 @@ export class Pedido {
     precision: 10,
     scale: 2,
   })
-  costoEnvioCalculado: number;
+  costo_envio_calculado: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
-  total: number;
+  total_original: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  total_con_descuento: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  total_final: number;
 
   @Column({
     type: 'enum',
@@ -57,22 +61,26 @@ export class Pedido {
     type: 'enum',
     enum: ['domicilio', 'retiro_tienda'],
   })
-  tipoEntrega: string;
+  tipo_entrega: string;
 
   @Column({
     name: 'metodo_pago',
     type: 'enum',
     enum: ['contra_entrega', 'pago_local'],
   })
-  metodoPago: string;
+  metodo_pago: string;
 
   @Column({
     name: 'fecha_entrega_programada',
     type: 'timestamp',
     nullable: true,
   })
-  fechaEntregaProgramada: Date;
+  fecha_entrega_programada: Date;
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
-  creadoEn: Date;
+  creado_en: Date;
+
+  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, { eager: true, cascade: true, onDelete: 'CASCADE' })
+  detalles: Detalle_Pedido[];
+
 }

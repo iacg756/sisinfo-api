@@ -34,6 +34,8 @@ import { AlertaModule } from './alerta/alerta.module';
 import { ProductoModule } from './producto/producto.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { PedidoModule } from './pedido/pedido.module';
+import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
 import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
 
 @Module({
@@ -94,6 +96,8 @@ import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
     AlertaModule,
     CuponDescuentoModule,
     ProveedorModule,
+    PedidoModule,
+    ZonaGeograficaModule,
     CloudinaryModule,
   ],
   controllers: [AppController],

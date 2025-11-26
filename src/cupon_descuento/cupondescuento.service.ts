@@ -82,12 +82,7 @@ export class CuponDescuentoService {
       throw new NotFoundException('El monto de la compra debe ser mayor al valor del cupón');
     }
   }
-
   const totalConDescuento = total - descuento;
-  if (cupon.usos_disponibles !== null && cupon.usos_disponibles !== undefined) {
-    cupon.usos_disponibles -= 1;
-    await this.cupondescuentoRepository.save(cupon);
-  }
 
   return{
     cupon,
