@@ -31,6 +31,9 @@ export class Usuario {
   @Column({ length: 255, nullable: true })
   direccion: string;
 
+  @Column({ length: 255, nullable: true })
+  foto_url: string;
+
   @ManyToOne(() => Rol, { eager: true })
   @JoinColumn({ name: 'rol_id' })
   rol: Rol;
@@ -41,4 +44,7 @@ export class Usuario {
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creadoEn: Date;
+
+  @Column({ nullable: true })
+  refresh_token: string;
 }

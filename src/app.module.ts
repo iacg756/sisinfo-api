@@ -34,6 +34,9 @@ import { AlertaModule } from './alerta/alerta.module';
 import { ProductoModule } from './producto/producto.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { PedidoModule } from './pedido/pedido.module';
+import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
+import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
 import { DevolucionModule } from './devolucion/devolucion.module';
 
 @Module({
@@ -48,6 +51,7 @@ import { DevolucionModule } from './devolucion/devolucion.module';
     }),
     ConfigModule.forRoot({
       envFilePath: '.development.env',
+      isGlobal: true
     }),
     TypeOrmModule.forRoot({
       type: 'mysql',
@@ -93,6 +97,9 @@ import { DevolucionModule } from './devolucion/devolucion.module';
     AlertaModule,
     CuponDescuentoModule,
     ProveedorModule,
+    PedidoModule,
+    ZonaGeograficaModule,
+    CloudinaryModule,
     DevolucionModule,
   ],
   controllers: [AppController],

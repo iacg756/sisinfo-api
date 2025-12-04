@@ -77,15 +77,4 @@ export class CategoriaService {
     return this.getOne(id);
   }
 
-  // metodo para obtener los productos de una categoria
-  //async getProductsByCategoria(id:number){
-  //    const categoria=await this.categoriaRepository.findOne({
-  //        where:{id},
-  //        relations:['productos'],
-  //    });
-  //    if(!categoria){
-  //        throw new NotFoundException('categoria no encontrada');
-  //    }
-  //    return categoria.productos;
-  //}
 }

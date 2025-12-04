@@ -26,7 +26,7 @@ export class VentaPosService {
     @InjectRepository(Usuario)
     private usuarioRepository: Repository<Usuario>,
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.ventaPosRepository, {
@@ -52,7 +52,7 @@ export class VentaPosService {
       });
       if (!vendedor) {
         throw new NotFoundException(
-          `Vendedor con ID ${body.vendedor_id} no encontrado`,
+          `vendedor con ID ${body.vendedor_id} no encontrado`,
         );
       }
 
@@ -124,7 +124,7 @@ export class VentaPosService {
   }
 
   async searchByName(search: string) {
-    const ventas = await this.ventaPosRepository
+    const vendedor = await this.ventaPosRepository
       .createQueryBuilder('venta_pos')
       .leftJoinAndSelect('venta_pos.vendedor', 'vendedor')
       .leftJoinAndSelect('venta_pos.detalles', 'detalles')
@@ -134,12 +134,12 @@ export class VentaPosService {
       })
       .getMany();
 
-    if (ventas.length === 0) {
+    if (vendedor.length === 0) {
       throw new NotFoundException(
         `No se encontró ninguna venta POS con un vendedor que contenga ${search}`,
       );
     }
-    return ventas;
+    return vendedor;
   }
 
   async update(id: number, body: UpdateVentaPosDto) {
@@ -151,7 +151,7 @@ export class VentaPosService {
       });
       if (!vendedor)
         throw new NotFoundException(
-          `Vendedor con ID ${body.vendedor_id} no encontrado`,
+          `vendedor con ID ${body.vendedor_id} no encontrado`,
         );
       venta.vendedor = vendedor;
     }

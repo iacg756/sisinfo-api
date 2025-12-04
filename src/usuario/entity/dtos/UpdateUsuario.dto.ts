@@ -18,5 +18,7 @@ export class UpdateUsuario {
   @IsOptional()
   direccion?: string;
   @IsOptional()
+  foto_url?: string;
+  @IsOptional()
   rolId?: number;
 }

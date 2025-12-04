@@ -9,6 +9,6 @@ import { Cupon_Descuento } from './entity/cupon_descuento.entity';
   ],
   controllers: [CuponDescuentoController],
   providers: [CuponDescuentoService],
-  exports: [TypeOrmModule]
+  exports: [CuponDescuentoService]
 })
 export class CuponDescuentoModule {}
