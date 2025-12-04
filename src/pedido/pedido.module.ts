@@ -13,14 +13,17 @@ import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service'
 import { CuponDescuentoModule } from 'src/cupon_descuento/cupondescuento.module';
 import { CarritoCompraModule } from 'src/carrito_compra/carrito_compra.module';
 
+import { DevolucionModule } from 'src/devolucion/devolucion.module';
+
 @Module({
-imports: [
-TypeOrmModule.forFeature([Pedido, Detalle_Pedido, Producto, Usuario, Zona_Geografica, Carrito_Compra]),
-CuponDescuentoModule,
-CarritoCompraModule,
-],
-controllers: [PedidoController],
-providers: [PedidoService],
-exports: [TypeOrmModule],
+    imports: [
+        TypeOrmModule.forFeature([Pedido, Detalle_Pedido, Producto, Usuario, Zona_Geografica, Carrito_Compra]),
+        CuponDescuentoModule,
+        CarritoCompraModule,
+        DevolucionModule,
+    ],
+    controllers: [PedidoController],
+    providers: [PedidoService],
+    exports: [TypeOrmModule],
 })
-export class PedidoModule {}
+export class PedidoModule { }

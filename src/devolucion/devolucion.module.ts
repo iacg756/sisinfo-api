@@ -22,6 +22,6 @@ import { DetalleVentaPos } from 'src/DetalleVentaPos/entity/DetalleVentaPos.enti
   ],
   controllers: [DevolucionController],
   providers: [DevolucionService],
-  exports: [TypeOrmModule],
+  exports: [TypeOrmModule, DevolucionService],
 })
-export class DevolucionModule {}
+export class DevolucionModule { }

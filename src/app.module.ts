@@ -83,6 +83,7 @@ import { DevolucionModule } from './devolucion/devolucion.module';
         DetalleVentaPos,
         Detalle_Pedido,
         Calificacion,
+        Pedido,
       ],
     }),
     AuthModule,
@@ -101,6 +102,7 @@ import { DevolucionModule } from './devolucion/devolucion.module';
     ZonaGeograficaModule,
     CloudinaryModule,
     DevolucionModule,
+    PedidoModule,
   ],
   controllers: [AppController],
   providers: [

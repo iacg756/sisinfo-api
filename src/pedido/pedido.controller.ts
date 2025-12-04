@@ -16,7 +16,7 @@ import { UpdatePedido } from './entity/dtos/UpdatePedido.dto';
 
 @Controller('pedido')
 export class PedidoController {
-  constructor(private readonly pedidoService: PedidoService) {}
+  constructor(private readonly pedidoService: PedidoService) { }
 
   @Get()
   async findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
@@ -64,8 +64,11 @@ export class PedidoController {
   }
 
   @Put('cancelar/:pedido_id')
-  async cancelarPedido(@Param('pedido_id') pedido_id: number) {
-    return await this.pedidoService.cancelarPedido(pedido_id);
+  async cancelarPedido(
+    @Param('pedido_id') pedido_id: number,
+    @Body() body: { motivo: string },
+  ) {
+    return await this.pedidoService.cancelarPedido(pedido_id, body.motivo);
   }
 
   @Post(':pedido_id/tomar/:repartidor_id')
