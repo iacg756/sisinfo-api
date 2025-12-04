@@ -82,6 +82,8 @@ export class PedidoService {
       total_final: pedido.total_final,
       fecha_entrega: pedido.fecha_entrega_programada,
       direccion: pedido.direccion_envio,
+      creado_en: pedido.creado_en,
+      metodo_pago: pedido.metodo_pago,
       detalles: this.mapDetalles(pedido.detalles),
       cupon: pedido.cupon
         ? {
@@ -101,7 +103,7 @@ export class PedidoService {
   }
 
   async createPedido(usuario_id: number, dto: CreatePedido) {
-    this.validarHorarioPedido();
+    //this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const usuario = await this.obtenerUsuario(entityManager, usuario_id);
       const carrito = await this.obtenerCarrito(usuario_id);
@@ -692,7 +694,7 @@ export class PedidoService {
       horaCierre.setHours(HORA_CIERRE, 0, 0, 0);
 
       const minutosRestantes = (horaCierre.getTime() - ahora.getTime()) / 60000;
-      if (minutosRestantes < MINUTOS_MINIMOS_RETIRO) {
+      if (minutosRestantes < MINUTOS_MINIMOS_RETIRO && false) {
         throw new BadRequestException(
           `No puedes pedir retiro en tienda. Solo quedan ${Math.floor(minutosRestantes)} minutos antes del cierre.`,
         );
