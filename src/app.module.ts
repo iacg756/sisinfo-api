@@ -37,6 +37,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { PedidoModule } from './pedido/pedido.module';
 import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
 import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
+import { DevolucionModule } from './devolucion/devolucion.module';
 
 @Module({
   imports: [
@@ -82,6 +83,7 @@ import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
         DetalleVentaPos,
         Detalle_Pedido,
         Calificacion,
+        Pedido,
       ],
     }),
     AuthModule,
@@ -99,6 +101,8 @@ import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
     PedidoModule,
     ZonaGeograficaModule,
     CloudinaryModule,
+    DevolucionModule,
+    PedidoModule,
   ],
   controllers: [AppController],
   providers: [

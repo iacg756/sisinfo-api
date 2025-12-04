@@ -19,6 +19,7 @@ import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service'
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
 import { paginate } from '../common/helpers/pagination.helper';
 import { Cupon_Descuento } from 'src/cupon_descuento/entity/cupon_descuento.entity';
+import { DevolucionService } from 'src/devolucion/devolucion.service';
 
 @Injectable()
 export class PedidoService {
@@ -28,6 +29,7 @@ export class PedidoService {
 
     private cuponService: CuponDescuentoService,
     private carritoService: CarritoCompraService,
+    private devolucionService: DevolucionService,
     private readonly dataSource: DataSource,
   ) { }
 
@@ -296,25 +298,25 @@ export class PedidoService {
     });
   }
 
-  async cancelarPedido(id: number) {
+  async cancelarPedido(id: number, motivo: string = 'Cancelación por usuario') {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(id, entityManager);
       if (pedido.estado !== 'pendiente')
         throw new BadRequestException(
           'Solo se pueden cancelar pedidos pendientes',
         );
-      await Promise.all(
-        pedido.detalles.map((detalle) =>
-          this.ajustarStock(
-            detalle.producto.id,
-            detalle.cantidad,
-            entityManager,
-            false,
-          ),
-        ),
-      );
+
+      // Usar DevolucionService para manejar la cancelación y devolución de stock
+      // Nota: DevolucionService.create maneja la actualización del estado del pedido y la devolución de stock
+      await this.devolucionService.create({
+        pedido_id: pedido.id,
+        motivo: motivo,
+        estadoStockDevuelto: 'buen_estado',
+      });
+
+      // Actualizar estado localmente para el retorno (aunque ya se actualizó en BD por el servicio)
       pedido.estado = 'cancelado';
-      await entityManager.save(pedido);
+
       await this.revertirCupon(pedido, entityManager);
       return pedido;
     });

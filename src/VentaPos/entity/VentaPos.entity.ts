@@ -9,7 +9,6 @@ import {
 } from 'typeorm';
 import { Usuario } from '../../usuario/entity/usuario.entity';
 import { DetalleVentaPos } from 'src/DetalleVentaPos/entity/DetalleVentaPos.entity';
-import { Delete } from '@nestjs/common';
 
 @Entity()
 export class VentaPos {
@@ -22,6 +21,13 @@ export class VentaPos {
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total: number;
+
+  @Column({
+    type: 'enum',
+    enum: ['completada', 'cancelado'],
+    default: 'completada',
+  })
+  estado: string;
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creadoEn: Date;
