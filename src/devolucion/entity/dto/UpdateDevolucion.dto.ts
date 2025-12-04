@@ -8,4 +8,8 @@ export class UpdateDevolucion {
   @IsOptional()
   @IsEnum(['pendiente', 'aprobado', 'rechazado'])
   estado?: string;
+
+  @IsOptional()
+  @IsEnum(['buen_estado', 'roto', 'vencido'])
+  estadoStockDevuelto?: string;
 }
