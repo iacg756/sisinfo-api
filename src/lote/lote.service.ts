@@ -207,4 +207,71 @@ export class LoteService {
     }
     return { message: 'Lotes vencidos actualizados correctamente.' };
   }
+
+  async reporteCompletoLotes() {
+    const lotes = await this.loteRepository.find({ relations: ['producto', 'producto.categoria', 'producto.proveedor'] }); // asegurar que las relaciones estén cargadas
+    const hoy = new Date();
+  
+    const detalle = lotes.map(lote => {
+    const diasParaVencer = lote.fechaVencimiento
+      ? Math.ceil((lote.fechaVencimiento.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24))
+      : 0;
+
+      let estadoStock = 'normal';
+      if (lote.cantidad <= lote.producto.umbral_minimo) estadoStock = 'critico';
+      else if (lote.cantidad > lote.producto.umbral_minimo * 5) estadoStock = 'excedente';
+
+      return {
+        id: lote.id,
+        codigoLote: lote.codigoLote,
+        producto: {
+          id: lote.producto.id,
+          nombre: lote.producto.nombre,
+          categoria: lote.producto.categoria,
+          precio: lote.producto.precio,
+          proveedor: {
+            id: lote.producto.proveedor.id,
+            nombre: lote.producto.proveedor.nombre,
+            telefono: lote.producto.proveedor.telefono,
+            email: lote.producto.proveedor.email
+          }
+        },
+        cantidad: lote.cantidad,
+        subtotal: lote.cantidad * Number(lote.producto.precio),
+        fechaIngreso: lote.fechaIngreso,
+        fechaVencimiento: lote.fechaVencimiento,
+        diasParaVencer,
+        estaVencido: lote.esta_vencido,
+        vencePronto: diasParaVencer !== null && diasParaVencer <= 30 && diasParaVencer >= 0,
+        estadoStock,
+      };
+    });
+ 
+    const resumen = {
+      totalLotes: lotes.length,
+      totalProductos: new Set(lotes.map(l => l.producto.id)).size,
+      totalUnidades: lotes.reduce((acc, l) => acc + l.cantidad, 0),
+      totalUnidadesVencidas: lotes
+        .filter(l => l.esta_vencido)
+        .reduce((acc, l) => acc + l.cantidad, 0),
+      lotesVencidos: lotes.filter(l => l.esta_vencido).length,
+      lotesVencenPronto: detalle.filter(d => d.vencePronto).length,
+      productosConBajoStock: detalle
+        .filter(d => d.estadoStock === 'critico')
+        .map(d => d.producto.nombre),
+      valorTotalInventario: detalle.reduce((acc, d) => acc + d.subtotal, 0),
+      unidadesPorProducto: detalle.reduce((acc, d) => {
+        acc[d.producto.nombre] = (acc[d.producto.nombre] || 0) + d.cantidad;
+        return acc;
+      }, {} as Record<string, number>),
+      promedioDiasParaVencer: detalle
+        .filter(d => d.diasParaVencer !== null)
+        .reduce((acc, d) => acc + d.diasParaVencer, 0) / detalle.filter(d => d.diasParaVencer !== null).length
+    };
+
+    return {
+      resumen,
+      detalle
+    };
+  }
 }

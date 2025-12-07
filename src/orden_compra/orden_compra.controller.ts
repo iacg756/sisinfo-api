@@ -6,6 +6,7 @@ import {
   Body,
   Param,
   Put,
+  Query,
 } from '@nestjs/common';
 import { OrdenCompraService } from './orden_compra.service';
 import { CreateOrdenCompra } from './entity/dtos/CreateOrdenCompra.dto';
@@ -21,6 +22,18 @@ import { Role } from '../common/enums/role.enum';
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class OrdenCompraController {
   constructor(private readonly ordenCompraService: OrdenCompraService) { }
+
+  @Roles(Role.ADMIN, Role.ALMACEN)
+  @Get('reportes')
+  async getReporte(@Query('proveedorId') proveedorId?: number,@Query('ordenId') ordenId?: number,) {
+    return this.ordenCompraService.obtenerReporte(proveedorId, ordenId);
+  } 
+
+  @Roles(Role.ADMIN, Role.ALMACEN)
+  @Get('resumenproveedores')
+  async obtenerResumenProveedores() {
+    return this.ordenCompraService.obtenerResumenProveedores();
+  }
 
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Post()
@@ -51,4 +64,5 @@ export class OrdenCompraController {
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.ordenCompraService.findAll(paginationQuery);
   }
+
 }

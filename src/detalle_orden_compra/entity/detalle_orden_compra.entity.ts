@@ -27,12 +27,12 @@
     cantidadSolicitada: number;
 
     // ← AGREGA SUBTOTAL (para cálculos)
-    // @Column({
-    //   name: 'subtotal',
-    //   type: 'decimal',
-    //   precision: 12,
-    //   scale: 2,
-    //   nullable: true
-    // })
-    // subtotal: number;
+    @Column({
+       name: 'subtotal',
+       type: 'decimal',
+       precision: 12,
+       scale: 2,
+       nullable: true
+     })
+     subtotal: number;
   }
