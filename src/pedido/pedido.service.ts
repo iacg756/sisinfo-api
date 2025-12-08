@@ -185,7 +185,7 @@ export class PedidoService {
 
   async updatePedido(pedidoId: number, dto: UpdatePedido) {
     console.log(dto);
-    this.validarHorarioPedido();
+    //this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(
         pedidoId,

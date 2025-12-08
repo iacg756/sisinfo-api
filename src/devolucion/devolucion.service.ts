@@ -27,7 +27,7 @@ export class DevolucionService {
     private detallePedidoRepository: Repository<Detalle_Pedido>,
     @InjectRepository(DetalleVentaPos)
     private detalleVentaPosRepository: Repository<DetalleVentaPos>,
-  ) {}
+  ) { }
 
   async findAll(query: PaginationQueryDto) {
     return await paginate(this.devolucionRepository, {
@@ -60,9 +60,9 @@ export class DevolucionService {
     if (body.pedido_id) {
       // Usamos una variable temporal para buscar
       const pedidoEncontrado = await this.pedidoRepository.findOneBy({ id: body.pedido_id });
-      
+
       if (!pedidoEncontrado) throw new NotFoundException('Pedido no encontrado');
-      
+
       if (pedidoEncontrado.estado !== 'cancelado') {
         pedidoEncontrado.estado = 'cancelado';
         await this.pedidoRepository.save(pedidoEncontrado);
@@ -91,7 +91,7 @@ export class DevolucionService {
       ventaPos: ventaPos,   // Ahora es VentaPos | undefined
       motivo: body.motivo,
       estadoStockDevuelto: body.estadoStockDevuelto,
-      estado: 'aprobado',
+      estado: 'pendiente',
     });
 
     const devolucionGuardada = await this.devolucionRepository.save(nuevaDevolucion);
@@ -123,7 +123,7 @@ export class DevolucionService {
           const producto = det.producto;
           producto.stock += det.cantidad;
           if (producto.stock > 0 && producto.estado_disponibilidad === 'agotado') {
-             producto.estado_disponibilidad = 'disponible';
+            producto.estado_disponibilidad = 'disponible';
           }
           await this.productoRepository.save(producto);
         }
