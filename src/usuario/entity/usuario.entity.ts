@@ -5,8 +5,10 @@ import {
   ManyToOne,
   JoinColumn,
   CreateDateColumn,
+  OneToMany,
 } from 'typeorm';
 import { Rol } from 'src/rol/entity/rol.entity';
+import {Pedido} from 'src/pedido/entity/pedido.entity';
 
 @Entity()
 export class Usuario {
@@ -42,9 +44,18 @@ export class Usuario {
   @JoinColumn({ name: 'creador_id' })
   creador: Usuario;
 
+  // Agrega esto en Usuario:
+  @OneToMany(() => Pedido, (pedido) => pedido.cliente)
+  pedidos: Pedido[];
+
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creadoEn: Date;
 
   @Column({ nullable: true })
   refresh_token: string;
+
+  @OneToMany(()=> Usuario, (usuario)=>usuario.creador)
+  subordinados:Usuario[];
+
+
 }
