@@ -103,4 +103,36 @@ export class OrdenCompraService {
       await this.ordenCompraRepository.save(orden_Compra);
       return orden_Compra;
     }
+    
+  async obtenerReporte(proveedorId?: number, ordenId?: number) {
+    let query = this.ordenCompraRepository
+      .createQueryBuilder('orden')
+      .leftJoinAndSelect('orden.proveedor', 'proveedor')
+      .leftJoinAndSelect('orden.detalles', 'detalle')
+      .leftJoinAndSelect('detalle.producto', 'producto');
+    if (proveedorId) {
+      query = query.andWhere('proveedor.id = :proveedorId', { proveedorId });
+    }
+    if (ordenId) {
+      query = query.andWhere('orden.id = :ordenId', { ordenId });
+    }
+    const ordenes = await query.getMany();
+
+    return ordenes; 
+  }
+
+  async obtenerResumenProveedores() {
+  const resumen = await this.ordenCompraRepository
+    .createQueryBuilder('orden')
+    .leftJoin('orden.proveedor', 'proveedor')
+    .select('proveedor.id', 'proveedorId')
+    .addSelect('proveedor.nombre', 'proveedorNombre')
+    .addSelect('COUNT(orden.id)', 'totalOrdenes')
+    .groupBy('proveedor.id')
+    .addGroupBy('proveedor.nombre')
+    .getRawMany();
+
+  return resumen;
+}
+
 }

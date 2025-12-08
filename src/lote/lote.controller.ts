@@ -76,4 +76,11 @@ export class LoteController {
   //   const dias = diasAntes ? parseInt(diasAntes, 10) : 7;
   //   return this.loteService.getLotesProximosaVencer(dias);
   // }
+
+  @Roles(Role.ADMIN, Role.ALMACEN)
+  @Get('reporte')
+  async reporteLote() {
+    return this.loteService.reporteCompletoLotes(); 
+  }
+
 }
