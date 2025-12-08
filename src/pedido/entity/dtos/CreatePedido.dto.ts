@@ -23,6 +23,19 @@ export class CreatePedido {
   @IsOptional()
   direccion_envio?:string;
 
+  
+  @IsString()
+  @IsOptional()
+  notas?:string;
+
+  @IsNumber()
+  @IsOptional()
+  latitud?:number;
+
+  @IsNumber()
+  @IsOptional()
+  longitud?:number;
+
   @IsString()
   @IsOptional()
   codigo_cupon?:string;

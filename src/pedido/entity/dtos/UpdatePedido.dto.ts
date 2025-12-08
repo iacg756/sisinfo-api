@@ -30,6 +30,18 @@ export class UpdatePedido {
 
   @IsString()
   @IsOptional()
+  notas?:string;
+
+  @IsNumber()
+  @IsOptional()
+  latitud?:number;
+
+  @IsNumber()
+  @IsOptional()
+  longitud?:number;
+
+  @IsString()
+  @IsOptional()
   codigo_cupon?: string;
 
   @IsOptional()

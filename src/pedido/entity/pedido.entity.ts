@@ -34,6 +34,15 @@ export class Pedido {
   @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;
 
+  @Column({ name: 'direccion_envio', length: 255 })
+  notas: string;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  latitud: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  longitud: number;
+
   @Column({
     name: 'costo_envio_calculado',
     type: 'decimal',

@@ -84,6 +84,9 @@ export class PedidoService {
       total_final: pedido.total_final,
       fecha_entrega: pedido.fecha_entrega_programada,
       direccion: pedido.direccion_envio,
+      notas:pedido.notas,
+      longitud:pedido.longitud,
+      latitud:pedido.latitud,
       creado_en: pedido.creado_en,
       metodo_pago: pedido.metodo_pago,
       detalles: this.mapDetalles(pedido.detalles),
@@ -147,6 +150,9 @@ export class PedidoService {
           dto.tipo_entrega === 'domicilio'
             ? dto.direccion_envio
             : 'retiro_tienda',
+        notas:dto.notas,
+        longitud: dto.longitud,
+        latitud : dto.latitud,
         costo_envio_calculado: zona ? zona.costo_envio : 0,
         total_original: totales.totalOriginal,
         total_con_descuento: totales.totalConDescuento,
@@ -190,7 +196,10 @@ export class PedidoService {
           'Solo se pueden modificar pedidos pendientes o en camino',
         );
 
-      if (dto.direccion_envio) pedido.direccion_envio = dto.direccion_envio;
+      if (dto.direccion_envio) pedido.direccion_envio  = dto.direccion_envio;
+      if (dto.notas) pedido.notas = dto.notas;
+      if (dto.longitud) pedido.longitud = dto.longitud;
+      if (dto.latitud) pedido.latitud = dto.latitud;
       if (dto.tipo_entrega) pedido.tipo_entrega = dto.tipo_entrega;
       if (dto.metodo_pago) pedido.metodo_pago = dto.metodo_pago;
 
@@ -284,6 +293,9 @@ export class PedidoService {
         pedido_id: pedido.id,
         cliente_id: pedido.cliente.id,
         direccion: pedido.direccion_envio,
+        notas:pedido.notas,
+        longitud:pedido.longitud,
+        latitud:pedido.latitud,
         estado: pedido.estado,
         tipo_entrega: pedido.tipo_entrega,
         metodo_pago: pedido.metodo_pago,
