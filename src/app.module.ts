@@ -38,6 +38,7 @@ import { PedidoModule } from './pedido/pedido.module';
 import { ZonaGeograficaModule } from './zona_geografica/zona_geografica.module';
 import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
 import { DevolucionModule } from './devolucion/devolucion.module';
+import { CalificacionModule } from './calificacion/calificacion.module';
 
 @Module({
   imports: [
@@ -103,6 +104,7 @@ import { DevolucionModule } from './devolucion/devolucion.module';
     CloudinaryModule,
     DevolucionModule,
     PedidoModule,
+    CalificacionModule,
   ],
   controllers: [AppController],
   providers: [
