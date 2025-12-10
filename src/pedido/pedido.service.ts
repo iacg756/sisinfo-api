@@ -313,9 +313,9 @@ export class PedidoService {
   async cancelarPedido(id: number, motivo: string = 'Cancelación por usuario') {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(id, entityManager);
-      if (pedido.estado !== 'pendiente')
+      if (pedido.estado !== 'pendiente' && pedido.estado !== 'en_camino')
         throw new BadRequestException(
-          'Solo se pueden cancelar pedidos pendientes',
+          'Solo se pueden cancelar pedidos pendientes o en camino',
         );
 
       // Usar DevolucionService para manejar la cancelación y devolución de stock
