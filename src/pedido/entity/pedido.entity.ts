@@ -34,13 +34,13 @@ export class Pedido {
   @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;
 
-  @Column({ name: 'direccion_envio', length: 255 })
+  @Column({ name: 'notas', length: 255, nullable: true })
   notas: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   latitud: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   longitud: number;
 
   @Column({
