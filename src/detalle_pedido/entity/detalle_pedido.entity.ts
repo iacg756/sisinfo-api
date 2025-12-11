@@ -27,5 +27,5 @@ export class Detalle_Pedido {
     precision: 10,
     scale: 2,
   })
-  precioUnitarioCongelado: number;
+  precio_unitario_congelado: number;
 }

@@ -31,7 +31,7 @@ export class Pedido {
   @JoinColumn({ name: 'cupon_id' })
   cupon: Cupon_Descuento | null;
 
-  @Column({ name: 'direccion_envio', length: 255 })
+  @Column({ name: 'direccion', length: 255 })
   direccion_envio: string;
 
   @Column({ name: 'direccion_envio', length: 255 })
@@ -49,7 +49,7 @@ export class Pedido {
     precision: 10,
     scale: 2,
   })
-  costo_envio_calculado: number;
+  costo_envio: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total_original: number;
@@ -80,11 +80,11 @@ export class Pedido {
   metodo_pago: string;
 
   @Column({
-    name: 'fecha_entrega_programada',
+    name: 'fecha_entrega',
     type: 'timestamp',
     nullable: true,
   })
-  fecha_entrega_programada: Date;
+  fecha_entrega: Date;
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creado_en: Date;
