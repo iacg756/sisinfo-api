@@ -19,7 +19,7 @@ export class AlertaController {
 
     @Get(':id')
     async getOneAlerta(@Param('id') id: number): Promise<Alerta> {
-        return await this.alertaService.gerOneAlerta(id);
+        return await this.alertaService.getOneAlerta(id);
     }
 
     @Post()
