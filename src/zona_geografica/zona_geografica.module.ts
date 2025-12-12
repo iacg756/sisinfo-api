@@ -5,9 +5,9 @@ import { ZonaGeograficaController } from './zona_geografica.controller';
 import { ZonaGeograficaService } from './zona_geografica.service';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Zona_Geografica])],
-    controllers: [ZonaGeograficaController],
-    providers: [ZonaGeograficaService],
-    exports: [ZonaGeograficaService],
+  imports: [TypeOrmModule.forFeature([Zona_Geografica])],
+  controllers: [ZonaGeograficaController],
+  providers: [ZonaGeograficaService],
+  exports: [ZonaGeograficaService],
 })
 export class ZonaGeograficaModule { }

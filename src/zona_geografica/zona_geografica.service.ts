@@ -5,12 +5,12 @@ import { Zona_Geografica } from './entity/zona_geografica.entity';
 
 @Injectable()
 export class ZonaGeograficaService {
-    constructor(
-        @InjectRepository(Zona_Geografica)
-        private zonaRepository: Repository<Zona_Geografica>,
-    ) { }
+  constructor(
+    @InjectRepository(Zona_Geografica)
+    private zonaRepository: Repository<Zona_Geografica>,
+  ) { }
 
-    async findAll() {
-        return await this.zonaRepository.find();
-    }
+  async findAll() {
+    return await this.zonaRepository.find();
+  }
 }
