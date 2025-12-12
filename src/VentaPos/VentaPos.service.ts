@@ -44,6 +44,34 @@ export class VentaPosService {
     });
     return found;
   }
+  
+  async getOne(id: number) {
+    const foundById = await this.ventaPosRepository.findOne({
+      where: { id },
+      relations: ['vendedor', 'detalles', 'detalles.producto'],
+    });
+    if (!foundById) throw new NotFoundException(`Venta POS no encontrada`);
+    return foundById;
+  }
+
+  async searchByName(search: string) {
+    const vendedor = await this.ventaPosRepository
+      .createQueryBuilder('venta_pos')
+      .leftJoinAndSelect('venta_pos.vendedor', 'vendedor')
+      .leftJoinAndSelect('venta_pos.detalles', 'detalles')
+      .leftJoinAndSelect('detalles.producto', 'producto')
+      .where('LOWER(vendedor.nombre) LIKE :name', {
+        name: `%${search.toLowerCase()}%`,
+      })
+      .getMany();
+
+    if (vendedor.length === 0) {
+      throw new NotFoundException(
+        `No se encontró ninguna venta POS con un vendedor que contenga ${search}`,
+      );
+    }
+    return vendedor;
+  }
 
   async create(body: CreateVentaPosDto) {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
@@ -106,42 +134,6 @@ export class VentaPosService {
     });
   }
 
-  async delete(id: number) {
-    const result = await this.ventaPosRepository.delete(id);
-    if (result.affected === 0) {
-      throw new NotFoundException(`Venta POS con ID ${id} no encontrada`);
-    }
-    return result;
-  }
-
-  async getOne(id: number) {
-    const foundById = await this.ventaPosRepository.findOne({
-      where: { id },
-      relations: ['vendedor', 'detalles', 'detalles.producto'],
-    });
-    if (!foundById) throw new NotFoundException(`Venta POS no encontrada`);
-    return foundById;
-  }
-
-  async searchByName(search: string) {
-    const vendedor = await this.ventaPosRepository
-      .createQueryBuilder('venta_pos')
-      .leftJoinAndSelect('venta_pos.vendedor', 'vendedor')
-      .leftJoinAndSelect('venta_pos.detalles', 'detalles')
-      .leftJoinAndSelect('detalles.producto', 'producto')
-      .where('LOWER(vendedor.nombre) LIKE :name', {
-        name: `%${search.toLowerCase()}%`,
-      })
-      .getMany();
-
-    if (vendedor.length === 0) {
-      throw new NotFoundException(
-        `No se encontró ninguna venta POS con un vendedor que contenga ${search}`,
-      );
-    }
-    return vendedor;
-  }
-
   async update(id: number, body: UpdateVentaPosDto) {
     const venta = await this.getOne(id);
 
@@ -159,4 +151,13 @@ export class VentaPosService {
     await this.ventaPosRepository.save(venta);
     return this.getOne(id);
   }
+    
+  async delete(id: number) {
+    const result = await this.ventaPosRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Venta POS con ID ${id} no encontrada`);
+    }
+    return result;
+  }
+
 }

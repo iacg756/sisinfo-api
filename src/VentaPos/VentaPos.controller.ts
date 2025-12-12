@@ -46,12 +46,6 @@ export class VentaPosController {
   }
 
   @Roles(Role.ADMIN, Role.VENTAS)
-  @Delete(':id')
-  async deleteVentaPos(@Param('id', ParseIntPipe) id: number) {
-    return await this.ventaPosService.delete(id);
-  }
-
-  @Roles(Role.ADMIN, Role.VENTAS)
   @Get(':id')
   async getOneVentaPos(@Param('id', ParseIntPipe) id: number) {
     return await this.ventaPosService.getOne(id);
@@ -64,5 +58,11 @@ export class VentaPosController {
     @Body() body: UpdateVentaPosDto,
   ) {
     return await this.ventaPosService.update(id, body);
+  }
+
+  @Roles(Role.ADMIN, Role.VENTAS)
+  @Delete(':id')
+  async deleteVentaPos(@Param('id', ParseIntPipe) id: number) {
+    return await this.ventaPosService.delete(id);
   }
 }
