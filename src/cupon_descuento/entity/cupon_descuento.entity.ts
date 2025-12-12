@@ -11,7 +11,7 @@ export class Cupon_Descuento {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   valor: number;
 
-  @Column({ type: 'tinyint', width: 1, default: 0 })
+  @Column({ type: 'tinyint', width: 1, default: false })
   es_porcentaje: boolean;
 
   @Column({ type: 'datetime', nullable: true })

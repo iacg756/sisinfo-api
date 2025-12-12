@@ -10,6 +10,7 @@ export class CreateCuponDescuento{
     @Min(0)
     valor: number;
 
+    @IsNotEmpty()
     @IsBoolean()
     es_porcentaje: boolean;
 

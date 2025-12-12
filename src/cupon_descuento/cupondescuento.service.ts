@@ -65,8 +65,6 @@ export class CuponDescuentoService {
     return this.getOne(id);
  }
 
- //esta funcion solo modifica y valida el descuento y la disponibilidad, 
- //no cambia el monto total del pedido 
  async mostrardescuentoaplicado(codigo:string, total:number){
   const cupon = await this.getByCodigo(codigo);
   if (!cupon) throw new NotFoundException('Cupón no encontrado');
@@ -77,7 +75,6 @@ export class CuponDescuentoService {
   } else {
     descuento = cupon.valor;
 
-    //opcional, esto controla que el monto total sea mayor al descuento 
     if (total <= descuento) {
       throw new NotFoundException('El monto de la compra debe ser mayor al valor del cupón');
     }
