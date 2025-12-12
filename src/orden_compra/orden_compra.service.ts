@@ -23,6 +23,26 @@ export class OrdenCompraService {
     private readonly detalleRepository: Repository<Detalle_Orden_Compra>,
   ) {}
 
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.ordenCompraRepository, {
+      query,
+      allowedSearchableFields: ['id', 'proveedor.nombre', 'valor'],
+      relations: ['proveedor', 'detalles', 'detalles.producto'],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
+  }
+  async getOrdenCompra(id: number) {
+    const ordenCompra = await this.ordenCompraRepository.findOne({
+      where: { id },
+      relations: ['proveedor', 'detalles', 'detalles.producto'],
+    });
+
+    if (!ordenCompra)
+      throw new NotFoundException('Orden de compra no encontrada');
+    return ordenCompra;
+  }
+
   async create(body: CreateOrdenCompra) {
     const proveedor = await this.proveedorRepository.findOneBy({
       id: body.proveedor_id,
@@ -60,7 +80,18 @@ export class OrdenCompraService {
       relations: ['proveedor', 'detalles', 'detalles.producto'],
     });
   }
+    
+  async updateOrdenCompraRecibido(id:number){
+    const orden_Compra = await this.ordenCompraRepository.findOneBy({id});
+    
+    if(!orden_Compra) throw new NotFoundException('Orden de compra no encontrada');
 
+    orden_Compra.estado="recibido";
+    
+    await this.ordenCompraRepository.save(orden_Compra);
+    return orden_Compra;
+  }
+  
   async delete(id: number) {
     const ordenCompra = await this.ordenCompraRepository.findOne({
       where: { id },
@@ -75,34 +106,6 @@ export class OrdenCompraService {
     }
     return await this.ordenCompraRepository.remove(ordenCompra);
   }
-
-  async getOrdenCompra(id: number) {
-    const ordenCompra = await this.ordenCompraRepository.findOne({
-      where: { id },
-      relations: ['proveedor', 'detalles', 'detalles.producto'],
-    });
-
-    if (!ordenCompra)
-      throw new NotFoundException('Orden de compra no encontrada');
-    return ordenCompra;
-  }
-
-  async findAll(query: PaginationQueryDto) {
-    return await paginate(this.ordenCompraRepository, {
-      query,
-      allowedSearchableFields: ['id', 'proveedor.nombre', 'valor'],
-      relations: ['proveedor', 'detalles', 'detalles.producto'],
-      defaultSortField: 'id',
-      useQueryBuilder: true,
-    });
-  }
-    async updateOrdenCompraRecibido(id:number){
-      const orden_Compra = await this.ordenCompraRepository.findOneBy({id});
-      if(!orden_Compra) throw new NotFoundException('Orden de compra no encontrada');
-      orden_Compra.estado="recibido";
-      await this.ordenCompraRepository.save(orden_Compra);
-      return orden_Compra;
-    }
     
   async obtenerReporte(proveedorId?: number, ordenId?: number) {
     let query = this.ordenCompraRepository
@@ -122,17 +125,17 @@ export class OrdenCompraService {
   }
 
   async obtenerResumenProveedores() {
-  const resumen = await this.ordenCompraRepository
-    .createQueryBuilder('orden')
-    .leftJoin('orden.proveedor', 'proveedor')
-    .select('proveedor.id', 'proveedorId')
-    .addSelect('proveedor.nombre', 'proveedorNombre')
-    .addSelect('COUNT(orden.id)', 'totalOrdenes')
-    .groupBy('proveedor.id')
-    .addGroupBy('proveedor.nombre')
-    .getRawMany();
+    const resumen = await this.ordenCompraRepository
+      .createQueryBuilder('orden')
+      .leftJoin('orden.proveedor', 'proveedor')
+      .select('proveedor.id', 'proveedorId')
+      .addSelect('proveedor.nombre', 'proveedorNombre')
+      .addSelect('COUNT(orden.id)', 'totalOrdenes')
+      .groupBy('proveedor.id')
+      .addGroupBy('proveedor.nombre')
+      .getRawMany();
 
-  return resumen;
-}
+    return resumen;
+  }
 
 }

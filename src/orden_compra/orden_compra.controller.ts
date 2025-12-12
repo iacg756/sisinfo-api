@@ -24,6 +24,12 @@ export class OrdenCompraController {
   constructor(private readonly ordenCompraService: OrdenCompraService) { }
 
   @Roles(Role.ADMIN, Role.ALMACEN)
+  @Get()
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.ordenCompraService.findAll(paginationQuery);
+  }
+
+  @Roles(Role.ADMIN, Role.ALMACEN)
   @Get('reportes')
   async getReporte(@Query('proveedorId') proveedorId?: number,@Query('ordenId') ordenId?: number,) {
     return this.ordenCompraService.obtenerReporte(proveedorId, ordenId);
@@ -40,13 +46,7 @@ export class OrdenCompraController {
   async createOrdenCompra(@Body() body: CreateOrdenCompra) {
     return await this.ordenCompraService.create(body);
   }
-
-  @Roles(Role.ADMIN, Role.ALMACEN)
-  @Delete(':id')
-  async deleteOrdenCompra(@Param('id') id: number) {
-    return await this.ordenCompraService.delete(id);
-  }
-
+  
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Get(':id')
   async getOrdenCompra(@Param('id') id: number) {
@@ -58,11 +58,10 @@ export class OrdenCompraController {
   async updateEstadoOrdenCompra(@Param('id') id: number) {
     return await this.ordenCompraService.updateOrdenCompraRecibido(id);
   }
-
+  
   @Roles(Role.ADMIN, Role.ALMACEN)
-  @Get()
-  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
-    return this.ordenCompraService.findAll(paginationQuery);
+  @Delete(':id')
+  async deleteOrdenCompra(@Param('id') id: number) {
+    return await this.ordenCompraService.delete(id);
   }
-
 }
