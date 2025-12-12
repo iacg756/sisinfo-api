@@ -25,6 +25,12 @@ import { Role } from '../common/enums/role.enum';
 export class UsuarioController {
   constructor(private readonly userService: UsuarioService) { }
 
+  @Roles(Role.ADMIN)
+  @Get()
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.userService.findAll(paginationQuery);
+  }
+  
   @Get('perfil')
   async getProfile(@Req() req) {
     return await this.userService.findById(req.user.id);
@@ -33,12 +39,6 @@ export class UsuarioController {
   @Put('perfil')
   async updateProfile(@Req() req, @Body() body: UpdateProfileDto) {
     return await this.userService.update(req.user.id, body);
-  }
-
-  @Roles(Role.ADMIN)
-  @Get()
-  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
-    return this.userService.findAll(paginationQuery);
   }
 
   @Roles(Role.ADMIN)

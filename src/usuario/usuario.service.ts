@@ -7,7 +7,6 @@ import { HashingService } from 'src/common/hashing/hashing.service';
 import { Rol } from 'src/rol/entity/rol.entity';
 import { CreateUsuario } from './entity/dtos/CreateUsuario.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
-import { PaginationResult } from 'src/common/interface/paginationResult.interface';
 import { paginate } from 'src/common/helpers/pagination.helper';
 import { CarritoCompraService } from 'src/carrito_compra/carrito_compra.service';
 

@@ -1,34 +1,34 @@
 import { 
-    IsNotEmpty, 
-    IsEmail, 
-    IsString 
+  IsNotEmpty, 
+  IsEmail, 
+  IsString 
 } from "class-validator";
 
 export class CreateUsuario{
-    @IsString()
-    @IsNotEmpty()
-    ci: string;
+  @IsString()
+  @IsNotEmpty()
+  ci: string;
    
-    @IsEmail()
-    @IsNotEmpty()
-    email: string;
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
    
-    @IsString()
-    @IsNotEmpty()
-    password: string;
+  @IsString()
+  @IsNotEmpty()
+  password: string;
    
-    @IsString()
-    @IsNotEmpty()
-    nombre: string;
+  @IsString()
+  @IsNotEmpty()
+  nombre: string;
    
-    @IsString()
-    @IsNotEmpty()
-    telefono: string;
+  @IsString()
+  @IsNotEmpty()
+  telefono: string;
    
-    @IsString()
-    @IsNotEmpty()
-    direccion: string;
+  @IsString()
+  @IsNotEmpty()
+  direccion: string;
    
-    @IsNotEmpty()
-    rolId: number;
+  @IsNotEmpty()
+  rolId: number;
 }
