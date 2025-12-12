@@ -83,10 +83,12 @@ export class ProveedorService {
     async update(id:number, body:UpdateProveedor){
         const proveedor = await this.proveedorRepository.findOneBy({id});
         if(!proveedor) throw new NotFoundException('Proveedor no encontrado');
-        proveedor.nombre = body.nombre;
-        proveedor.telefono = body.telefono;
-        proveedor.email = body.email;
-        proveedor.direccion = body.direccion;
+       
+        if (body.nombre !== undefined) proveedor.nombre = body.nombre;
+        if (body.telefono !== undefined) proveedor.telefono = body.telefono;
+        if (body.email !== undefined) proveedor.email = body.email;
+        if (body.direccion !== undefined) proveedor.direccion = body.direccion;
+        
         await this.proveedorRepository.save(proveedor);
         return this.getOne(id);
     }

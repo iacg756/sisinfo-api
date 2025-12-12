@@ -1,20 +1,24 @@
 import {
     IsString,
     IsNotEmpty,
+    IsOptional,
   } from 'class-validator';
   
   export class UpdateProveedor{
+    @IsOptional()
     @IsString()
-    @IsNotEmpty()
-    nombre: string;
+    nombre?: string;
+
+    @IsOptional()
     @IsString()
-    @IsNotEmpty()
-    telefono: string;
-    @IsNotEmpty()
+    telefono?: string;
+
+    @IsOptional()
     @IsString()
-    email: string;
-    @IsNotEmpty()
+    email?: string;
+
+    @IsOptional()
     @IsString()
-    direccion: string;
+    direccion?: string;
   }
   

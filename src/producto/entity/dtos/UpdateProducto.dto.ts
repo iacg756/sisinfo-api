@@ -5,48 +5,51 @@ import {
   Min,
   IsNumber,
   IsPositive,
+  IsOptional,
 } from 'class-validator';
 
 export class UpdateProducto {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   nombre?: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   codigo?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   descripcion?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsNumber()
   @Min(0)
   precio?: number;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsInt()
   @Min(1)
   categoriaId?: number;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsInt()
   @IsPositive()
   proveedorId?: number;
 
-  @IsNotEmpty()
+  @IsOptional()
+  @IsString()
   estado_disponibilidad?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsInt()
   stock?: number;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsInt()
   @Min(0)
   umbral_minimo?: number;
 
+  @IsOptional()
   @IsString()
   foto_url?: string;
 }
