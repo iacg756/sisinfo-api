@@ -19,7 +19,11 @@ export class VentaPos {
   @JoinColumn({ name: 'vendedor_id' })
   vendedor: Usuario;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ 
+    type: 'decimal', 
+    precision: 10, 
+    scale: 2 
+  })
   total: number;
 
   @Column({
