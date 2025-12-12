@@ -29,21 +29,21 @@ export class PedidoController {
   }
 
   @Get('usuario/:usuario_id')
-  async getPedidosUsuario(@Param('usuario_id') usuario_id: number) {
+  async getPedidosByUsuario(@Param('usuario_id') usuario_id: number) {
     return await this.pedidoService.getPedidosByUsuario(usuario_id);
   }
 
   @Get('repartidor/disponibles')
-  async listarDisponibles() {
-    return await this.pedidoService.listarPedidosDisponibles();
+  async listDisponibles() {
+    return await this.pedidoService.listPedidosDisponibles();
   }
 
   @Get('validarcupon/:usuario_id/:codigo_cupon')
-  async validarCupon(
+  async validateCupon(
     @Param('codigo_cupon') codigo_cupon: string,
     @Param('usuario_id') usuario_id: number,
   ) {
-    return await this.pedidoService.validarCupon(codigo_cupon, usuario_id);
+    return await this.pedidoService.validateCupon(codigo_cupon, usuario_id);
   }
 
   @Post('usuario/:usuario_id')
@@ -56,7 +56,7 @@ export class PedidoController {
   }
 
   @Patch(':pedido_id/editardetalles')
-  async editarDetalles(
+  async updateDetalles(
     @Param('pedido_id') pedido_id: number,
     @Body() body: UpdatePedido,
   ) {
@@ -64,39 +64,39 @@ export class PedidoController {
   }
 
   @Put('cancelar/:pedido_id')
-  async cancelarPedido(
+  async cancelPedido(
     @Param('pedido_id') pedido_id: number,
     @Body() body: { motivo: string },
   ) {
-    return await this.pedidoService.cancelarPedido(pedido_id, body.motivo);
+    return await this.pedidoService.cancelPedido(pedido_id, body.motivo);
   }
 
   @Post(':pedido_id/tomar/:repartidor_id')
-  async tomar(
+  async takePedido(
     @Param('pedido_id') pedido_id: number,
     @Param('repartidor_id') repartidor_id: number,
   ) {
-    return await this.pedidoService.tomarPedido(pedido_id, repartidor_id);
+    return await this.pedidoService.takePedido(pedido_id, repartidor_id);
   }
 
   @Post(':pedido_id/entregado/:repartidor_id')
-  async entregado(
+  async markAsDelivered(
     @Param('pedido_id') pedido_id: number,
     @Param('repartidor_id') repartidor_id: number,
   ) {
-    return await this.pedidoService.marcarComoEntregado(
+    return await this.pedidoService.markAsDelivered(
       pedido_id,
       repartidor_id,
     );
   }
 
   @Post(':pedido_id/retirotienda')
-  async finalizarRetiro(@Param('pedido_id') pedido_id: number) {
-    return await this.pedidoService.finalizarRetiroEnTienda(pedido_id);
+  async finalizePickup(@Param('pedido_id') pedido_id: number) {
+    return await this.pedidoService.finalizeInStorePickup(pedido_id);
   }
 
   @Post('anularpedido')
-  async anularpedidosnorecogidos() {
+  async cancelUncollectedPedidos() {
     return await this.pedidoService.handleCron();
   }
 }

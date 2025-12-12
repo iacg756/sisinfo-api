@@ -31,13 +31,27 @@ export class Pedido {
   @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;
 
-  @Column({ name: 'notas', length: 255, nullable: true })
+  @Column({ 
+    name: 'notas', 
+    length: 255,
+    nullable: true 
+  })
   notas: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({ 
+    type: 'decimal', 
+    precision: 10, 
+    scale: 2, 
+    nullable: true 
+  })
   latitud: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({ 
+    type: 'decimal', 
+    precision: 10, 
+    scale: 2, 
+    nullable: true 
+  })
   longitud: number;
 
   @Column({
@@ -48,13 +62,25 @@ export class Pedido {
   })
   costo_envio_calculado: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ 
+    type: 'decimal', 
+    precision: 10, 
+    scale: 2 
+  })
   total_original: number;
   
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ 
+    type: 'decimal', 
+    precision: 10, 
+    scale: 2 
+  })
   total_con_descuento: number;
   
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ 
+    type: 'decimal', 
+    precision: 10, 
+    scale: 2 
+  })
   total_final: number;
 
   @Column({
@@ -88,7 +114,11 @@ export class Pedido {
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creado_en: Date;
 
-  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, { eager: true, cascade: true, onDelete: 'CASCADE' })
+  @OneToMany(() => Detalle_Pedido, detalle => detalle.pedido, {
+    eager: true, 
+    cascade: true, 
+    onDelete: 'CASCADE' 
+  })
   detalles: Detalle_Pedido[];
 
 }
