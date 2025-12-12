@@ -99,23 +99,23 @@ export class UsuarioService {
         telefono: usuario.telefono || 'N/A',
         direccion: usuario.direccion || 'N/A',
         rol: usuario.rol.nombre,
-        creadoEn: usuario.creadoEn,
-        diasDesdeRegistro: diasDesdeRegistro,
-        creadoPor: usuario.creador ? usuario.creador.nombre : 'Sistema/Registro Público',
-        perfilCompleto: perfilCompleto ? 'Completo' : 'Incompleto',
+        creado_en: usuario.creadoEn,
+        dias_desde_registro: diasDesdeRegistro,
+        creado_por: usuario.creador ? usuario.creador.nombre : 'Sistema/Registro Público',
+        perfil_completo: perfilCompleto ? 'Completo' : 'Incompleto',
       };
     });
 
     const resumen = {
-      totalUsuarios: usuarios.length,
-      usuariosPorRol: detalle.reduce((acc, u) => {
+      total_usuarios: usuarios.length,
+      usuarios_por_rol: detalle.reduce((acc, u) => {
         acc[u.rol] = (acc[u.rol] || 0) + 1;
         return acc;
       }, {} as Record<string, number>),
-      perfilesIncompletos: detalle.filter(u => u.perfilCompleto === 'Incompleto').length,
-      nuevosUsuariosMes: detalle.filter(u => u.diasDesdeRegistro <= 30).length,
-      promedioDiasAntiguedad: detalle.length > 0 
-        ? Math.round(detalle.reduce((acc, u) => acc + u.diasDesdeRegistro, 0) / detalle.length) 
+      perfiles_incompletos: detalle.filter(u => u.perfil_completo === 'Incompleto').length,
+      nuevos_usuarios_mes: detalle.filter(u => u.dias_desde_registro <= 30).length,
+      promedio_dias_antiguedad: detalle.length > 0 
+        ? Math.round(detalle.reduce((acc, u) => acc + u.dias_desde_registro, 0) / detalle.length) 
         : 0
     };
 
