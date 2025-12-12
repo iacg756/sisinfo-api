@@ -10,34 +10,43 @@ import {
 export class UpdateProducto {
   @IsString()
   @IsNotEmpty()
-  nombre: string;
+  nombre?: string;
+
   @IsString()
   @IsNotEmpty()
-  codigo: string;
+  codigo?: string;
+
   @IsNotEmpty()
   @IsString()
-  descripcion: string;
+  descripcion?: string;
+
   @IsNotEmpty()
   @IsNumber()
   @Min(0)
-  precio: number;
+  precio?: number;
+
   @IsNotEmpty()
   @IsInt()
   @Min(1)
-  categoriaId: number;
+  categoriaId?: number;
+
   @IsNotEmpty()
   @IsInt()
   @IsPositive()
-  proveedorId: number;
+  proveedorId?: number;
+
   @IsNotEmpty()
-  estado_disponibilidad: string;
+  estado_disponibilidad?: string;
+
   @IsNotEmpty()
   @IsInt()
-  stock: number;
+  stock?: number;
+
   @IsNotEmpty()
   @IsInt()
   @Min(0)
-  umbral_minimo: number;
+  umbral_minimo?: number;
+
   @IsString()
   foto_url?: string;
 }

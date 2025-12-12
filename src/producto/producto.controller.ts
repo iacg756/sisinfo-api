@@ -44,12 +44,6 @@ export class ProductoController {
     return await this.productoService.verifyStock();
   }
 
-  @Roles(Role.ADMIN, Role.ALMACEN)
-  @Delete(':id')
-  async deleteProducto(@Param('id') id: number) {
-    return await this.productoService.delete(id);
-  }
-
   @Public()
   @Get(':id')
   async getOne(@Param('id') id: number) {
@@ -61,4 +55,11 @@ export class ProductoController {
   async updateProducto(@Param('id') id: number, @Body() body: UpdateProducto) {
     return await this.productoService.update(id, body);
   }
+  
+  @Roles(Role.ADMIN, Role.ALMACEN)
+  @Delete(':id')
+  async deleteProducto(@Param('id') id: number) {
+    return await this.productoService.delete(id);
+  }
+
 }

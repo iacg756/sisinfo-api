@@ -40,6 +40,41 @@ export class ProductoService {
       useQueryBuilder: true,
     });
   }
+  async getOne(id: number) {
+    const foundById = await this.productoRepository.findOneBy({ id });
+    if (!foundById) throw new NotFoundException(`Producto no encontrado`);
+    return foundById;
+  }
+  
+  async getAlertasStockBajo() {
+    const productos = await this.productoRepository
+      .createQueryBuilder('producto')
+      .where('producto.stock <= producto.umbral_minimo')
+      .getMany();
+
+    if (productos.length === 0) {
+      throw new NotFoundException(
+        'No se encontraron productos con stock bajo.',
+      );
+    }
+    return productos;
+  }
+
+  async searchByName(search: string) {
+    const productos = await this.productoRepository
+      .createQueryBuilder('producto')
+      .where('LOWER(producto.nombre) LIKE :name', {
+        name: `%${search.toLowerCase()}%`,
+      })
+      .getMany();
+
+    if (productos.length == 0) {
+      throw new NotFoundException(
+        `No se encontró ningun producto con nombre que contenga ${search}`,
+      );
+    }
+    return productos;
+  }
 
   async create(body: CreateProducto) {
     const proveedor = await this.proveedorRepository.findOneBy({
@@ -70,34 +105,6 @@ export class ProductoService {
     return await this.productoRepository.save(newProducto);
   }
 
-  async delete(id: number) {
-    const producto = await this.productoRepository.findOneBy({ id });
-    if (!producto) throw new NotFoundException('Producto no encontrado');
-    return await this.productoRepository.delete(id);
-  }
-
-  async getOne(id: number) {
-    const foundById = await this.productoRepository.findOneBy({ id });
-    if (!foundById) throw new NotFoundException(`Producto no encontrado`);
-    return foundById;
-  }
-
-  async searchByName(search: string) {
-    const productos = await this.productoRepository
-      .createQueryBuilder('producto')
-      .where('LOWER(producto.nombre) LIKE :name', {
-        name: `%${search.toLowerCase()}%`,
-      })
-      .getMany();
-
-    if (productos.length == 0) {
-      throw new NotFoundException(
-        `No se encontró ningun producto con nombre que contenga ${search}`,
-      );
-    }
-    return productos;
-  }
-
   async update(id: number, body: UpdateProducto) {
     const producto = await this.productoRepository.findOneBy({ id });
     if (!producto) throw new NotFoundException('Producto no encontrado');
@@ -121,6 +128,12 @@ export class ProductoService {
     producto.proveedor = prov;
     await this.productoRepository.update(id, producto);
     return this.getOne(id);
+  }
+
+  async delete(id: number) {
+    const producto = await this.productoRepository.findOneBy({ id });
+    if (!producto) throw new NotFoundException('Producto no encontrado');
+    return await this.productoRepository.delete(id);
   }
 
   async verifyStock() {
@@ -160,17 +173,4 @@ export class ProductoService {
     }
   }
 
-  async getAlertasStockBajo() {
-    const productos = await this.productoRepository
-      .createQueryBuilder('producto')
-      .where('producto.stock <= producto.umbral_minimo')
-      .getMany();
-
-    if (productos.length === 0) {
-      throw new NotFoundException(
-        'No se encontraron productos con stock bajo.',
-      );
-    }
-    return productos;
-  }
 }
