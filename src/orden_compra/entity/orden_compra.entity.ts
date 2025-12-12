@@ -19,7 +19,7 @@ export class Orden_Compra {
   @JoinColumn({ name: 'proveedor_id' })
   proveedor: Proveedor;
 
-  @OneToMany(() => Detalle_Orden_Compra, detalle => detalle.ordenCompra)
+  @OneToMany(() => Detalle_Orden_Compra, detalle => detalle.ordenCompra, {cascade:['insert','update']})
   detalles: Detalle_Orden_Compra[];
 
   @Column({ 
@@ -38,6 +38,4 @@ export class Orden_Compra {
 
   // @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
   // montoTotal: number;
-  @OneToMany(()=> Detalle_Orden_Compra, detalle => detalle.ordenCompra,  {cascade:['insert','update']})
-  detalle:Detalle_Orden_Compra[];
 }
