@@ -6,7 +6,6 @@ import { CreateProveedor } from './entity/dtos/CreateProveedor.dto';
 import { UpdateProveedor } from './entity/dtos/UpdateProveedor.dto';
 import { Producto } from 'src/producto/entity/producto.entity';
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
-import { PaginationResult } from '../common/interface/paginationResult.interface';
 import { paginate } from '../common/helpers/pagination.helper';
 
 @Injectable()
@@ -65,6 +64,20 @@ export class ProveedorService {
     return await this.proveedorRepository.save(newProveedor);
   }
 
+  async update(id:number, body:UpdateProveedor){
+    const proveedor = await this.proveedorRepository.findOneBy({id});
+    if(!proveedor) throw new NotFoundException('Proveedor no encontrado');
+       
+    if (body.nombre !== undefined) proveedor.nombre = body.nombre;
+    if (body.telefono !== undefined) proveedor.telefono = body.telefono;
+    if (body.email !== undefined) proveedor.email = body.email;
+    if (body.direccion !== undefined) proveedor.direccion = body.direccion;
+        
+    await this.proveedorRepository.save(proveedor);
+    return this.getOne(id);
+  }
+  
+
   async delete(id: number) {
     const proveedor = await this.proveedorRepository.findOne({
       where: { id },
@@ -79,17 +92,4 @@ export class ProveedorService {
 
     return await this.proveedorRepository.remove(proveedor);
   }
-
-    async update(id:number, body:UpdateProveedor){
-        const proveedor = await this.proveedorRepository.findOneBy({id});
-        if(!proveedor) throw new NotFoundException('Proveedor no encontrado');
-       
-        if (body.nombre !== undefined) proveedor.nombre = body.nombre;
-        if (body.telefono !== undefined) proveedor.telefono = body.telefono;
-        if (body.email !== undefined) proveedor.email = body.email;
-        if (body.direccion !== undefined) proveedor.direccion = body.direccion;
-        
-        await this.proveedorRepository.save(proveedor);
-        return this.getOne(id);
-    }
 }

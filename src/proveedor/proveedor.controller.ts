@@ -6,7 +6,6 @@ import {
   Param,
   Delete,
   Put,
-  Query,
 } from '@nestjs/common';
 import { CreateProveedor } from './entity/dtos/CreateProveedor.dto';
 import { ProveedorService } from './proveedor.service';

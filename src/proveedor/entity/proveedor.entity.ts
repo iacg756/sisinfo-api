@@ -1,4 +1,8 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Entity, 
+  Column, 
+  PrimaryGeneratedColumn 
+} from 'typeorm';
 import { OneToMany } from 'typeorm';
 import { Producto } from 'src/producto/entity/producto.entity';
 
