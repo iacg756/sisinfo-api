@@ -14,7 +14,7 @@ export class Devolucion {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Pedido, { nullable: true })
+  @ManyToOne(() => Pedido, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'pedido_id' })
   pedido: Pedido;
 

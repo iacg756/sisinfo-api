@@ -102,15 +102,7 @@ export class DevolucionService {
           where: { pedido: { id: pedido.id } },
           relations: ['producto'],
         });
-
-        for (const det of detalles) {
-          const producto = det.producto;
-          producto.stock += det.cantidad;
-          if (producto.stock > 0 && producto.estado_disponibilidad === 'agotado') {
-            producto.estado_disponibilidad = 'disponible';
-          }
-          await this.productoRepository.save(producto);
-        }
+        await this.restaurarStock(detalles);
       }
 
       if (ventaPos) {
@@ -118,15 +110,7 @@ export class DevolucionService {
           where: { ventaPos: { id: ventaPos.id } },
           relations: ['producto'],
         });
-
-        for (const det of detalles) {
-          const producto = det.producto;
-          producto.stock += det.cantidad;
-          if (producto.stock > 0 && producto.estado_disponibilidad === 'agotado') {
-            producto.estado_disponibilidad = 'disponible';
-          }
-          await this.productoRepository.save(producto);
-        }
+        await this.restaurarStock(detalles);
       }
     }
 
@@ -143,4 +127,15 @@ export class DevolucionService {
     const devolucion = await this.getOne(id);
     return await this.devolucionRepository.remove(devolucion);
   }
+  private async restaurarStock(detalles: any[]) {
+  for (const det of detalles) {
+    const producto = det.producto;
+    producto.stock += det.cantidad;
+    if (producto.stock > 0 && producto.estado_disponibilidad === 'agotado') {
+      producto.estado_disponibilidad = 'disponible';
+    }
+    await this.productoRepository.save(producto);
+    }
+  }
+
 }
