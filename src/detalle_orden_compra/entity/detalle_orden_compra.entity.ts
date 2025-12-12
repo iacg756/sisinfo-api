@@ -15,23 +15,24 @@
     id: number;
 
     // ← Mantén las claves foráneas (pero NO como primary)
-    @ManyToOne(() => Orden_Compra)
+    @ManyToOne(() => Orden_Compra, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'orden_compra_id' })
     ordenCompra: Orden_Compra;
 
-    @ManyToOne(() => Producto)
+    @ManyToOne(() => Producto, { onDelete: 'SET NULL', nullable: true })
     @JoinColumn({ name: 'producto_id' })
     producto: Producto;
 
-    @Column({ name: 'cantidad_solicitada', type: 'int' })
+    @Column({ name: 'cantidad_solicitada', type: 'int' , default: 1})
     cantidadSolicitada: number;
 
     // ← AGREGA SUBTOTAL (para cálculos)
     @Column({
-       name: 'subtotal',
+       name: 'sub_total',
        type: 'decimal',
        precision: 12,
        scale: 2,
+       default: 0,
        nullable: true
      })
      subtotal: number;
