@@ -1,4 +1,4 @@
-import { Injectable ,NotFoundException} from '@nestjs/common';
+import { Injectable ,NotFoundException,BadRequestException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Rol } from './entity/rol.entity';
@@ -23,6 +23,9 @@ export class RolService{
     }
 
     async create(body: CreateRol){
+        const exists = await this.rolRepository.findOne({ where: { nombre: body.nombre }});
+        if (exists) throw new BadRequestException("El rol ya existe");
+        
         const newRol = await this.rolRepository.create({
             nombre: body.nombre,
             descripcion: body.descripcion
