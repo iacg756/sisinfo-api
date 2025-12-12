@@ -11,6 +11,16 @@ export class Alerta {
   @Column({ length: 255 })
   descripcion: string;
 
+  @Column({
+    type: 'enum',
+    enum: ['info', 'advertencia', 'critico', 'exito'],
+    default: 'info',
+  })
+  tipo: string;
+
+  @Column({ default: false })
+  leido: boolean;
+
   @Column({ name: 'fecha_Creacion', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
   fecha_Creacion: Date;
 

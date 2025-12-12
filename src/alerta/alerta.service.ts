@@ -1,53 +1,74 @@
-import { Injectable } from "@nestjs/common";
-import { Alerta } from "./entity/alerta.entity";
-import { CreateAlerta } from "./entity/dtos/CreateAlerta.dto";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Alerta } from './entity/alerta.entity';
+import { CreateAlerta } from './entity/dtos/CreateAlerta.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class AlertaService {
-    constructor(
-        @InjectRepository(Alerta)
-        private readonly alertaRepository: Repository<Alerta>
-    ) { }
+  constructor(
+    @InjectRepository(Alerta)
+    private readonly alertaRepository: Repository<Alerta>,
+  ) {}
 
-    async getAllAlertas() {
-        return await this.alertaRepository.find();
-    }
+  async getAllAlertas() {
+    return await this.alertaRepository.find({
+      order: { fecha_Creacion: 'DESC' },
+    });
+  }
 
+  async getMisAlertas(usuarioId: number) {
+    return await this.alertaRepository.find({
+      where: { usuario_Id: usuarioId },
+      order: { fecha_Creacion: 'DESC' },
+    });
+  }
 
-    async getAlertaByUser(idUser: number) {
-        const alerta = await this.alertaRepository.find({ where: { usuario_Id: idUser } });
-        return alerta;
+  async getCantidadNoLeidas(usuarioId: number) {
+    return await this.alertaRepository.count({
+      where: { usuario_Id: usuarioId, leido: false },
+    });
+  }
 
-    }
+  async gerOneAlerta(id: number) {
+    const alerta = await this.alertaRepository.findOneBy({ alerta_Id: id });
+    if (!alerta) throw new NotFoundException('Alerta no encontrada.');
+    return alerta;
+  }
 
-    async gerOneAlerta(id: number) {
-        const alerta = await this.alertaRepository.findOneBy({ alerta_Id: id });
-        if (!alerta) throw new Error('Alerta no encontrada.');
-        return alerta;
-    }
+  async createAlerta(body: CreateAlerta) {
+    const nuevaAlerta = this.alertaRepository.create({
+      titulo: body.titulo,
+      descripcion: body.descripcion,
+      usuario_Id: body.usuario_Id,
+      tipo: body.tipo || 'info',
+      leido: false,
+    });
+    return await this.alertaRepository.save(nuevaAlerta);
+  }
 
-    async createAlerta(body: CreateAlerta) {
-        const exist = await this.alertaRepository.findOneBy({ titulo: body.titulo });
-        if (exist) return;
+  async marcarComoLeida(id: number) {
+    const alerta = await this.gerOneAlerta(id);
+    alerta.leido = true;
+    return await this.alertaRepository.save(alerta);
+  }
 
-        const nuevaAlerta = this.alertaRepository.create({
-            titulo: body.titulo,
-            descripcion: body.descripcion
-        });
-        return await this.alertaRepository.save(nuevaAlerta);
-    }
+  async marcarTodasComoLeidas(usuarioId: number) {
+    await this.alertaRepository
+      .createQueryBuilder()
+      .update(Alerta)
+      .set({ leido: true })
+      .where('usuario_Id = :usuarioId', { usuarioId })
+      .andWhere('leido = :leido', { leido: false })
+      .execute();
+    
+    return { message: 'Todas las alertas han sido marcadas como leídas' };
+  }
 
-    async deleteAlerta(id: number) {
-        const alerta = await this.alertaRepository.findOneBy({ alerta_Id: id });
-        if (!alerta) throw new Error('Alerta no encontrada.');
-        return await this.alertaRepository.remove(alerta);
-    }
+  async deleteAlerta(id: number) {
+    const alerta = await this.alertaRepository.findOneBy({ alerta_Id: id });
+    if (!alerta) throw new NotFoundException('Alerta no encontrada.');
 
-    async deleteAlertaFromUsuario(id_usuario: number, id_alerta: number) {
-        const alerta = await this.alertaRepository.findOneBy({ alerta_Id: id_alerta, usuario_Id: id_usuario });
-        if (!alerta) throw new Error('Alerta no encontrada.');
-        return await this.alertaRepository.remove(alerta);
-    }
+    return await this.alertaRepository.remove(alerta);
+  }
 }
