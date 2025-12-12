@@ -8,9 +8,8 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { Usuario } from '../../usuario/entity/usuario.entity';
-
 import { Cupon_Descuento } from '../../cupon_descuento/entity/cupon_descuento.entity';
-import { Detalle_Pedido } from 'src/detalle_pedido/entity/detalle_pedido.entity';
+import { Detalle_Pedido } from '../../detalle_pedido/entity/detalle_pedido.entity';
 
 @Entity()
 export class Pedido {
@@ -24,8 +23,6 @@ export class Pedido {
   @ManyToOne(() => Usuario, { nullable: true })
   @JoinColumn({ name: 'repartidor_id' })
   repartidor: Usuario;
-
-
 
   @ManyToOne(() => Cupon_Descuento, { nullable: true })
   @JoinColumn({ name: 'cupon_id' })
@@ -53,8 +50,10 @@ export class Pedido {
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total_original: number;
+  
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total_con_descuento: number;
+  
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total_final: number;
 

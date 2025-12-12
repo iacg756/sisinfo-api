@@ -23,7 +23,6 @@ export class CreatePedido {
   @IsOptional()
   direccion_envio?:string;
 
-  
   @IsString()
   @IsOptional()
   notas?:string;
