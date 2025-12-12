@@ -1,4 +1,10 @@
-import { Controller, Get, Post, Body, Param, Delete } from "@nestjs/common";
+import { 
+    Controller, 
+    Get, 
+    Post, 
+    Body, 
+    Param, 
+} from "@nestjs/common";
 import { RolService } from "./rol.service";
 import { CreateRol } from "./entity/dtos/CreateRol.dto";
 import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
