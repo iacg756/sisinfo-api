@@ -48,6 +48,12 @@ export class UsuarioController {
   }
 
   @Roles(Role.ADMIN)
+  @Get(':id')
+  async getUsuarioById(@Param('id') id: number) {
+    return await this.userService.findById(id);
+  }
+  
+  @Roles(Role.ADMIN)
   @Put(':id')
   async updateUsuario(@Param('id') id: number, @Body() body: UpdateUsuario) {
     return await this.userService.update(id, body);
@@ -59,9 +65,4 @@ export class UsuarioController {
     return this.userService.delete(id);
   }
 
-  @Roles(Role.ADMIN)
-  @Get(':id')
-  async getUsuarioById(@Param('id') id: number) {
-    return await this.userService.findById(id);
-  }
 }

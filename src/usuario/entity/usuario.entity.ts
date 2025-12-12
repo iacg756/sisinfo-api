@@ -44,7 +44,6 @@ export class Usuario {
   @JoinColumn({ name: 'creador_id' })
   creador: Usuario;
 
-  // Agrega esto en Usuario:
   @OneToMany(() => Pedido, (pedido) => pedido.cliente)
   pedidos: Pedido[];
 
@@ -56,6 +55,5 @@ export class Usuario {
 
   @OneToMany(()=> Usuario, (usuario)=>usuario.creador)
   subordinados:Usuario[];
-
 
 }

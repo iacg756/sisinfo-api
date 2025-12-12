@@ -53,10 +53,6 @@ export class UsuarioService {
     return result;
   }
 
-  async delete(id: number) {
-    return await this.userRepository.delete(id);
-  }
-
   async update(id: number, body: UpdateUsuario) {
     const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
@@ -82,4 +78,8 @@ export class UsuarioService {
     const { passwordHash, ...result } = user;
     return result;
   }
+  async delete(id: number) {
+    return await this.userRepository.delete(id);
+  }
+
 }
