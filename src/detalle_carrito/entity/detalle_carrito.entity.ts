@@ -13,11 +13,11 @@ export class Detalle_Carrito {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Carrito_Compra)
+  @ManyToOne(() => Carrito_Compra, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'carrito_id' })
   carrito: Carrito_Compra;
 
-  @ManyToOne(() => Producto)
+  @ManyToOne(() => Producto, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'producto_id' })
   producto: Producto;
 
