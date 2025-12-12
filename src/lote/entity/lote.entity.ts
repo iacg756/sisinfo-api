@@ -20,8 +20,8 @@ export class Lote {
   cantidad: number;
 
   @Column({ default: false })
-  esta_vencido: boolean; // true si el lote ya venció
+  esta_vencido: boolean; 
   
-  @Column()
+  @Column({ name: 'codigo_lote' })
   codigoLote:string;
 }

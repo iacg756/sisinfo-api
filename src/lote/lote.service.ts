@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, LessThan, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Producto } from '../producto/entity/producto.entity';
 import { Lote } from './entity/lote.entity';
 import { CreateLote } from './entity/dtos/CreateLote.dto';
@@ -59,60 +59,12 @@ export class LoteService {
     };
   }
 
-  // async getAlertasProximosAVencimiento() {
-  //   const hoy = new Date();
-  //   const fechaLimite = new Date();
-  //   fechaLimite.setDate(fechaLimite.getDate() + 7);
-
-  //   const lotes = await this.loteRepository.find({
-  //     where: {
-  //       fechaVencimiento: Between(hoy, fechaLimite),
-  //       esta_vencido: false,
-  //     },
-  //     relations: ['producto'],
-  //   });
-
-  //   return {
-  //     message: `${lotes.length} lotes próximos a vencer`,
-  //     lotes,
-  //   };
-  // }
-
-  async getAll() {
-    return await this.loteRepository.find({ relations: ['producto'] });
-  }
-
   async getLotesVencidos() {
     return this.loteRepository.find({
       where: { esta_vencido: true },
       relations: ['producto'],
     });
   }
-
-  // async getLotesProximosaVencer(diasAntes = 7) {
-  //   const hoy = new Date();
-  //   const fechaLimite = new Date();
-  //   fechaLimite.setDate(fechaLimite.getDate() + diasAntes);
-
-  //   const lotes = await this.loteRepository.find({
-  //     where: {
-  //       fechaVencimiento: LessThan(fechaLimite),
-  //       esta_vencido: false,
-  //     },
-  //     relations: ['producto'],
-  //   });
-  //   const MS_POR_DIA = 1000 * 60 * 60 * 24;
-  //   const lotesConDias = lotes.map((lote) => ({
-  //     ...lote,
-  //     dias_restantes: Math.ceil(
-  //       (lote.fechaVencimiento.getTime() - hoy.getTime()) / MS_POR_DIA,
-  //     ),
-  //   }));
-  //   return {
-  //     message: `${lotes.length} lotes próximos a vencer`,
-  //     lotes: lotesConDias,
-  //   };
-  // }
 
   async delete(idLote: number) {
     const lote = await this.loteRepository.findOneBy({
