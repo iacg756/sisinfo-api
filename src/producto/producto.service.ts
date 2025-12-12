@@ -6,11 +6,8 @@ import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { Categoria } from 'src/categoria/entity/categoria.entity';
 import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
-import { PaginationResult } from '../common/interface/paginationResult.interface';
 import { paginate } from '../common/helpers/pagination.helper';
 import { Proveedor } from 'src/proveedor/entity/proveedor.entity';
-import { ReduceStock } from './entity/dtos/ReduceStock.dto';
-import { AlertaService } from 'src/alerta/alerta.service';
 import { Usuario } from 'src/usuario/entity/usuario.entity';
 import { In } from 'typeorm';
 import { Alerta } from 'src/alerta/entity/alerta.entity';
@@ -40,6 +37,7 @@ export class ProductoService {
       useQueryBuilder: true,
     });
   }
+  
   async getOne(id: number) {
     const foundById = await this.productoRepository.findOneBy({ id });
     if (!foundById) throw new NotFoundException(`Producto no encontrado`);

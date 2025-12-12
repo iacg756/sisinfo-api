@@ -22,7 +22,11 @@ export class Producto {
   @Column({ type: 'text', nullable: true })
   descripcion: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ 
+    type: 'decimal', 
+    precision: 10, 
+    scale: 2 
+  })
   precio: number;
 
   @Column({ length: 2048, nullable: true })
@@ -43,9 +47,17 @@ export class Producto {
   @JoinColumn({ name: 'proveedor_id' })
   proveedor: Proveedor;
 
-  @Column({ name: 'stock', type: 'int', default: 0 })
+  @Column({ 
+    name: 'stock', 
+    type: 'int', 
+    default: 0 
+  })
   stock: number;
 
-  @Column({ name: 'umbral_minimo', type: 'int', default: 10 })
+  @Column({ 
+    name: 'umbral_minimo', 
+    type: 'int', 
+    default: 10 
+  })
   umbral_minimo: number;
 }

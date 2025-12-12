@@ -6,13 +6,11 @@ import {
   Param,
   Delete,
   Put,
-  Query,
 } from '@nestjs/common';
 import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { ProductoService } from './producto.service';
 import { UpdateProducto } from './entity/dtos/UpdateProducto.dto';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
-import { ReduceStock } from './entity/dtos/ReduceStock.dto';
 import { FilterQuery } from '../common/decorators/filter-query.decorator';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
