@@ -25,16 +25,16 @@ export class CategoriaController {
   constructor(private readonly categoriaService: CategoriaService) { }
 
   @Public()
+  @Get()
+  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
+    return this.categoriaService.findAll(paginationQuery);
+  }
+
+  @Public()
   @Get('like/:search')
   async getAllSearch(@Param('search') search: string) {
     if (search) return this.categoriaService.searchByName(search);
     return this.categoriaService.getAll();
-  }
-
-  @Public()
-  @Get()
-  findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
-    return this.categoriaService.findAll(paginationQuery);
   }
 
   @Roles(Role.ADMIN)
@@ -43,12 +43,12 @@ export class CategoriaController {
     return await this.categoriaService.create(body);
   }
 
-  @Roles(Role.ADMIN)
-  @Delete(':id')
-  async deleteCategoria(@Param('id') id: number) {
-    return await this.categoriaService.delete(id);
+  @Public()
+  @Get(':id')
+  async getOne(@Param('id') id: number) {
+    return await this.categoriaService.getOne(id);
   }
-
+    
   @Roles(Role.ADMIN)
   @Put(':id')
   async updateCategoria(
@@ -58,9 +58,9 @@ export class CategoriaController {
     return this.categoriaService.update(id, body);
   }
 
-  @Public()
-  @Get(':id')
-  async getOne(@Param('id') id: number) {
-    return await this.categoriaService.getOne(id);
+  @Roles(Role.ADMIN)
+  @Delete(':id')
+  async deleteCategoria(@Param('id') id: number) {
+    return await this.categoriaService.delete(id);
   }
 }

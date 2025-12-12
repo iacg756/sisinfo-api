@@ -10,7 +10,6 @@ import { RolesGuard } from '../authentication/roles.guard';
 import { Roles } from '../authentication/roles.decorator';
 import { Role } from '../common/enums/role.enum';
 
-
 @Controller('cupones')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class CuponDescuentoController {
@@ -54,8 +53,8 @@ export class CuponDescuentoController {
 
   @Roles(Role.ADMIN,Role.CLIENTE,Role.VENTAS)
   @Post('aplicarcupon')
-  async mostrardescuentoaplicado(@Body() body: { codigo: string; total: number }) {
+  async applyCupon(@Body() body: { codigo: string; total: number }) {
     const { codigo, total } = body;
-    return await this.cuponService.mostrardescuentoaplicado(codigo, total);
+    return await this.cuponService.applyCupon(codigo, total);
   }
 }

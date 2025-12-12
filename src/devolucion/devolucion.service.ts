@@ -52,7 +52,6 @@ export class DevolucionService {
     if (!body.pedido_id && !body.venta_pos_id) {
       throw new BadRequestException('Debe proporcionar un ID de Pedido o de Venta POS');
     }
-
     // CORRECCIÓN: Inicializar como undefined en lugar de null
     let pedido: Pedido | undefined;
     let ventaPos: VentaPos | undefined;
@@ -127,6 +126,7 @@ export class DevolucionService {
     const devolucion = await this.getOne(id);
     return await this.devolucionRepository.remove(devolucion);
   }
+  
   private async restaurarStock(detalles: any[]) {
   for (const det of detalles) {
     const producto = det.producto;

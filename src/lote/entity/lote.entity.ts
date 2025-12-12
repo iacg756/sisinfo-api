@@ -10,10 +10,18 @@ export class Lote {
   @JoinColumn({ name: 'producto_id' })
   producto: Producto;
 
-  @Column({ name: 'fecha_ingreso', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @Column({ 
+    name: 'fecha_ingreso', 
+    type: 'datetime', 
+    default: () => 'CURRENT_TIMESTAMP' 
+  })
   fechaIngreso: Date;
 
-  @Column({ name: 'fecha_vencimiento', type: 'datetime', nullable: true })
+  @Column({ 
+    name: 'fecha_vencimiento', 
+    type: 'datetime', 
+    nullable: true 
+  })
   fechaVencimiento: Date;
 
   @Column({ type: 'int' })

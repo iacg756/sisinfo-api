@@ -1,24 +1,32 @@
-import {IsString,IsNotEmpty,IsDate,IsBoolean, IsNumber, IsOptional, Min,} from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsDate,
+  IsBoolean, 
+  IsNumber, 
+  IsOptional, 
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 export class CreateCuponDescuento{
-    @IsNotEmpty()
-    @IsString()
-    codigo: string;
+  @IsNotEmpty()
+  @IsString()
+  codigo: string;
 
-    @IsNotEmpty()
-    @IsNumber()
-    @Min(0)
-    valor: number;
+  @IsNotEmpty()
+  @IsNumber()
+  @Min(0)
+  valor: number;
 
-    @IsNotEmpty()
-    @IsBoolean()
-    es_porcentaje: boolean;
+  @IsNotEmpty()
+  @IsBoolean()
+  es_porcentaje: boolean;
 
-    @IsDate()
-    @Type(() => Date)
-    fecha_vencimiento: Date; 
+  @IsDate()
+  @Type(() => Date)
+  fecha_vencimiento: Date; 
 
-    @IsNumber()
-    @IsOptional()
-    usos_disponibles?: number;
+  @IsNumber()
+  @IsOptional()
+  usos_disponibles?: number;
 }

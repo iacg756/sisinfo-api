@@ -49,7 +49,7 @@ export class UsuarioService {
     });
     await this.userRepository.save(user);
     const { passwordHash, ...result } = user;
-    await this.carritoService.crearCarritoParaUsuario(result.id);
+    await this.carritoService.createCarritoParaUsuario(result.id);
     return result;
   }
 

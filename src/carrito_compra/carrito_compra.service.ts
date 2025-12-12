@@ -18,21 +18,22 @@ export class CarritoCompraService {
     private productoRepository: Repository<Producto>,
   ) {}
 
-    async findAll(query: PaginationQueryDto) {
-      return await paginate(this.carritoRepository, {
-        query,
-        allowedSearchableFields: ['id', 'usuario.nombre'],
-        relations: ['detalles',"usuario_id", 'detalles.producto',"detalles.carrito"],
-        defaultSortField: 'id',
-        useQueryBuilder: true,
-      });
-    }
-  async crearCarritoParaUsuario(usuario: any) {
+  async findAll(query: PaginationQueryDto) {
+    return await paginate(this.carritoRepository, {
+      query,
+      allowedSearchableFields: ['id', 'usuario.nombre'],
+      relations: ['detalles',"usuario_id", 'detalles.producto',"detalles.carrito"],
+      defaultSortField: 'id',
+      useQueryBuilder: true,
+    });
+  }
+
+  async createCarritoParaUsuario(usuario: any) {
     const nuevoCarrito = this.carritoRepository.create({ usuario_id: usuario });
     return this.carritoRepository.save(nuevoCarrito);
   }
 
-  async verMiCarrito(usuarioId: number) {
+  async getCarritoByUsuario(usuarioId: number) {
     const carrito = await this.carritoRepository.findOne({
       where: { usuario_id: { id: usuarioId } },
       relations: ['detalles', 'detalles.producto'],
@@ -44,12 +45,12 @@ export class CarritoCompraService {
     return carrito;
   }
 
-  async agregarProducto(
+  async addProductoToCarrito(
     usuarioId: number,
     productoId: number,
     cantidad: number,
   ) {
-    const carrito = await this.obtenerCarritoUsuario(usuarioId);
+    const carrito = await this.findCarritoByUsuario(usuarioId);
     const producto = await this.productoRepository.findOneBy({ id: productoId });
 
     if (!producto) {
@@ -76,13 +77,12 @@ export class CarritoCompraService {
     return this.detalleRepository.save(item);
   }
 
-
-  async actualizarCantidad(
+  async updateCantidadProducto(
     usuarioId: number,
     detalleId: number,
     nuevaCantidad: number,
   ) {
-    const item = await this.verificarItem(usuarioId, detalleId);
+    const item = await this.validateDetalleCarrito(usuarioId, detalleId);
 
     if (nuevaCantidad <= 0) {
       return this.detalleRepository.remove(item);
@@ -92,17 +92,17 @@ export class CarritoCompraService {
     }
   }
 
-  async quitarProducto(usuarioId: number, detalleId: number) {
-    const item = await this.verificarItem(usuarioId, detalleId);
+  async removeProducto(usuarioId: number, detalleId: number) {
+    const item = await this.validateDetalleCarrito(usuarioId, detalleId);
     return this.detalleRepository.remove(item);
   }
 
-  async vaciarCarrito(usuarioId: number) {
-    const carrito = await this.obtenerCarritoUsuario(usuarioId);
+  async clearCarrito(usuarioId: number) {
+    const carrito = await this.findCarritoByUsuario(usuarioId);
     return this.detalleRepository.delete({ carrito: { id: carrito.id } });
   }
 
-  private async obtenerCarritoUsuario(usuarioId: number) {
+  private async findCarritoByUsuario(usuarioId: number) {
     const carrito = await this.carritoRepository.findOneBy({
       usuario_id: { id: usuarioId },
     });
@@ -112,7 +112,7 @@ export class CarritoCompraService {
     return carrito;
   }
 
-  private async verificarItem(usuarioId: number, detalleId: number) {
+  private async validateDetalleCarrito(usuarioId: number, detalleId: number) {
     const item = await this.detalleRepository.findOne({
       where: {
         id: detalleId,

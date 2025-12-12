@@ -1,5 +1,5 @@
 
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from '../usuario/entity/usuario.entity';
@@ -37,14 +37,13 @@ export class AuthService {
     try {
       await this.userRepository.save(user);
       const { passwordHash, ...result } = user;
-      await this.carritoService.crearCarritoParaUsuario(result.id);
+      await this.carritoService.createCarritoParaUsuario(result.id);
       return result
     }
     catch (error) {
       throw Error("Correo ya en uso por otra cuenta");
     }
   }
-
 
   async login(loginDto: LoginDto) {
 

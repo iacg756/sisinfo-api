@@ -21,28 +21,23 @@ import { JwtAuthGuard } from '../authentication/jwt-auth.guard';
 export class CarritoCompraController {
   constructor(private readonly carritoService: CarritoCompraService) { }
 
-  @Get('mi-carrito')
-  @UseGuards(JwtAuthGuard)
-  verMiCarrito(@Req() req) {
-    const usuarioId = req.user.id;
-    return this.carritoService.verMiCarrito(usuarioId);
-  }
-
   @Get()
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.carritoService.findAll(paginationQuery);
   }
 
-  // @Get(":id")
-  // verCarrito(@Param("id") id:number){
-  //     return this.carritoService.verMiCarrito(id);
-  // }
+  @Get('mi-carrito')
+  @UseGuards(JwtAuthGuard)
+  getCarritoUsuario(@Req() req) {
+    const usuarioId = req.user.id;
+    return this.carritoService.getCarritoByUsuario(usuarioId);
+  }
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  agregarProducto(@Req() req, @Body() dto: AddProductoCarrito) {
+  addProductoToCarrito(@Req() req, @Body() dto: AddProductoCarrito) {
     const usuarioId = req.user.id;
-    return this.carritoService.agregarProducto(
+    return this.carritoService.addProductoToCarrito(
       usuarioId,
       dto.productoId,
       dto.cantidad,
@@ -51,13 +46,13 @@ export class CarritoCompraController {
 
   @Put('item/:detalleId')
   @UseGuards(JwtAuthGuard)
-  actualizarCantidad(
+  updateCantidadProducto(
     @Req() req,
     @Param('detalleId', ParseIntPipe) detalleId: number,
     @Body() dto: UpdateProductoCarrito,
   ) {
     const usuarioId = req.user.id;
-    return this.carritoService.actualizarCantidad(
+    return this.carritoService.updateCantidadProducto(
       usuarioId,
       detalleId,
       dto.cantidad,
@@ -66,18 +61,18 @@ export class CarritoCompraController {
 
   @Delete('item/:detalleId')
   @UseGuards(JwtAuthGuard)
-  quitarProducto(
+  removeProducto(
     @Req() req,
     @Param('detalleId', ParseIntPipe) detalleId: number,
   ) {
     const usuarioId = req.user.id;
-    return this.carritoService.quitarProducto(usuarioId, detalleId);
+    return this.carritoService.removeProducto(usuarioId, detalleId);
   }
 
   @Delete()
   @UseGuards(JwtAuthGuard)
-  vaciarCarrito(@Req() req) {
+  clearCarrito(@Req() req) {
     const usuarioId = req.user.id;
-    return this.carritoService.vaciarCarrito(usuarioId);
+    return this.carritoService.clearCarrito(usuarioId);
   }
 }

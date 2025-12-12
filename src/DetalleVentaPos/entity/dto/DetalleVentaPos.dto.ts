@@ -1,4 +1,9 @@
-import { IsInt, IsNotEmpty, IsPositive, Min } from 'class-validator';
+import { 
+  IsInt, 
+  IsNotEmpty, 
+  IsPositive, 
+  Min 
+} from 'class-validator';
 
 export class DetalleVentaPosDto {
   @IsInt({ message: 'El producto_id debe ser un número entero' })

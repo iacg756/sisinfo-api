@@ -4,6 +4,7 @@ export class UpdateCategoriaDto {
   @IsString()
   @IsOptional()
   nombre?: string; 
+  
   @IsString()
   @IsOptional()
   descripcion?: string;

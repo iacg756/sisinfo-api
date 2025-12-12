@@ -33,23 +33,6 @@ export class CategoriaService {
     return foundById;
   }
 
-  async create(body: CreateCategoria) {
-    const exists = await this.categoriaRepository.findOneBy({
-      nombre: body.nombre,
-    });
-    if (exists) throw new Error('Ya existe una categoría con ese nombre.');
-
-    const categoria = this.categoriaRepository.create({
-      nombre: body.nombre,
-      descripcion: body.descripcion,
-    });
-    return await this.categoriaRepository.save(categoria);
-  }
-
-  async delete(id: number) {
-    return await this.categoriaRepository.delete(id);
-  }
-
   async searchByName(search: string) {
     const categorias = await this.categoriaRepository
       .createQueryBuilder('categoria')
@@ -66,6 +49,19 @@ export class CategoriaService {
     return categorias;
   }
 
+  async create(body: CreateCategoria) {
+    const exists = await this.categoriaRepository.findOneBy({
+      nombre: body.nombre,
+    });
+    if (exists) throw new Error('Ya existe una categoría con ese nombre.');
+
+    const categoria = this.categoriaRepository.create({
+      nombre: body.nombre,
+      descripcion: body.descripcion,
+    });
+    return await this.categoriaRepository.save(categoria);
+  }
+
   async update(id: number, body: UpdateCategoriaDto) {
     const categoria = await this.categoriaRepository.findOneBy({ id });
     if (!categoria) throw new NotFoundException('Categoría no encontrada');
@@ -75,6 +71,10 @@ export class CategoriaService {
 
     await this.categoriaRepository.update(id, updateData);
     return this.getOne(id);
+  }
+  
+  async delete(id: number) {
+    return await this.categoriaRepository.delete(id);
   }
 
 }

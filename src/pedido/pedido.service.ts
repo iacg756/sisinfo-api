@@ -170,7 +170,7 @@ export class PedidoService {
         entityManager,
       );
 
-      await this.carritoService.vaciarCarrito(usuario_id);
+      await this.carritoService.clearCarrito(usuario_id);
       return {
         pedido_id: pedidoGuardado,
         // pedido,
@@ -402,7 +402,7 @@ export class PedidoService {
   async validarCupon(codigo: string, usuarioId: number) {
     const carrito = await this.obtenerCarrito(usuarioId);
     const totalOriginal = this.calcularTotalCarrito(carrito);
-    const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
+    const descuentoInfo = await this.cuponService.applyCupon(
       codigo,
       totalOriginal,
     );
@@ -442,7 +442,7 @@ export class PedidoService {
     total: number,
     entityManager: EntityManager,
   ) {
-    const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
+    const descuentoInfo = await this.cuponService.applyCupon(
       codigo,
       total,
     );
@@ -645,7 +645,7 @@ export class PedidoService {
     let descuentoAplicado = 0;
     let totalConDescuento = totalOriginal;
     if (codigoCupon) {
-      const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
+      const descuentoInfo = await this.cuponService.applyCupon(
         codigoCupon,
         totalOriginal,
       );
@@ -665,7 +665,7 @@ export class PedidoService {
   }
 
   private async obtenerCarrito(usuarioId: number) {
-    const carrito = await this.carritoService.verMiCarrito(usuarioId);
+    const carrito = await this.carritoService.getCarritoByUsuario(usuarioId);
     if (!carrito || carrito.detalles.length === 0) {
       throw new BadRequestException('El carrito está vacío');
     }

@@ -44,10 +44,6 @@ export class CuponDescuentoService {
     return cupon;
   }
 
-  async delete(id: number) {
-    return await this.cupondescuentoRepository.delete(id);
-  }
-
   async create(body: CreateCuponDescuento) {
     const existing = await this.cupondescuentoRepository.findOneBy({ codigo: body.codigo });
     if (existing) throw new NotFoundException('El codigo del cupon ya existe');
@@ -64,8 +60,11 @@ export class CuponDescuentoService {
     await this.cupondescuentoRepository.save(cupon);
     return this.getOne(id);
  }
+  async delete(id: number) {
+    return await this.cupondescuentoRepository.delete(id);
+  }
 
- async mostrardescuentoaplicado(codigo:string, total:number){
+ async applyCupon(codigo:string, total:number){
   const cupon = await this.getByCodigo(codigo);
   if (!cupon) throw new NotFoundException('Cupón no encontrado');
 

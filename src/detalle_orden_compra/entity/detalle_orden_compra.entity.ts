@@ -10,11 +10,10 @@
 
   @Entity()
   export class Detalle_Orden_Compra {
-    // ← AGREGA ID ÚNICO
+
     @PrimaryGeneratedColumn()
     id: number;
 
-    // ← Mantén las claves foráneas (pero NO como primary)
     @ManyToOne(() => Orden_Compra, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'orden_compra_id' })
     ordenCompra: Orden_Compra;
@@ -23,10 +22,13 @@
     @JoinColumn({ name: 'producto_id' })
     producto: Producto;
 
-    @Column({ name: 'cantidad_solicitada', type: 'int' , default: 1})
+    @Column({ 
+      name: 'cantidad_solicitada', 
+      type: 'int' , 
+      default: 1
+    })
     cantidadSolicitada: number;
 
-    // ← AGREGA SUBTOTAL (para cálculos)
     @Column({
        name: 'sub_total',
        type: 'decimal',

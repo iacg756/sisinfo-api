@@ -38,6 +38,13 @@ export class LoteService {
     });
   }
 
+  async getLotesVencidos() {
+    return this.loteRepository.find({
+      where: { esta_vencido: true },
+      relations: ['producto'],
+    });
+  }
+  
   async actualizarVencidos() {
     const hoy = new Date();
     const lotes = await this.loteRepository.find({
@@ -59,29 +66,23 @@ export class LoteService {
     };
   }
 
-  async getLotesVencidos() {
-    return this.loteRepository.find({
-      where: { esta_vencido: true },
-      relations: ['producto'],
+  async create(body: CreateLote) {
+    const producto = await this.productoRepository.findOneBy({ id: body.producto_id, });
+
+    if (!producto) {
+      throw new NotFoundException(`El producto con ID '${body.producto_id}' no existe.`,
+      );
+    }
+
+    const lote = this.loteRepository.create({
+      codigoLote: body.codigoLote,
+      fechaVencimiento: body.fechaVencimiento,
+      cantidad: body.cantidad,
+      producto,
     });
-  }
-
-  async delete(idLote: number) {
-    const lote = await this.loteRepository.findOneBy({
-      id: idLote,
-    });
-
-    if (!lote) throw new NotFoundException('Lote no registrado');
-
-    const producto = await this.productoRepository.findOneBy({
-      id: lote?.producto.id,
-    });
-
-    if (!producto) throw new NotFoundException('Producto no registrado');
-
-    producto.stock = producto.stock - lote.cantidad;
+    producto.stock = producto.stock + body.cantidad;
     await this.productoRepository.save(producto);
-    return await this.loteRepository.delete(idLote);
+    return await this.loteRepository.save(lote);
   }
 
   async update(idLote: number, body: UpdateLote) {
@@ -110,24 +111,23 @@ export class LoteService {
 
     return loteAEncontrar;
   }
-
-  async create(body: CreateLote) {
-    const producto = await this.productoRepository.findOneBy({ id: body.producto_id, });
-
-    if (!producto) {
-      throw new NotFoundException(`El producto con ID '${body.producto_id}' no existe.`,
-      );
-    }
-
-    const lote = this.loteRepository.create({
-      codigoLote: body.codigoLote,
-      fechaVencimiento: body.fechaVencimiento,
-      cantidad: body.cantidad,
-      producto,
+  
+  async delete(idLote: number) {
+    const lote = await this.loteRepository.findOneBy({
+      id: idLote,
     });
-    producto.stock = producto.stock + body.cantidad;
+
+    if (!lote) throw new NotFoundException('Lote no registrado');
+
+    const producto = await this.productoRepository.findOneBy({
+      id: lote?.producto.id,
+    });
+
+    if (!producto) throw new NotFoundException('Producto no registrado');
+
+    producto.stock = producto.stock - lote.cantidad;
     await this.productoRepository.save(producto);
-    return await this.loteRepository.save(lote);
+    return await this.loteRepository.delete(idLote);
   }
 
   async checkLotesVencidos() {

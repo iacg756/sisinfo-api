@@ -33,10 +33,7 @@ export class DevolucionController {
   }
 
   @Put(':id')
-  async updateDevolucion(
-    @Param('id') id: number,
-    @Body() body: UpdateDevolucion,
-  ) {
+  async updateDevolucion(@Param('id') id: number, @Body() body: UpdateDevolucion) {
     return await this.devolucionService.update(id, body);
   }
 

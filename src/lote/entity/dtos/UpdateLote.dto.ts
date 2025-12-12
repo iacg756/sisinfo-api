@@ -15,14 +15,17 @@ export class UpdateLote {
   @IsNotEmpty()
   @IsInt()
   producto_id: number;
+
   @IsInt()
   @IsNumber()
   @IsPositive()
   @Min(0)
   cantidad: number;
+
   @IsString()
   @IsNotEmpty()
-  codigoLote: string;
+  codigoLote?: string;
+
   @IsOptional()
   @Type(() => Date)
   @IsDate()

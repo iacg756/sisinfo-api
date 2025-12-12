@@ -1,4 +1,8 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { 
+  Entity, 
+  Column, 
+  PrimaryGeneratedColumn 
+} from 'typeorm';
 
 @Entity()
 export class Alerta {
@@ -11,7 +15,11 @@ export class Alerta {
   @Column({ length: 255 })
   descripcion: string;
 
-  @Column({ name: 'fecha_Creacion', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @Column({ 
+    name: 'fecha_Creacion', 
+    type: 'datetime', 
+    default: () => 'CURRENT_TIMESTAMP' 
+  })
   fecha_Creacion: Date;
 
   @Column({ nullable: false })

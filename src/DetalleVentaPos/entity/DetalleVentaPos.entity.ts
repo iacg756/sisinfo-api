@@ -1,4 +1,10 @@
-import { Entity, Column, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { 
+  Entity, 
+  Column, 
+  PrimaryColumn, 
+  ManyToOne, 
+  JoinColumn 
+} from 'typeorm';
 import { VentaPos } from '../../VentaPos/entity/VentaPos.entity';
 import { Producto } from '../../producto/entity/producto.entity';
 
@@ -10,9 +16,7 @@ export class DetalleVentaPos {
   @PrimaryColumn({ name: 'producto_id' })
   productoId: number;
 
-  @ManyToOne(() => VentaPos, {
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(() => VentaPos, {onDelete: 'CASCADE'})
   @JoinColumn({ name: 'venta_pos_id' })
   ventaPos: VentaPos;
 
