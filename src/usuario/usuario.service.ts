@@ -82,4 +82,46 @@ export class UsuarioService {
     const { passwordHash, ...result } = user;
     return result;
   }
+
+  async reporteCompletoUsuarios() {
+    const usuarios = await this.userRepository.find({ relations: ['rol', 'creador'] });
+    const hoy = new Date();
+
+    const detalle = usuarios.map(usuario => {
+      const diasDesdeRegistro = Math.floor((hoy.getTime() - usuario.creadoEn.getTime()) / (1000 * 60 * 60 * 24));
+      const perfilCompleto = !!(usuario.telefono && usuario.direccion);
+
+      return {
+        id: usuario.id,
+        ci: usuario.ci,
+        nombre: usuario.nombre,
+        email: usuario.email,
+        telefono: usuario.telefono || 'N/A',
+        direccion: usuario.direccion || 'N/A',
+        rol: usuario.rol.nombre,
+        creado_en: usuario.creadoEn,
+        dias_desde_registro: diasDesdeRegistro,
+        creado_por: usuario.creador ? usuario.creador.nombre : 'Sistema/Registro Público',
+        perfil_completo: perfilCompleto ? 'Completo' : 'Incompleto',
+      };
+    });
+
+    const resumen = {
+      total_usuarios: usuarios.length,
+      usuarios_por_rol: detalle.reduce((acc, u) => {
+        acc[u.rol] = (acc[u.rol] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>),
+      perfiles_incompletos: detalle.filter(u => u.perfil_completo === 'Incompleto').length,
+      nuevos_usuarios_mes: detalle.filter(u => u.dias_desde_registro <= 30).length,
+      promedio_dias_antiguedad: detalle.length > 0 
+        ? Math.round(detalle.reduce((acc, u) => acc + u.dias_desde_registro, 0) / detalle.length) 
+        : 0
+    };
+
+    return {
+      resumen,
+      detalle
+    };
+  }
 }

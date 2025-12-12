@@ -48,6 +48,12 @@ export class UsuarioController {
   }
 
   @Roles(Role.ADMIN)
+  @Get('reporte')
+  async reporteUsuarios() {
+    return await this.userService.reporteCompletoUsuarios();
+  }
+
+  @Roles(Role.ADMIN)
   @Put(':id')
   async updateUsuario(@Param('id') id: number, @Body() body: UpdateUsuario) {
     return await this.userService.update(id, body);
