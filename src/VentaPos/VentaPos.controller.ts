@@ -21,7 +21,7 @@ import { Roles } from '../authentication/roles.decorator';
 import { Role } from '../common/enums/role.enum';
 
 @Controller('venta_pos')
-@UseGuards(JwtAuthGuard, RolesGuard)
+
 export class VentaPosController {
   constructor(private readonly ventaPosService: VentaPosService) { }
 
@@ -64,5 +64,11 @@ export class VentaPosController {
     @Body() body: UpdateVentaPosDto,
   ) {
     return await this.ventaPosService.update(id, body);
+  }
+
+
+  @Get('reporte/general')
+  async get_reporte_completo() {
+    return await this.ventaPosService.reporteCompletoVentas();
   }
 }

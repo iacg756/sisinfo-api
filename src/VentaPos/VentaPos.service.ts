@@ -159,4 +159,48 @@ export class VentaPosService {
     await this.ventaPosRepository.save(venta);
     return this.getOne(id);
   }
+
+  async reporteCompletoVentas() {
+    const ventas = await this.ventaPosRepository.find({
+      relations: ['vendedor', 'detalles'],
+    });
+
+    const detalle = ventas.map((venta) => {
+      const cantidad_items = venta.detalles 
+        ? venta.detalles.reduce((acc, d) => acc + d.cantidad, 0) 
+        : 0;
+
+      return {
+        id: venta.id,
+        fecha: venta.creadoEn,
+        vendedor: venta.vendedor ? venta.vendedor.nombre : 'Sin Vendedor',
+        total: Number(venta.total),
+        estado: venta.estado,
+        cantidad_items: cantidad_items,
+      };
+    });
+
+    const resumen = {
+      total_ventas: ventas.length,
+      total_ingresos: detalle
+        .filter(v => v.estado === 'completada')
+        .reduce((acc, v) => acc + v.total, 0),
+      ventas_por_estado: detalle.reduce((acc, v) => {
+        acc[v.estado] = (acc[v.estado] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>),
+      ventas_por_vendedor: detalle.reduce((acc, v) => {
+        acc[v.vendedor] = (acc[v.vendedor] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>),
+      promedio_venta: ventas.length > 0 
+        ? detalle.reduce((acc, v) => acc + v.total, 0) / ventas.length 
+        : 0
+    };
+
+    return {
+      resumen,
+      detalle,
+    };
+  }
 }

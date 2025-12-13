@@ -61,4 +61,10 @@ export class ProductoController {
   async updateProducto(@Param('id') id: number, @Body() body: UpdateProducto) {
     return await this.productoService.update(id, body);
   }
+
+  @Roles(Role.ADMIN, Role.ALMACEN)
+  @Get('reporte/general')
+  async reporteCompleto() {
+    return await this.productoService.reporteCompletoProductos();
+  }
 }
