@@ -41,13 +41,18 @@ export class CalificacionService {
     return calificacion;
   }
 
-  async create(body: CreateCalificacion) {
-    const pedido = await this.pedidoRepository.findOneBy({
-      id: body.pedido_id,
+  async create(body: CreateCalificacion, clienteId: number) {
+    const pedido = await this.pedidoRepository.findOne({
+      where: { id: body.pedido_id },
+      relations: ['cliente'],
     });
 
     if (!pedido) {
       throw new NotFoundException('El pedido no existe');
+    }
+
+    if (pedido.cliente.id !== clienteId) {
+      throw new BadRequestException('No puedes calificar pedidos de otro cliente');
     }
 
     if (pedido.estado !== 'entregado') {
@@ -56,8 +61,8 @@ export class CalificacionService {
       );
     }
 
-    const existeCalificacion = await this.calificacionRepository.findOneBy({
-      pedido: { id: body.pedido_id },
+    const existeCalificacion = await this.calificacionRepository.findOne({
+      where: { pedido: { id: body.pedido_id } },
     });
 
     if (existeCalificacion) {
