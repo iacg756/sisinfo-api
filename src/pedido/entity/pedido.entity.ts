@@ -37,10 +37,10 @@ export class Pedido {
   @Column({ name: 'direccion_envio', length: 255 })
   notas: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 6 })
   latitud: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 6 })
   longitud: number;
 
   @Column({
