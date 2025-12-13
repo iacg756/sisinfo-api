@@ -82,13 +82,13 @@ export class CuponDescuentoService {
       throw new NotFoundException('El monto de la compra debe ser mayor al valor del cupón');
     }
   }
-  const totalConDescuento = total - descuento;
+  const total_con_descuento = total - descuento;
 
   return{
     cupon,
-    totalOriginal:total,
-    totalConDescuento,
-    descuentoAplicado:descuento,
+    total_original:total,
+    total_con_descuento,
+    descuento_aplicado:descuento,
     codigo:cupon.codigo,
   }
  }

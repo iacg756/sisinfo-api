@@ -80,13 +80,13 @@ export class PedidoService {
       total_original: pedido.total_original,
       total_con_descuento: pedido.total_con_descuento,
       descuento_aplicado: pedido.total_original - pedido.total_con_descuento,
-      costo_envio: pedido.costo_envio_calculado,
+      costo_envio: pedido.costo_envio,
       total_final: pedido.total_final,
-      fecha_entrega: pedido.fecha_entrega_programada,
-      direccion: pedido.direccion_envio,
-      notas:pedido.notas,
-      longitud:pedido.longitud,
-      latitud:pedido.latitud,
+      fecha_entrega: pedido.fecha_entrega,
+      direccion_envio: pedido.direccion_envio,
+      notas: pedido.notas,
+      longitud: pedido.longitud,
+      latitud: pedido.latitud,
       creado_en: pedido.creado_en,
       metodo_pago: pedido.metodo_pago,
       detalles: this.mapDetalles(pedido.detalles),
@@ -108,7 +108,7 @@ export class PedidoService {
   }
 
   async createPedido(usuario_id: number, dto: CreatePedido) {
-    //this.validarHorarioPedido();
+    this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const usuario = await this.obtenerUsuario(entityManager, usuario_id);
       const carrito = await this.obtenerCarrito(usuario_id);
@@ -121,59 +121,58 @@ export class PedidoService {
           })
           : null;
 
-      const totalOriginal = this.calcularTotalCarrito(carrito);
+      const total_original = this.calcularTotalCarrito(carrito);
       const totales = await this.calcularTotalesBase(
-        totalOriginal,
+        total_original,
         dto.tipo_entrega,
         zona ?? undefined,
         dto.codigo_cupon,
       );
-      const fechaEntrega = this.calcularFechaEntrega(
+      const fecha_entrega = this.calcularFechaEntrega(
         dto.tipo_entrega,
-        totales.totalOriginal,
-        dto.fecha_entrega_programada,
+        totales.total_original,
+        dto.fecha_entrega,
       );
 
       let cupon: Cupon_Descuento | null = null;
       if (dto.codigo_cupon) {
         const descuentoInfo = await this.aplicarCupon(
           dto.codigo_cupon,
-          totales.totalOriginal,
+          totales.total_original,
           entityManager,
         );
         cupon = descuentoInfo.cupon;
       }
+      console.log(dto);
       const pedido = entityManager.create(Pedido, {
         cliente: { id: usuario_id } as Usuario,
-        // zona relationship removed
         direccion_envio:
           dto.tipo_entrega === 'domicilio'
             ? dto.direccion_envio
             : 'retiro_tienda',
-        notas:dto.notas,
-        longitud: dto.longitud,
-        latitud : dto.latitud,
-        costo_envio_calculado: zona ? zona.costo_envio : 0,
-        total_original: totales.totalOriginal,
-        total_con_descuento: totales.totalConDescuento,
-        total_final: totales.totalFinal,
+        notas: dto.notas || '',
+        longitud: dto.longitud || 0,
+        latitud: dto.latitud || 0,
+        costo_envio: zona ? zona.costo_envio : 0,
+        total_original: totales.total_original,
+        total_con_descuento: totales.total_con_descuento,
+        total_final: totales.total_final,
         estado: 'pendiente',
         tipo_entrega: dto.tipo_entrega,
         metodo_pago: dto.metodo_pago,
-        fecha_entrega_programada: fechaEntrega,
+        fecha_entrega: fecha_entrega,
         cupon,
       });
-      const pedidoGuardado = await entityManager.save(pedido);
+      const pedido_guardado = await entityManager.save(pedido);
       const detalles = await this.crearDetallesPedido(
         carrito,
-        pedidoGuardado,
+        pedido_guardado,
         entityManager,
       );
 
       await this.carritoService.vaciarCarrito(usuario_id);
       return {
-        pedido_id: pedidoGuardado,
-        // pedido,
+        pedido_id: pedido_guardado,
         detalles,
         mensaje:
           dto.tipo_entrega === 'retiro_tienda'
@@ -185,7 +184,6 @@ export class PedidoService {
 
   async updatePedido(pedidoId: number, dto: UpdatePedido) {
     console.log(dto);
-    //this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(
         pedidoId,
@@ -196,7 +194,7 @@ export class PedidoService {
           'Solo se pueden modificar pedidos pendientes o en camino',
         );
 
-      if (dto.direccion_envio) pedido.direccion_envio  = dto.direccion_envio;
+      if (dto.direccion_envio) pedido.direccion_envio = dto.direccion_envio;
       if (dto.notas) pedido.notas = dto.notas;
       if (dto.longitud) pedido.longitud = dto.longitud;
       if (dto.latitud) pedido.latitud = dto.latitud;
@@ -227,14 +225,13 @@ export class PedidoService {
 
       if (pedido.tipo_entrega === 'domicilio') {
         if (dto.zona_id) {
-          // We just calculate cost, we don't save the zone relation anymore
           const zona = await this.obtenerZona(entityManager, dto.zona_id);
-          pedido.costo_envio_calculado = zona.costo_envio;
+          pedido.costo_envio = zona.costo_envio;
         }
-        // else keep existing cost
+
       } else {
-        // retiro_tienda
-        pedido.costo_envio_calculado = 0;
+
+        pedido.costo_envio = 0;
       }
       if (dto.cambios?.length) {
         await this.actualizarDetallesPedido(pedido, dto.cambios, entityManager);
@@ -244,32 +241,27 @@ export class PedidoService {
         });
         if (pedidoRecargado) pedido.detalles = pedidoRecargado.detalles;
       }
-      const totalOriginal = (pedido.detalles || []).reduce(
-        (sum, d) => sum + d.precioUnitarioCongelado * d.cantidad,
+      const total_original = (pedido.detalles || []).reduce(
+        (sum, d) => sum + d.precio_unitario_congelado * d.cantidad,
         0,
       );
-      // We pass null for zona because we already have the cost in pedido.costo_envio_calculado or we updated it above
-      // But wait, calculating totals base needs zona for cost.
-      // Let's assume if we didn't update zona, we use the existing cost.
-      // Actually `calcularTotalesBase` uses `zona.costo_envio`.
-      // We should probably just recalculate total final manually here since we detached zona.
 
       const totalesDesdeDetalles = await this.calcularTotalesBase(
-        totalOriginal,
+        total_original,
         pedido.tipo_entrega,
         null,
         pedido.cupon?.codigo,
       );
-      // Override cost with the one we have on pedido (which might have been updated or is existing)
-      totalesDesdeDetalles.costoEnvio = Number(pedido.costo_envio_calculado);
-      totalesDesdeDetalles.totalFinal =
-        Number(totalesDesdeDetalles.totalConDescuento) +
-        totalesDesdeDetalles.costoEnvio;
 
-      pedido.total_original = totalesDesdeDetalles.totalOriginal;
-      pedido.total_con_descuento = totalesDesdeDetalles.totalConDescuento;
-      pedido.total_final = totalesDesdeDetalles.totalFinal;
-      pedido.costo_envio_calculado = totalesDesdeDetalles.costoEnvio;
+      totalesDesdeDetalles.costo_envio = Number(pedido.costo_envio);
+      totalesDesdeDetalles.total_final =
+        Number(totalesDesdeDetalles.total_con_descuento) +
+        totalesDesdeDetalles.costo_envio;
+
+      pedido.total_original = totalesDesdeDetalles.total_original;
+      pedido.total_con_descuento = totalesDesdeDetalles.total_con_descuento;
+      pedido.total_final = totalesDesdeDetalles.total_final;
+      pedido.costo_envio = totalesDesdeDetalles.costo_envio;
       if (dto.codigo_cupon !== undefined) {
         await this.actualizarCuponPedido(
           pedido,
@@ -278,14 +270,14 @@ export class PedidoService {
         );
       }
       const totalCarrito = pedido.detalles.reduce(
-        (sum, d) => sum + d.cantidad * d.precioUnitarioCongelado,
+        (sum, d) => sum + d.cantidad * d.precio_unitario_congelado,
         0,
       );
-      if (dto.fecha_entrega_programada) {
-        pedido.fecha_entrega_programada = this.calcularFechaEntrega(
+      if (dto.fecha_entrega) {
+        pedido.fecha_entrega = this.calcularFechaEntrega(
           pedido.tipo_entrega,
           totalCarrito,
-          dto.fecha_entrega_programada,
+          dto.fecha_entrega,
         );
       }
       await entityManager.save(pedido);
@@ -293,17 +285,17 @@ export class PedidoService {
         pedido_id: pedido.id,
         cliente_id: pedido.cliente.id,
         direccion: pedido.direccion_envio,
-        notas:pedido.notas,
-        longitud:pedido.longitud,
-        latitud:pedido.latitud,
+        notas: pedido.notas,
+        longitud: pedido.longitud,
+        latitud: pedido.latitud,
         estado: pedido.estado,
         tipo_entrega: pedido.tipo_entrega,
         metodo_pago: pedido.metodo_pago,
-        fecha_entrega: pedido.fecha_entrega_programada,
+        fecha_entrega: pedido.fecha_entrega,
         total_original: pedido.total_original,
         total_con_descuento: pedido.total_con_descuento,
-        descuentoAplicado: pedido.total_original - pedido.total_con_descuento,
-        costo_envio: pedido.costo_envio_calculado,
+        descuento_aplicado: pedido.total_original - pedido.total_con_descuento,
+        costo_envio: pedido.costo_envio,
         total: pedido.total_final,
         detalles: this.mapDetalles(pedido.detalles),
       };
@@ -318,15 +310,12 @@ export class PedidoService {
           'Solo se pueden cancelar pedidos pendientes o en camino',
         );
 
-      // Usar DevolucionService para manejar la cancelación y devolución de stock
-      // Nota: DevolucionService.create maneja la actualización del estado del pedido y la devolución de stock
       await this.devolucionService.create({
         pedido_id: pedido.id,
         motivo: motivo,
         estadoStockDevuelto: 'buen_estado',
       });
 
-      // Actualizar estado localmente para el retorno (aunque ya se actualizó en BD por el servicio)
       pedido.estado = 'cancelado';
 
       await this.revertirCupon(pedido, entityManager);
@@ -401,15 +390,15 @@ export class PedidoService {
 
   async validarCupon(codigo: string, usuarioId: number) {
     const carrito = await this.obtenerCarrito(usuarioId);
-    const totalOriginal = this.calcularTotalCarrito(carrito);
+    const total_original = this.calcularTotalCarrito(carrito);
     const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
       codigo,
-      totalOriginal,
+      total_original,
     );
     return {
-      totalOriginal,
-      totalConDescuento: descuentoInfo.totalConDescuento,
-      descuentoAplicado: descuentoInfo.descuentoAplicado,
+      total_original: total_original,
+      total_con_descuento: descuentoInfo.total_con_descuento,
+      descuento_aplicado: descuentoInfo.descuento_aplicado,
       cupon: descuentoInfo.cupon,
     };
   }
@@ -428,8 +417,8 @@ export class PedidoService {
     });
     for (const pedido of pedidos) {
       if (
-        pedido.fecha_entrega_programada &&
-        pedido.fecha_entrega_programada < ahora
+        pedido.fecha_entrega &&
+        pedido.fecha_entrega < ahora
       ) {
         await this.cancelarPedido(pedido.id);
         console.log(`Pedido ${pedido.id} anulado por no ser recogido a tiempo`);
@@ -491,13 +480,13 @@ export class PedidoService {
           entityManager,
         );
         pedido.cupon = descuentoInfo.cupon;
-        pedido.total_con_descuento = descuentoInfo.totalConDescuento;
+        pedido.total_con_descuento = descuentoInfo.total_con_descuento;
       } catch (error) {
         throw new BadRequestException(error.message || 'Error aplicando cupón');
       }
     }
     pedido.total_final =
-      pedido.total_con_descuento + (pedido.costo_envio_calculado || 0);
+      pedido.total_con_descuento + (pedido.costo_envio || 0);
   }
 
   private async crearDetallesPedido(
@@ -510,7 +499,7 @@ export class PedidoService {
         pedido,
         producto: item.producto,
         cantidad: item.cantidad,
-        precioUnitarioCongelado: item.producto.precio,
+        precio_unitario_congelado: item.producto.precio,
         pedido_id: pedido.id,
         producto_id: item.producto.id,
       }),
@@ -523,10 +512,10 @@ export class PedidoService {
     const detallesGuardados = await entityManager.save(detalles);
 
     return detallesGuardados.map((d) => ({
-      producto_id: d.productoId,
+      producto_id: d.producto_id,
       nombre: d.producto.nombre,
       cantidad: d.cantidad,
-      precioUnitarioCongelado: Number(d.precioUnitarioCongelado),
+      precio_unitario_congelado: Number(d.precio_unitario_congelado),
     }));
   }
 
@@ -558,7 +547,7 @@ export class PedidoService {
         );
 
       detalle.cantidad = nuevaCantidad;
-      detalle.precioUnitarioCongelado = producto.precio;
+      detalle.precio_unitario_congelado = producto.precio;
       await entityManager.save(detalle);
 
       await this.ajustarStock(producto.id, nuevaCantidad, entityManager, true);
@@ -571,8 +560,8 @@ export class PedidoService {
         false,
       );
       await entityManager.delete(Detalle_Pedido, {
-        pedidoId: detalle.pedidoId,
-        productoId: detalle.productoId,
+        pedido_id: detalle.pedido_id,
+        producto_id: detalle.producto_id,
       });
     }
   }
@@ -618,7 +607,7 @@ export class PedidoService {
             pedido,
             producto,
             cantidad: nuevaCantidad,
-            precioUnitarioCongelado: producto.precio,
+            precio_unitario_congelado: producto.precio,
             pedido_id: pedido.id,
             producto_id: producto.id,
           });
@@ -637,30 +626,30 @@ export class PedidoService {
   }
 
   private async calcularTotalesBase(
-    totalOriginal: number,
+    total_original: number,
     tipo_entrega: string,
     zona?: Zona_Geografica | null,
-    codigoCupon?: string,
+    codigo_cupon?: string,
   ) {
-    let descuentoAplicado = 0;
-    let totalConDescuento = totalOriginal;
-    if (codigoCupon) {
+    let descuento_aplicado = 0;
+    let total_con_descuento = total_original;
+    if (codigo_cupon) {
       const descuentoInfo = await this.cuponService.mostrardescuentoaplicado(
-        codigoCupon,
-        totalOriginal,
+        codigo_cupon,
+        total_original,
       );
-      totalConDescuento = descuentoInfo.totalConDescuento;
-      descuentoAplicado = descuentoInfo.descuentoAplicado;
+      total_con_descuento = descuentoInfo.total_con_descuento;
+      descuento_aplicado = descuentoInfo.descuento_aplicado;
     }
-    const costoEnvio =
+    const costo_envio =
       tipo_entrega === 'domicilio' ? Number(zona?.costo_envio ?? 0) : 0;
-    const totalFinal = Number(totalConDescuento) + costoEnvio;
+    const total_final = Number(total_con_descuento) + costo_envio;
     return {
-      totalOriginal,
-      descuentoAplicado,
-      totalConDescuento,
-      costoEnvio,
-      totalFinal,
+      total_original,
+      descuento_aplicado,
+      total_con_descuento,
+      costo_envio,
+      total_final,
     };
   }
 
@@ -701,7 +690,7 @@ export class PedidoService {
     const ahora = new Date(
       new Date().toLocaleString('en-US', { timeZone: TIMEZONE }),
     );
-    let fechaEntrega: Date = new Date(ahora);
+    let fecha_entrega: Date = new Date(ahora);
 
     if (tipo_entrega === 'retiro_tienda') {
       const horaCierre = new Date(ahora);
@@ -714,7 +703,7 @@ export class PedidoService {
         );
       }
       // Entrega = ahora + 60 min, pero no pasa la hora de cierre
-      fechaEntrega = new Date(
+      fecha_entrega = new Date(
         Math.min(
           ahora.getTime() + MINUTOS_MINIMOS_RETIRO * 60000,
           horaCierre.getTime(),
@@ -728,7 +717,7 @@ export class PedidoService {
           );
         }
         if (!fechaSolicitada || totalCarrito < 500) {
-          fechaEntrega = new Date(ahora);
+          fecha_entrega = new Date(ahora);
         } else {
           // Validación de fecha programada
           const fecha = new Date(fechaSolicitada);
@@ -747,13 +736,13 @@ export class PedidoService {
               `La entrega programada debe estar entre las ${HORA_APERTURA}:00 y ${HORA_CIERRE}:00 (hora Bolivia).`,
             );
           }
-          fechaEntrega = fecha;
+          fecha_entrega = fecha;
         }
       } else {
         throw new BadRequestException('Tipo de entrega no válido');
       }
     }
-    return fechaEntrega;
+    return fecha_entrega;
   }
 
   private validarHorarioPedido() {
@@ -827,7 +816,7 @@ export class PedidoService {
       producto_id: d.producto.id,
       nombre: d.producto.nombre,
       cantidad: d.cantidad,
-      precio_unitario_congelado: Number(d.precioUnitarioCongelado),
+      precio_unitario_congelado: Number(d.precio_unitario_congelado),
     }));
   }
 }

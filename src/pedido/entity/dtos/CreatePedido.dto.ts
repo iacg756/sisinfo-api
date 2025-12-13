@@ -43,5 +43,5 @@ export class CreatePedido {
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  fecha_entrega_programada?: Date;
+  fecha_entrega?: Date;
 }

@@ -28,19 +28,19 @@ export class Pedido {
 
 
   @ManyToOne(() => Cupon_Descuento, { nullable: true })
-  @JoinColumn({ name: 'cupon_id' })
+  @JoinColumn({ name: 'cupon_id' },)
   cupon: Cupon_Descuento | null;
 
   @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;
 
-  @Column({ name: 'notas', length: 255, nullable: true })
+  @Column({ name: 'notas', length: 255 })
   notas: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 10, scale: 6 })
   latitud: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 10, scale: 6 })
   longitud: number;
 
   @Column({
@@ -49,7 +49,7 @@ export class Pedido {
     precision: 10,
     scale: 2,
   })
-  costo_envio_calculado: number;
+  costo_envio: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total_original: number;
@@ -80,11 +80,11 @@ export class Pedido {
   metodo_pago: string;
 
   @Column({
-    name: 'fecha_entrega_programada',
+    name: 'fecha_entrega',
     type: 'timestamp',
     nullable: true,
   })
-  fecha_entrega_programada: Date;
+  fecha_entrega: Date;
 
   @CreateDateColumn({ name: 'creado_en', type: 'timestamp' })
   creado_en: Date;

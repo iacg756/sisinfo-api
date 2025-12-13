@@ -47,7 +47,7 @@ export class UpdatePedido {
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  fecha_entrega_programada?: Date;
+  fecha_entrega?: Date;
 
   @IsOptional()
   @IsArray()
