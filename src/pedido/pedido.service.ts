@@ -83,7 +83,7 @@ export class PedidoService {
       costo_envio: pedido.costo_envio,
       total_final: pedido.total_final,
       fecha_entrega: pedido.fecha_entrega,
-      direccion: pedido.direccion_envio,
+      direccion_envio: pedido.direccion_envio,
       notas: pedido.notas,
       longitud: pedido.longitud,
       latitud: pedido.latitud,
