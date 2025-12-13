@@ -1,4 +1,4 @@
-import { Injectable,NotFoundException } from "@nestjs/common";
+import { Injectable,NotFoundException ,BadRequestException} from "@nestjs/common";
 import { Alerta } from "./entity/alerta.entity";
 import { CreateAlerta } from "./entity/dtos/CreateAlerta.dto";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -15,8 +15,8 @@ export class AlertaService {
     return await this.alertaRepository.find();
   }
 
-  async getAlertaByUsuario(idUser: number) {
-    const alerta = await this.alertaRepository.find({ where: { usuario_Id: idUser } });
+  async getAlertaByUsuario(userId: number) {
+    const alerta = await this.alertaRepository.find({ where: { usuario_Id: userId } });
     return alerta;
   }
 
@@ -28,7 +28,7 @@ export class AlertaService {
 
   async createAlerta(body: CreateAlerta) {
     const exist = await this.alertaRepository.findOneBy({ titulo: body.titulo });
-    if (exist) return;
+    if (exist) throw new BadRequestException('Ya existe una alerta con este título');
 
     const nuevaAlerta = this.alertaRepository.create({
       titulo: body.titulo,
@@ -39,8 +39,7 @@ export class AlertaService {
   }
 
   async deleteAlerta(id: number) {
-    const alerta = await this.alertaRepository.findOneBy({ alerta_Id: id });
-    if (!alerta) throw new NotFoundException('Alerta no encontrada.');
+    const alerta = await this.getOneAlerta(id);
     return await this.alertaRepository.remove(alerta);
   }
 
