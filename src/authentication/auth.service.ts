@@ -1,5 +1,4 @@
-
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException ,BadRequestException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from '../usuario/entity/usuario.entity';
@@ -41,7 +40,7 @@ export class AuthService {
       return result
     }
     catch (error) {
-      throw Error("Correo ya en uso por otra cuenta");
+      throw new BadRequestException('Correo ya en uso por otra cuenta');
     }
   }
 
