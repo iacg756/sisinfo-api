@@ -21,7 +21,7 @@ import { Roles } from '../authentication/roles.decorator';
 import { Role } from '../common/enums/role.enum';
 
 @Controller('venta_pos')
-
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class VentaPosController {
   constructor(private readonly ventaPosService: VentaPosService) { }
 
@@ -67,6 +67,7 @@ export class VentaPosController {
   }
 
 
+  @Roles(Role.ADMIN, Role.VENTAS)
   @Get('reporte/general')
   async get_reporte_completo() {
     return await this.ventaPosService.reporteCompletoVentas();
