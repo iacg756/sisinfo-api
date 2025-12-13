@@ -108,7 +108,7 @@ export class PedidoService {
   }
 
   async createPedido(usuario_id: number, dto: CreatePedido) {
-    //this.validarHorarioPedido();
+    this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const usuario = await this.obtenerUsuario(entityManager, usuario_id);
       const carrito = await this.obtenerCarrito(usuario_id);
@@ -143,15 +143,16 @@ export class PedidoService {
         );
         cupon = descuentoInfo.cupon;
       }
+      console.log(dto);
       const pedido = entityManager.create(Pedido, {
         cliente: { id: usuario_id } as Usuario,
         direccion_envio:
           dto.tipo_entrega === 'domicilio'
             ? dto.direccion_envio
             : 'retiro_tienda',
-        notas: dto.notas,
-        longitud: dto.longitud,
-        latitud: dto.latitud,
+        notas: dto.notas || '',
+        longitud: dto.longitud || 0,
+        latitud: dto.latitud || 0,
         costo_envio: zona ? zona.costo_envio : 0,
         total_original: totales.total_original,
         total_con_descuento: totales.total_con_descuento,

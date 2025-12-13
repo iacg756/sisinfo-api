@@ -28,13 +28,13 @@ export class Pedido {
 
 
   @ManyToOne(() => Cupon_Descuento, { nullable: true })
-  @JoinColumn({ name: 'cupon_id' })
+  @JoinColumn({ name: 'cupon_id' },)
   cupon: Cupon_Descuento | null;
 
-  @Column({ name: 'direccion', length: 255 })
+  @Column({ name: 'direccion_envio', length: 255 })
   direccion_envio: string;
 
-  @Column({ name: 'direccion_envio', length: 255 })
+  @Column({ name: 'notas', length: 255 })
   notas: string;
 
   @Column({ type: 'decimal', precision: 10, scale: 6 })
