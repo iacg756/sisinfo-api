@@ -5,10 +5,10 @@ import { Producto } from '../../producto/entity/producto.entity';
 @Entity()
 export class Detalle_Pedido {
   @PrimaryColumn({ name: 'pedido_id' })
-  pedidoId: number;
+  pedido_id: number;
 
   @PrimaryColumn({ name: 'producto_id' })
-  productoId: number;
+  producto_id: number;
 
   @ManyToOne(() => Pedido)
   @JoinColumn({ name: 'pedido_id' })

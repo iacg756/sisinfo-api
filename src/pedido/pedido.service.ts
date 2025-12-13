@@ -84,9 +84,9 @@ export class PedidoService {
       total_final: pedido.total_final,
       fecha_entrega: pedido.fecha_entrega,
       direccion: pedido.direccion_envio,
-      notas:pedido.notas,
-      longitud:pedido.longitud,
-      latitud:pedido.latitud,
+      notas: pedido.notas,
+      longitud: pedido.longitud,
+      latitud: pedido.latitud,
       creado_en: pedido.creado_en,
       metodo_pago: pedido.metodo_pago,
       detalles: this.mapDetalles(pedido.detalles),
@@ -149,9 +149,9 @@ export class PedidoService {
           dto.tipo_entrega === 'domicilio'
             ? dto.direccion_envio
             : 'retiro_tienda',
-        notas:dto.notas,
+        notas: dto.notas,
         longitud: dto.longitud,
-        latitud : dto.latitud,
+        latitud: dto.latitud,
         costo_envio: zona ? zona.costo_envio : 0,
         total_original: totales.total_original,
         total_con_descuento: totales.total_con_descuento,
@@ -193,7 +193,7 @@ export class PedidoService {
           'Solo se pueden modificar pedidos pendientes o en camino',
         );
 
-      if (dto.direccion_envio) pedido.direccion_envio  = dto.direccion_envio;
+      if (dto.direccion_envio) pedido.direccion_envio = dto.direccion_envio;
       if (dto.notas) pedido.notas = dto.notas;
       if (dto.longitud) pedido.longitud = dto.longitud;
       if (dto.latitud) pedido.latitud = dto.latitud;
@@ -225,7 +225,7 @@ export class PedidoService {
       if (pedido.tipo_entrega === 'domicilio') {
         if (dto.zona_id) {
           const zona = await this.obtenerZona(entityManager, dto.zona_id);
-          pedido.costo_envio= zona.costo_envio;
+          pedido.costo_envio = zona.costo_envio;
         }
 
       } else {
@@ -284,9 +284,9 @@ export class PedidoService {
         pedido_id: pedido.id,
         cliente_id: pedido.cliente.id,
         direccion: pedido.direccion_envio,
-        notas:pedido.notas,
-        longitud:pedido.longitud,
-        latitud:pedido.latitud,
+        notas: pedido.notas,
+        longitud: pedido.longitud,
+        latitud: pedido.latitud,
         estado: pedido.estado,
         tipo_entrega: pedido.tipo_entrega,
         metodo_pago: pedido.metodo_pago,
@@ -511,7 +511,7 @@ export class PedidoService {
     const detallesGuardados = await entityManager.save(detalles);
 
     return detallesGuardados.map((d) => ({
-      producto_id: d.productoId,
+      producto_id: d.producto_id,
       nombre: d.producto.nombre,
       cantidad: d.cantidad,
       precio_unitario_congelado: Number(d.precio_unitario_congelado),
@@ -559,8 +559,8 @@ export class PedidoService {
         false,
       );
       await entityManager.delete(Detalle_Pedido, {
-        pedidoId: detalle.pedidoId,
-        productoId: detalle.productoId,
+        pedido_id: detalle.pedido_id,
+        producto_id: detalle.producto_id,
       });
     }
   }
