@@ -65,4 +65,11 @@ export class VentaPosController {
   ) {
     return await this.ventaPosService.update(id, body);
   }
+
+
+  @Roles(Role.ADMIN, Role.VENTAS)
+  @Get('reporte/general')
+  async get_reporte_completo() {
+    return await this.ventaPosService.reporteCompletoVentas();
+  }
 }

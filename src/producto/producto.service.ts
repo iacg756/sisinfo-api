@@ -173,4 +173,48 @@ export class ProductoService {
     }
     return productos;
   }
+
+  async reporteCompletoProductos() {
+    const productos = await this.productoRepository.find({ relations: ['categoria', 'proveedor'] });
+
+    const detalle = productos.map(producto => {
+      const valor_stock = Number(producto.precio) * producto.stock;
+      
+      let estado_texto = 'Disponible';
+      if (producto.stock === 0) {
+        estado_texto = 'Agotado';
+      } else if (producto.stock <= producto.umbral_minimo) {
+        estado_texto = 'Stock Bajo';
+      }
+
+      return {
+        id: producto.id,
+        codigo: producto.codigo,
+        nombre: producto.nombre,
+        categoria: producto.categoria ? producto.categoria.nombre : 'Sin Categoría',
+        proveedor: producto.proveedor ? producto.proveedor.nombre : 'Sin Proveedor',
+        precio_unitario: Number(producto.precio),
+        stock_actual: producto.stock,
+        umbral_minimo: producto.umbral_minimo,
+        valor_stock: valor_stock,
+        estado: estado_texto,
+      };
+    });
+
+    const resumen = {
+      total_productos: productos.length,
+      productos_por_categoria: detalle.reduce((acc, p) => {
+        acc[p.categoria] = (acc[p.categoria] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>),
+      total_agotados: detalle.filter(p => p.stock_actual === 0).length,
+      total_stock_bajo: detalle.filter(p => p.estado === 'Stock Bajo').length,
+      valor_total_inventario: detalle.reduce((acc, p) => acc + p.valor_stock, 0),
+    };
+
+    return {
+      resumen,
+      detalle
+    };
+  }
 }
