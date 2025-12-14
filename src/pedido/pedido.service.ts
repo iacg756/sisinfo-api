@@ -20,6 +20,7 @@ import { PaginationQueryDto } from '../common/dto/paginationQuery.dto';
 import { paginate } from '../common/helpers/pagination.helper';
 import { Cupon_Descuento } from 'src/cupon_descuento/entity/cupon_descuento.entity';
 import { DevolucionService } from 'src/devolucion/devolucion.service';
+import { log } from 'console';
 
 @Injectable()
 export class PedidoService {
@@ -108,7 +109,7 @@ export class PedidoService {
   }
 
   async createPedido(usuario_id: number, dto: CreatePedido) {
-    this.validarHorarioPedido();
+    //this.validarHorarioPedido(); //TODO quitar
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const usuario = await this.obtenerUsuario(entityManager, usuario_id);
       const carrito = await this.obtenerCarrito(usuario_id);
@@ -183,7 +184,6 @@ export class PedidoService {
   }
 
   async updatePedido(pedidoId: number, dto: UpdatePedido) {
-    console.log(dto);
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.obtenerPedidoConDetalles(
         pedidoId,
@@ -324,7 +324,7 @@ export class PedidoService {
   }
 
   async tomarPedido(pedidoId: number, repartidorId: number) {
-    this.validarHorarioPedido();
+    //this.validarHorarioPedido();//TODO
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const res = await entityManager
         .createQueryBuilder()
@@ -696,19 +696,39 @@ export class PedidoService {
       const horaCierre = new Date(ahora);
       horaCierre.setHours(HORA_CIERRE, 0, 0, 0);
 
-      const minutosRestantes = (horaCierre.getTime() - ahora.getTime()) / 60000;
-      if (minutosRestantes < MINUTOS_MINIMOS_RETIRO && false) {
-        throw new BadRequestException(
-          `No puedes pedir retiro en tienda. Solo quedan ${Math.floor(minutosRestantes)} minutos antes del cierre.`,
+      if (fechaSolicitada) {
+        const fecha = new Date(fechaSolicitada);
+        if (isNaN(fecha.getTime())) {
+          throw new BadRequestException('Fecha de entrega inválida');
+        }
+        const fechaMax = new Date(ahora.getTime() + 7 * 24 * 60 * 60 * 1000);
+        if (fecha < ahora || fecha > fechaMax) {
+          throw new BadRequestException(
+            'Fecha de retiro programada inválida. Debe estar dentro de los próximos 7 días.',
+          );
+        }
+        const horaSolicitada = fecha.getHours();
+        if (horaSolicitada < HORA_APERTURA || horaSolicitada >= HORA_CIERRE) {
+          throw new BadRequestException(
+            `El retiro programado debe estar entre las ${HORA_APERTURA}:00 y ${HORA_CIERRE}:00 (hora Bolivia).`,
+          );
+        }
+        fecha_entrega = fecha;
+      } else {
+        const minutosRestantes = (horaCierre.getTime() - ahora.getTime()) / 60000;
+        if (minutosRestantes < MINUTOS_MINIMOS_RETIRO && false) {
+          throw new BadRequestException(
+            `No puedes pedir retiro en tienda. Solo quedan ${Math.floor(minutosRestantes)} minutos antes del cierre.`,
+          );
+        }
+        // Entrega = ahora + 60 min, pero no pasa la hora de cierre
+        fecha_entrega = new Date(
+          Math.min(
+            ahora.getTime() + MINUTOS_MINIMOS_RETIRO * 60000,
+            horaCierre.getTime(),
+          ),
         );
       }
-      // Entrega = ahora + 60 min, pero no pasa la hora de cierre
-      fecha_entrega = new Date(
-        Math.min(
-          ahora.getTime() + MINUTOS_MINIMOS_RETIRO * 60000,
-          horaCierre.getTime(),
-        ),
-      );
     } else {
       if (tipo_entrega === 'domicilio') {
         if (totalCarrito < 500 && fechaSolicitada) {
