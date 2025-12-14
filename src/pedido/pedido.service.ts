@@ -571,6 +571,16 @@ export class PedidoService {
     cambios: any[],
     entityManager: EntityManager,
   ) {
+    // Identificar items que fueron eliminados (están en pedido.detalles pero no en cambios)
+    const productosEnCambios = new Set(cambios.map((c) => c.producto_id));
+    const detallesAEliminar = pedido.detalles.filter(
+      (d) => !productosEnCambios.has(d.producto.id),
+    );
+
+    for (const detalle of detallesAEliminar) {
+      await this.actualizarDetalleProducto(detalle, 0, entityManager);
+    }
+
     for (const cambio of cambios) {
       const detalleExistente = pedido.detalles.find(
         (d) => d.producto.id === cambio.producto_id,
