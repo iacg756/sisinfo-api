@@ -109,7 +109,7 @@ export class PedidoService {
   }
 
   async createPedido(usuario_id: number, dto: CreatePedido) {
-    //this.validarHorarioPedido(); //TODO quitar
+    this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const usuario = await this.obtenerUsuario(entityManager, usuario_id);
       const carrito = await this.obtenerCarrito(usuario_id);
@@ -324,7 +324,7 @@ export class PedidoService {
   }
 
   async tomarPedido(pedidoId: number, repartidorId: number) {
-    //this.validarHorarioPedido();//TODO
+    this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const res = await entityManager
         .createQueryBuilder()
