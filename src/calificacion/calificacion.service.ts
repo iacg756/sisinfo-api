@@ -30,7 +30,7 @@ export class CalificacionService {
     });
   }
 
-  async getOne(id: number) {
+  async getOne(id: number) : Promise<Calificacion>{
     const calificacion = await this.calificacionRepository.findOne({
       where: { id },
       relations: ['pedido'],
@@ -41,7 +41,7 @@ export class CalificacionService {
     return calificacion;
   }
 
-  async create(body: CreateCalificacion, clienteId: number) {
+  async create(body: CreateCalificacion, clienteId: number): Promise<Calificacion> {
     const pedido = await this.pedidoRepository.findOne({
       where: { id: body.pedido_id },
       relations: ['cliente'],
