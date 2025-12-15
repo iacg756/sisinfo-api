@@ -36,7 +36,10 @@ export class CalificacionController {
 
   @Roles(Role.CLIENTE)
   @Post()
-  async createCalificacion(@Body() body: CreateCalificacion, @Req() req: any) {
+  async createCalificacion(
+    @Body() body: CreateCalificacion, 
+    @Req() req: Request & { user: any }
+  ) {
     const clienteId = req.user.id; 
     return await this.calificacionService.create(body, clienteId);
   }

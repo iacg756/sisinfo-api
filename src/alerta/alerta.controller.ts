@@ -29,25 +29,34 @@ export class AlertaController {
 
   @Roles(Role.ADMIN ,Role.ALMACEN)
   @Get('mis-alertas')
-  getMisAlertas(@Req() req) {
+  getMisAlertas(@Req() req: Request & { user: any }) {
     return this.alertaService.getAlertaByUsuario(req.user.id);
   }
 
   @Roles(Role.ADMIN ,Role.ALMACEN)
   @Get(':id')
-  async getOneAlerta(@Param('id',ParseIntPipe) id: number, @Req() req){
+  async getOneAlerta(
+    @Param('id',ParseIntPipe) id: number,
+    @Req() req: Request & { user: any }
+  ){
     return await this.alertaService.getOneAlerta(id,req.user.id,req.user.role);
   }
 
   @Roles(Role.ADMIN )
   @Post()
-  async createAlerta(@Body() body: CreateAlerta, @Req() req) {
+  async createAlerta(
+    @Body() body: CreateAlerta, 
+    @Req() req: Request & { user: any }
+  ) {
     return await this.alertaService.createAlerta(body, req.user.id,req.user.role);
   }
 
   @Roles(Role.ADMIN )
   @Delete(':id')
-  async deleteAlerta(@Param('id',ParseIntPipe) id: number, @Req() req) {
+  async deleteAlerta(
+    @Param('id',ParseIntPipe) id: number, 
+    @Req() req: Request & { user: any }
+) {
     return await this.alertaService.deleteAlerta(id, req.user.role);
   }
 }

@@ -28,16 +28,19 @@ export class CarritoCompraController {
 
   @Get('mi-carrito')
   @UseGuards(JwtAuthGuard)
-  getCarritoUsuario(@Req() req: Request & { user: any }) {
+  async getCarritoUsuario(@Req() req: Request & { user: any }) {
     const usuarioId = req.user.id;
-    return this.carritoService.getCarritoByUsuario(usuarioId);
+    return await this.carritoService.getCarritoByUsuario(usuarioId);
   }
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  addProductoToCarrito(@Req() req: Request & { user: any }, @Body() dto: AddProductoCarrito) {
+  async addProductoToCarrito(
+    @Req() req: Request & { user: any }, 
+    @Body() dto: AddProductoCarrito
+  ) {
     const usuarioId = req.user.id;
-    return this.carritoService.addProductoToCarrito(
+    return await this.carritoService.addProductoToCarrito(
       usuarioId,
       dto.productoId,
       dto.cantidad,
@@ -46,13 +49,13 @@ export class CarritoCompraController {
 
   @Put('item/:detalleId')
   @UseGuards(JwtAuthGuard)
-  updateCantidadProducto(
+  async updateCantidadProducto(
     @Req() req: Request & { user: any },
     @Param('detalleId', ParseIntPipe) detalleId: number,
     @Body() dto: UpdateProductoCarrito,
   ) {
     const usuarioId = req.user.id;
-    return this.carritoService.updateCantidadProducto(
+    return await this.carritoService.updateCantidadProducto(
       usuarioId,
       detalleId,
       dto.cantidad,
@@ -61,18 +64,18 @@ export class CarritoCompraController {
 
   @Delete('item/:detalleId')
   @UseGuards(JwtAuthGuard)
-  removeProducto(
-    @Req() req,
+  async removeProducto(
+    @Req() req: Request & { user: any },
     @Param('detalleId', ParseIntPipe) detalleId: number,
   ) {
     const usuarioId = req.user.id;
-    return this.carritoService.removeProducto(usuarioId, detalleId);
+    return await this.carritoService.removeProducto(usuarioId, detalleId);
   }
 
   @Delete()
   @UseGuards(JwtAuthGuard)
-  clearCarrito(@Req() req) {
+  async clearCarrito(@Req() req: Request & { user: any }) {
     const usuarioId = req.user.id;
-    return this.carritoService.clearCarrito(usuarioId);
+    return await this.carritoService.clearCarrito(usuarioId);
   }
 }
