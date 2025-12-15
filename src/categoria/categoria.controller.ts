@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
 } from '@nestjs/common';
@@ -45,14 +46,14 @@ export class CategoriaController {
 
   @Public()
   @Get(':id')
-  async getOne(@Param('id') id: number) {
+  async getOne(@Param('id',ParseIntPipe) id: number) {
     return await this.categoriaService.getOne(id);
   }
     
   @Roles(Role.ADMIN)
   @Put(':id')
   async updateCategoria(
-    @Param('id') id: number,
+    @Param('id',ParseIntPipe) id: number,
     @Body() body: UpdateCategoriaDto,
   ) {
     return this.categoriaService.update(id, body);
@@ -60,7 +61,7 @@ export class CategoriaController {
 
   @Roles(Role.ADMIN)
   @Delete(':id')
-  async deleteCategoria(@Param('id') id: number) {
+  async deleteCategoria(@Param('id',ParseIntPipe) id: number) {
     return await this.categoriaService.delete(id);
   }
 }

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { 
+  Injectable, 
+  NotFoundException ,
+  BadRequestException
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Categoria } from './entity/categoria.entity';
@@ -23,17 +27,17 @@ export class CategoriaService {
     });
   }
 
-  async getAll() {
+  async getAll(): Promise<Categoria[]> {
     return await this.categoriaRepository.find();
   }
 
-  async getOne(id: number) {
+  async getOne(id: number): Promise<Categoria> {
     const foundById = await this.categoriaRepository.findOneBy({ id });
     if (!foundById) throw new NotFoundException(`Categoria no encontrada`);
     return foundById;
   }
 
-  async searchByName(search: string) {
+  async searchByName(search: string): Promise<Categoria[]> {
     const categorias = await this.categoriaRepository
       .createQueryBuilder('categoria')
       .where('LOWER(categoria.nombre) LIKE :name', {
@@ -49,11 +53,11 @@ export class CategoriaService {
     return categorias;
   }
 
-  async create(body: CreateCategoria) {
+  async create(body: CreateCategoria): Promise<Categoria> {
     const exists = await this.categoriaRepository.findOneBy({
       nombre: body.nombre,
     });
-    if (exists) throw new Error('Ya existe una categoría con ese nombre.');
+    if (exists) throw new BadRequestException('Ya existe una categoría con ese nombre.');
 
     const categoria = this.categoriaRepository.create({
       nombre: body.nombre,
@@ -62,7 +66,7 @@ export class CategoriaService {
     return await this.categoriaRepository.save(categoria);
   }
 
-  async update(id: number, body: UpdateCategoriaDto) {
+  async update(id: number, body: UpdateCategoriaDto) : Promise<Categoria>{
     const categoria = await this.categoriaRepository.findOneBy({ id });
     if (!categoria) throw new NotFoundException('Categoría no encontrada');
     const updateData: Partial<Categoria> = {};
@@ -73,8 +77,12 @@ export class CategoriaService {
     return this.getOne(id);
   }
   
-  async delete(id: number) {
-    return await this.categoriaRepository.delete(id);
+  async delete(id: number): Promise<Categoria>{
+    const exists = await this.categoriaRepository.findOneBy({ id });
+    if (!exists) throw new NotFoundException('Categoría no encontrada');
+    
+    await this.categoriaRepository.delete(id);
+    return exists;
   }
 
 }
