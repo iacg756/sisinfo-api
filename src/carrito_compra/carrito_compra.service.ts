@@ -28,12 +28,12 @@ export class CarritoCompraService {
     });
   }
 
-  async createCarritoParaUsuario(usuario: any) {
+  async createCarritoParaUsuario(usuario: any): Promise<Carrito_Compra>  {
     const nuevoCarrito = this.carritoRepository.create({ usuario_id: usuario });
     return this.carritoRepository.save(nuevoCarrito);
   }
 
-  async getCarritoByUsuario(usuarioId: number) {
+  async getCarritoByUsuario(usuarioId: number): Promise<Carrito_Compra>  {
     const carrito = await this.carritoRepository.findOne({
       where: { usuario_id: { id: usuarioId } },
       relations: ['detalles', 'detalles.producto'],
@@ -49,7 +49,7 @@ export class CarritoCompraService {
     usuarioId: number,
     productoId: number,
     cantidad: number,
-  ) {
+  ) : Promise<Detalle_Carrito> {
     const carrito = await this.findCarritoByUsuario(usuarioId);
     const producto = await this.productoRepository.findOneBy({ id: productoId });
 
@@ -81,7 +81,7 @@ export class CarritoCompraService {
     usuarioId: number,
     detalleId: number,
     nuevaCantidad: number,
-  ) {
+  ) : Promise<Detalle_Carrito> {
     const item = await this.validateDetalleCarrito(usuarioId, detalleId);
 
     if (nuevaCantidad <= 0) {
@@ -92,7 +92,7 @@ export class CarritoCompraService {
     }
   }
 
-  async removeProducto(usuarioId: number, detalleId: number) {
+  async removeProducto(usuarioId: number, detalleId: number) : Promise<Detalle_Carrito> {
     const item = await this.validateDetalleCarrito(usuarioId, detalleId);
     return this.detalleRepository.remove(item);
   }

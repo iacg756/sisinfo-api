@@ -28,14 +28,14 @@ export class CarritoCompraController {
 
   @Get('mi-carrito')
   @UseGuards(JwtAuthGuard)
-  getCarritoUsuario(@Req() req) {
+  getCarritoUsuario(@Req() req: Request & { user: any }) {
     const usuarioId = req.user.id;
     return this.carritoService.getCarritoByUsuario(usuarioId);
   }
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  addProductoToCarrito(@Req() req, @Body() dto: AddProductoCarrito) {
+  addProductoToCarrito(@Req() req: Request & { user: any }, @Body() dto: AddProductoCarrito) {
     const usuarioId = req.user.id;
     return this.carritoService.addProductoToCarrito(
       usuarioId,
@@ -47,7 +47,7 @@ export class CarritoCompraController {
   @Put('item/:detalleId')
   @UseGuards(JwtAuthGuard)
   updateCantidadProducto(
-    @Req() req,
+    @Req() req: Request & { user: any },
     @Param('detalleId', ParseIntPipe) detalleId: number,
     @Body() dto: UpdateProductoCarrito,
   ) {
