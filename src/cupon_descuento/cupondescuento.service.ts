@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { 
+  Injectable, 
+  NotFoundException ,
+  BadRequestException
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Cupon_Descuento } from './entity/cupon_descuento.entity';
@@ -22,13 +26,13 @@ export class CuponDescuentoService {
       useQueryBuilder: true,
     });
   }
-  async getOne(id: number) {
+  async getOne(id: number): Promise<Cupon_Descuento> {
     const foundById = await this.cupondescuentoRepository.findOneBy({ id });
     if (!foundById) throw new NotFoundException('Cupon no encontrado');
     return foundById;
   }
 
-  async getByCodigo(codigo:string){
+  async getByCodigo(codigo:string): Promise<Cupon_Descuento>{
     const cupon = await this.cupondescuentoRepository.findOneBy({ codigo });
     if (!cupon) throw new NotFoundException('Cupon no valido');
     
@@ -44,15 +48,15 @@ export class CuponDescuentoService {
     return cupon;
   }
 
-  async create(body: CreateCuponDescuento) {
+  async create(body: CreateCuponDescuento): Promise<Cupon_Descuento> {
     const existing = await this.cupondescuentoRepository.findOneBy({ codigo: body.codigo });
-    if (existing) throw new NotFoundException('El codigo del cupon ya existe');
+    if (existing) throw new BadRequestException('El codigo del cupon ya existe');
 
     const newcupon =this.cupondescuentoRepository.create(body);
     return await this.cupondescuentoRepository.save(newcupon);
  }
 
- async update(id:number,body:UpdateCuponDescuento){
+ async update(id:number,body:UpdateCuponDescuento): Promise<Cupon_Descuento>{
     const cupon = await this.cupondescuentoRepository.findOneBy({ id });
     if (!cupon) throw new NotFoundException('Cupon de descuento no encontrado');
 
@@ -60,11 +64,15 @@ export class CuponDescuentoService {
     await this.cupondescuentoRepository.save(cupon);
     return this.getOne(id);
  }
-  async delete(id: number) {
-    return await this.cupondescuentoRepository.delete(id);
+  async delete(id: number): Promise<Cupon_Descuento> {
+    const cupon = await this.cupondescuentoRepository.findOneBy({ id });
+    if (!cupon) throw new NotFoundException('Cupón no encontrado');
+  
+    await this.cupondescuentoRepository.delete(id);
+    return cupon; 
   }
 
- async applyCupon(codigo:string, total:number){
+ async calculateCuponDiscount(codigo:string, total:number){
   const cupon = await this.getByCodigo(codigo);
   if (!cupon) throw new NotFoundException('Cupón no encontrado');
 

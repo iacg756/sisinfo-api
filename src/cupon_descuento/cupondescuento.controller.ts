@@ -6,6 +6,7 @@ import {
   Param, 
   Delete, 
   Put,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CreateCuponDescuento } from './entity/dtos/CreateCuponDescuento.dto';
 import { CuponDescuentoService } from './cupondescuento.service';
@@ -31,7 +32,7 @@ export class CuponDescuentoController {
 
   @Roles(Role.ADMIN)
   @Get(':id')
-  async getOne(@Param('id') id: number) {
+  async getOne(@Param('id',ParseIntPipe) id: number) {
     return await this.cuponService.getOne(id);
   }
 
@@ -49,20 +50,20 @@ export class CuponDescuentoController {
 
   @Roles(Role.ADMIN)
   @Put(':id')
-  async updateCupon(@Param('id') id: number, @Body() body: UpdateCuponDescuento) {
+  async updateCupon(@Param('id',ParseIntPipe) id: number, @Body() body: UpdateCuponDescuento) {
     return await this.cuponService.update(id, body);
   }
 
   @Roles(Role.ADMIN)
   @Delete(':id')
-  async deleteCupon(@Param('id') id: number) {
+  async deleteCupon(@Param('id',ParseIntPipe) id: number) {
     return await this.cuponService.delete(id);
   }
 
   @Roles(Role.ADMIN,Role.CLIENTE,Role.VENTAS)
   @Post('aplicarcupon')
-  async applyCupon(@Body() body: { codigo: string; total: number }) {
+  async calculateCuponDiscount(@Body() body: { codigo: string; total: number }) {
     const { codigo, total } = body;
-    return await this.cuponService.applyCupon(codigo, total);
+    return await this.cuponService.calculateCuponDiscount(codigo, total);
   }
 }

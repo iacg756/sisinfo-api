@@ -402,7 +402,7 @@ export class PedidoService {
   async validateCupon(codigo: string, usuarioId: number) {
     const carrito = await this.getCarrito(usuarioId);
     const totalOriginal = this.calculateTotalCarrito(carrito);
-    const descuentoInfo = await this.cuponService.applyCupon(
+    const descuentoInfo = await this.cuponService.calculateCuponDiscount(
       codigo,
       totalOriginal,
     );
@@ -442,7 +442,7 @@ export class PedidoService {
     total: number,
     entityManager: EntityManager,
   ) {
-    const descuentoInfo = await this.cuponService.applyCupon(
+    const descuentoInfo = await this.cuponService.calculateCuponDiscount(
       codigo,
       total,
     );
@@ -645,7 +645,7 @@ export class PedidoService {
     let descuentoAplicado = 0;
     let totalConDescuento = totalOriginal;
     if (codigoCupon) {
-      const descuentoInfo = await this.cuponService.applyCupon(
+      const descuentoInfo = await this.cuponService.calculateCuponDiscount(
         codigoCupon,
         totalOriginal,
       );
