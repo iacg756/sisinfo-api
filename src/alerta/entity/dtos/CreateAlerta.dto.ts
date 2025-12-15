@@ -1,9 +1,4 @@
-import {
-  IsString,
-  IsNotEmpty,
-  IsInt,
-  IsPositive,
-} from 'class-validator';
+import {IsString,IsNotEmpty,} from 'class-validator';
   
 export class CreateAlerta{
   @IsString()
@@ -13,9 +8,4 @@ export class CreateAlerta{
   @IsString()
   @IsNotEmpty()
   descripcion: string;
-
-  @IsNotEmpty()
-  @IsInt()
-  @IsPositive()
-  usuario_Id: number;
 }
