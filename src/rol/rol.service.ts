@@ -14,19 +14,19 @@ export class RolService{
     private readonly rolRepository:Repository<Rol>,
   ){}
     
-  async getAll(){
+  async getAll(): Promise<Rol[]>{
     var found=await this.rolRepository.find();
     if(found.length==0) throw new NotFoundException("No existen roles");
     return found
   }
   
-  async getOne(id: number){
+  async getOne(id: number): Promise<Rol>{
     const foundById = await this.rolRepository.findOneBy({ id });
     if (!foundById) throw new NotFoundException(`Rol no encontrado`);
     return foundById;
   }
 
-  async create(body: CreateRol){
+  async create(body: CreateRol): Promise<Rol>{
     const exists = await this.rolRepository.findOne({ where: { nombre: body.nombre }});
     if (exists) throw new BadRequestException("El rol ya existe");
         

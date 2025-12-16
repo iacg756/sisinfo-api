@@ -3,7 +3,8 @@ import {
     Get, 
     Post, 
     Body, 
-    Param, 
+    Param,
+    ParseIntPipe, 
 } from "@nestjs/common";
 import { RolService } from "./rol.service";
 import { CreateRol } from "./entity/dtos/CreateRol.dto";
@@ -26,7 +27,7 @@ export class RolController {
 
     @Roles(Role.ADMIN)
     @Get(':id')
-    async getOneRol(@Param('id') id: number) {
+    async getOneRol(@Param('id',ParseIntPipe) id: number) {
         return await this.rolService.getOne(id);
     }
 
