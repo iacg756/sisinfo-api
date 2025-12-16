@@ -38,14 +38,14 @@ export class VentaPosService {
     });
   }
 
-  async getAll() {
+  async getAll(): Promise<VentaPos[]> {
     const found = await this.ventaPosRepository.find({
       relations: ['vendedor', 'detalles', 'detalles.producto'],
     });
     return found;
   }
   
-  async getOne(id: number) {
+  async getOne(id: number) : Promise<VentaPos>{
     const foundById = await this.ventaPosRepository.findOne({
       where: { id },
       relations: ['vendedor', 'detalles', 'detalles.producto'],
@@ -73,7 +73,7 @@ export class VentaPosService {
     return vendedor;
   }
 
-  async create(body: CreateVentaPosDto) {
+  async create(body: CreateVentaPosDto): Promise<VentaPos> {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const vendedor = await entityManager.findOneBy(Usuario, {
         id: body.vendedor_id,
@@ -134,7 +134,7 @@ export class VentaPosService {
     });
   }
 
-  async update(id: number, body: UpdateVentaPosDto) {
+  async update(id: number, body: UpdateVentaPosDto): Promise<VentaPos> {
     const venta = await this.getOne(id);
 
     if (body.vendedor_id) {

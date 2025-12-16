@@ -40,7 +40,7 @@ export class VentaPosController {
 
   @Roles(Role.ADMIN, Role.VENTAS)
   @Post()
-  async createVentaPos(@Req() req, @Body() body: CreateVentaPosDto) {
+  async createVentaPos(@Req() req: Request & { user: any }, @Body() body: CreateVentaPosDto) {
     body.vendedor_id = req.user.id;
     return await this.ventaPosService.create(body);
   }
