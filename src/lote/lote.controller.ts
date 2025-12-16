@@ -6,6 +6,7 @@ import {
   Param,
   Delete,
   Put,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { LoteService } from './lote.service';
 import { CreateLote } from './entity/dtos/CreateLote.dto';
@@ -52,7 +53,7 @@ export class LoteController {
   async procesarVencidos() {
     return this.loteService.actualizarVencidos();
   }
-  
+
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Put('verificar-vencidos')
   async verificarVencidos() {
@@ -61,13 +62,16 @@ export class LoteController {
 
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Delete(':id')
-  async deleteLote(@Param('id') id: number) {
+  async deleteLote(@Param('id',ParseIntPipe) id: number) {
     return await this.loteService.delete(id);
   }
 
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Put(':id')
-  async updateLote(@Param('id') id: number, @Body() body: UpdateLote) {
+  async updateLote(
+    @Param('id',ParseIntPipe) id: number, 
+    @Body() body: UpdateLote
+  ) {
     return await this.loteService.update(id, body);
   }
 }

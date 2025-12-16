@@ -38,13 +38,13 @@ export class LoteService {
     });
   }
 
-  async getLotesVencidos() {
+  async getLotesVencidos(): Promise<Lote[]> {
     return this.loteRepository.find({
       where: { esta_vencido: true },
       relations: ['producto'],
     });
   }
-  
+
   async actualizarVencidos() {
     const hoy = new Date();
     const lotes = await this.loteRepository.find({
@@ -66,7 +66,7 @@ export class LoteService {
     };
   }
 
-  async create(body: CreateLote) {
+  async create(body: CreateLote) : Promise<Lote>{
     const producto = await this.productoRepository.findOneBy({ id: body.producto_id, });
 
     if (!producto) {
@@ -85,7 +85,7 @@ export class LoteService {
     return await this.loteRepository.save(lote);
   }
 
-  async update(idLote: number, body: UpdateLote) {
+  async update(idLote: number, body: UpdateLote) : Promise<Lote>{
     const loteAEncontrar = await this.loteRepository.findOneBy({ id: idLote });
     if (!loteAEncontrar) throw new NotFoundException('Lote no registrado');
 
@@ -131,10 +131,12 @@ export class LoteService {
   }
 
   async checkLotesVencidos() {
+    const hoy = new Date();
+    const lotes = await this.loteRepository.find();
 
-    for (const lote of await this.loteRepository.find()) {
+    for (const lote of lotes) {
       const fechaVenc = new Date(lote.fechaVencimiento);
-      const hoy = new Date();
+
       if (fechaVenc <= hoy && lote.esta_vencido == false) {
         lote.esta_vencido = true;
 
@@ -193,7 +195,7 @@ export class LoteService {
         fechaIngreso: lote.fechaIngreso,
         fechaVencimiento: lote.fechaVencimiento,
         diasParaVencer,
-        estaVencido: lote.esta_vencido,
+        esta_vencido: lote.esta_vencido,
         vencePronto: diasParaVencer !== null && diasParaVencer <= 30 && diasParaVencer >= 0,
         estadoStock,
       };
