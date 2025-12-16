@@ -95,11 +95,11 @@ export class VentaPosService {
 
       for (const detalleDto of body.detalles) {
         const producto = await entityManager.findOneBy(Producto, {
-          id: detalleDto.producto_id,
+          id: detalleDto.productoId,
         });
         if (!producto) {
           throw new NotFoundException(
-            `Producto con ID ${detalleDto.producto_id} no encontrado`,
+            `Producto con ID ${detalleDto.productoId} no encontrado`,
           );
         }
 

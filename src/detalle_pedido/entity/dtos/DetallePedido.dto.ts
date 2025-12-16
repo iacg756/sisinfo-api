@@ -7,7 +7,7 @@ import {
 export class DetallePedidoDto {
   @IsInt()
   @IsPositive()
-  producto_id: number;
+  productoId: number;
 
   @IsInt()
   @Min(0)
