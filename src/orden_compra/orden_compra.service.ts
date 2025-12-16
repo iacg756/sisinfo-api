@@ -1,10 +1,9 @@
 import { Orden_Compra } from './entity/orden_compra.entity';
-import { Injectable } from '@nestjs/common';
+import { Injectable ,NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Proveedor } from '../proveedor/entity/proveedor.entity';
 import { CreateOrdenCompra } from './entity/dtos/CreateOrdenCompra.dto';
-import { NotFoundException } from '@nestjs/common';
 import { Detalle_Orden_Compra } from 'src/detalle_orden_compra/entity/detalle_orden_compra.entity';
 import { Producto } from 'src/producto/entity/producto.entity';
 import { PaginationQueryDto } from 'src/common/dto/paginationQuery.dto';
@@ -32,7 +31,7 @@ export class OrdenCompraService {
       useQueryBuilder: true,
     });
   }
-  async getOrdenCompra(id: number) {
+  async getOrdenCompra(id: number): Promise<Orden_Compra> {
     const ordenCompra = await this.ordenCompraRepository.findOne({
       where: { id },
       relations: ['proveedor', 'detalles', 'detalles.producto'],
@@ -81,7 +80,7 @@ export class OrdenCompraService {
     });
   }
     
-  async updateOrdenCompraRecibido(id:number){
+  async updateOrdenCompraRecibido(id:number): Promise<Orden_Compra>{
     const orden_Compra = await this.ordenCompraRepository.findOneBy({id});
     
     if(!orden_Compra) throw new NotFoundException('Orden de compra no encontrada');
@@ -92,7 +91,7 @@ export class OrdenCompraService {
     return orden_Compra;
   }
   
-  async delete(id: number) {
+  async delete(id: number): Promise<Orden_Compra> {
     const ordenCompra = await this.ordenCompraRepository.findOne({
       where: { id },
       relations: ['detalles'],
