@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
   Req,
@@ -30,14 +31,14 @@ export class UsuarioController {
   findAll(@FilterQuery() paginationQuery: PaginationQueryDto) {
     return this.userService.findAll(paginationQuery);
   }
-  
+
   @Get('perfil')
-  async getProfile(@Req() req) {
+  async getProfile(@Req() req: Request & { user: any }) {
     return await this.userService.findById(req.user.id);
   }
 
   @Put('perfil')
-  async updateProfile(@Req() req, @Body() body: UpdateProfileDto) {
+  async updateProfile(@Req() req: Request & { user: any }, @Body() body: UpdateProfileDto) {
     return await this.userService.update(req.user.id, body);
   }
 
@@ -49,19 +50,19 @@ export class UsuarioController {
 
   @Roles(Role.ADMIN)
   @Get(':id')
-  async getUsuarioById(@Param('id') id: number) {
+  async getUsuarioById(@Param('id',ParseIntPipe) id: number) {
     return await this.userService.findById(id);
   }
   
   @Roles(Role.ADMIN)
   @Put(':id')
-  async updateUsuario(@Param('id') id: number, @Body() body: UpdateUsuario) {
+  async updateUsuario(@Param('id',ParseIntPipe) id: number, @Body() body: UpdateUsuario) {
     return await this.userService.update(id, body);
   }
 
   @Roles(Role.ADMIN)
   @Delete(':id')
-  async deleteUsuario(@Param('id') id: number) {
+  async deleteUsuario(@Param('id',ParseIntPipe) id: number) {
     return this.userService.delete(id);
   }
 

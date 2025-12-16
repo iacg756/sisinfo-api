@@ -31,13 +31,13 @@ export class UsuarioService {
     });
   }
 
-  async findById(id: number) {
+  async findById(id: number): Promise<Usuario>  {
     const user = (await this.userRepository.findBy({ id }))[0];
     if (!user) throw new NotFoundException("Usuario no encontrado");
     return user
   }
   
-  async create(body: CreateUsuario) {
+  async create(body: CreateUsuario){
     const Hash = await this.hashingService.hash(body.password);
     const rol = await this.rolRepository.findOne({ where: { id: body.rolId } });
     if (!rol) throw new NotFoundException("Rol inexistente");
