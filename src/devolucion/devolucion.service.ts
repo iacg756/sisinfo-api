@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { 
+  Injectable, 
+  NotFoundException, 
+  BadRequestException 
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Devolucion } from './entity/devolucion.entity';
@@ -39,7 +43,7 @@ export class DevolucionService {
     });
   }
 
-  async getOne(id: number) {
+  async getOne(id: number) :Promise<Devolucion> {
     const devolucion = await this.devolucionRepository.findOne({
       where: { id },
       relations: ['pedido', 'ventaPos'],
@@ -48,7 +52,7 @@ export class DevolucionService {
     return devolucion;
   }
 
-  async create(body: CreateDevolucion) {
+  async create(body: CreateDevolucion):Promise<Devolucion> {
     if (!body.pedido_id && !body.venta_pos_id) {
       throw new BadRequestException('Debe proporcionar un ID de Pedido o de Venta POS');
     }
@@ -116,18 +120,18 @@ export class DevolucionService {
     return devolucionGuardada;
   }
 
-  async update(id: number, body: UpdateDevolucion) {
+  async update(id: number, body: UpdateDevolucion):Promise<Devolucion> {
     const devolucion = await this.getOne(id);
     Object.assign(devolucion, body);
     return await this.devolucionRepository.save(devolucion);
   }
 
-  async delete(id: number) {
+  async delete(id: number):Promise<Devolucion> {
     const devolucion = await this.getOne(id);
     return await this.devolucionRepository.remove(devolucion);
   }
-  
-  private async restaurarStock(detalles: any[]) {
+
+  private async restaurarStock(detalles: any[]):Promise<void> {
   for (const det of detalles) {
     const producto = det.producto;
     producto.stock += det.cantidad;

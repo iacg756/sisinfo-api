@@ -7,6 +7,7 @@ import {
   Delete,
   Put,
   UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { DevolucionService } from './devolucion.service';
 import { CreateDevolucion } from './entity/dto/CreateDevolucion.dto';
@@ -31,7 +32,7 @@ export class DevolucionController {
 
   @Roles(Role.ADMIN, Role.VENTAS, Role.ALMACEN)
   @Get(':id')
-  async getOne(@Param('id') id: number) {
+  async getOne(@Param('id',ParseIntPipe) id: number) {
     return await this.devolucionService.getOne(id);
   }
 
@@ -43,13 +44,16 @@ export class DevolucionController {
 
   @Roles(Role.ADMIN, Role.VENTAS)
   @Put(':id')
-  async updateDevolucion(@Param('id') id: number, @Body() body: UpdateDevolucion) {
+  async updateDevolucion(
+    @Param('id',ParseIntPipe) id: number,
+    @Body() body: UpdateDevolucion
+  ) {
     return await this.devolucionService.update(id, body);
   }
 
   @Roles(Role.ADMIN)
   @Delete(':id')
-  async deleteDevolucion(@Param('id') id: number) {
+  async deleteDevolucion(@Param('id',ParseIntPipe) id: number) {
     return await this.devolucionService.delete(id);
   }
 }
