@@ -6,6 +6,7 @@ import {
   Param,
   Delete,
   Put,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CreateProducto } from './entity/dtos/CreateProducto.dto';
 import { ProductoService } from './producto.service';
@@ -44,19 +45,19 @@ export class ProductoController {
 
   @Public()
   @Get(':id')
-  async getOne(@Param('id') id: number) {
+  async getOne(@Param('id',ParseIntPipe) id: number) {
     return await this.productoService.getOne(id);
   }
 
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Put(':id')
-  async updateProducto(@Param('id') id: number, @Body() body: UpdateProducto) {
+  async updateProducto(@Param('id',ParseIntPipe) id: number, @Body() body: UpdateProducto) {
     return await this.productoService.update(id, body);
   }
   
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Delete(':id')
-  async deleteProducto(@Param('id') id: number) {
+  async deleteProducto(@Param('id',ParseIntPipe) id: number) {
     return await this.productoService.delete(id);
   }
 

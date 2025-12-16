@@ -12,7 +12,6 @@ import { Usuario } from 'src/usuario/entity/usuario.entity';
 import { In } from 'typeorm';
 import { Alerta } from 'src/alerta/entity/alerta.entity';
 
-
 @Injectable()
 export class ProductoService {
   constructor(
@@ -37,14 +36,14 @@ export class ProductoService {
       useQueryBuilder: true,
     });
   }
-  
-  async getOne(id: number) {
+
+  async getOne(id: number): Promise<Producto>  {
     const foundById = await this.productoRepository.findOneBy({ id });
     if (!foundById) throw new NotFoundException(`Producto no encontrado`);
     return foundById;
   }
   
-  async getAlertasStockBajo() {
+  async getAlertasStockBajo(): Promise<Producto[]>  {
     const productos = await this.productoRepository
       .createQueryBuilder('producto')
       .where('producto.stock <= producto.umbral_minimo')
@@ -58,7 +57,7 @@ export class ProductoService {
     return productos;
   }
 
-  async searchByName(search: string) {
+  async searchByName(search: string): Promise<Producto[]>  {
     const productos = await this.productoRepository
       .createQueryBuilder('producto')
       .where('LOWER(producto.nombre) LIKE :name', {
@@ -74,7 +73,7 @@ export class ProductoService {
     return productos;
   }
 
-  async create(body: CreateProducto) {
+  async create(body: CreateProducto) : Promise<Producto> {
     const proveedor = await this.proveedorRepository.findOneBy({
       id: body.proveedorId,
     });
@@ -103,7 +102,7 @@ export class ProductoService {
     return await this.productoRepository.save(newProducto);
   }
 
-  async update(id: number, body: UpdateProducto) {
+  async update(id: number, body: UpdateProducto): Promise<Producto>  {
     const producto = await this.productoRepository.findOneBy({ id });
     if (!producto) throw new NotFoundException('Producto no encontrado');
     const { categoriaId, proveedorId, ...prod } = body;
@@ -134,7 +133,7 @@ export class ProductoService {
     return await this.productoRepository.delete(id);
   }
 
-  async verifyStock() {
+  async verifyStock(): Promise<void>  {
     const productos = await this.productoRepository.find();
     for (const item of productos) {
       const producto = await this.productoRepository.findOneBy({
