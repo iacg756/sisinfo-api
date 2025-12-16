@@ -8,6 +8,8 @@ import {
   Post,
   Put,
   UseGuards,
+  ParseIntPipe,
+  Req,
 } from '@nestjs/common';
 import { PedidoService } from './pedido.service';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
@@ -32,14 +34,17 @@ export class PedidoController {
 
   @Roles(Role.ADMIN,Role.VENTAS,Role.ALMACEN,Role.REPARTIDOR)
   @Get(':id')
-  async getOne(@Param('id') id: number) {
+  async getOne(@Param('id',ParseIntPipe) id: number) {
     return await this.pedidoService.getOne(id);
   }
-  @Roles(Role.ADMIN,Role.VENTAS,Role.CLIENTE)
-  @Get('usuario/:usuario_id')
-  async getPedidosByUsuario(@Param('usuario_id') usuario_id: number) {
+
+  @Roles(Role.CLIENTE,Role.ADMIN)
+  @Get('mis-pedidos')
+  async getPedidosByUsuario(@Req() req: Request & { user: any }) {
+    const usuario_id = req.user.id;
     return await this.pedidoService.getPedidosByUsuario(usuario_id);
   }
+
   @Roles(Role.REPARTIDOR)
   @Get('repartidor/disponibles')
   async listDisponibles() {
@@ -47,28 +52,29 @@ export class PedidoController {
   }
 
   @Roles(Role.CLIENTE)
-  @Get('validarcupon/:usuario_id/:codigo_cupon')
+  @Get('validarcupon/:codigo_cupon')
   async validateCupon(
     @Param('codigo_cupon') codigo_cupon: string,
-    @Param('usuario_id') usuario_id: number,
+     @Req() req: Request & { user: any }
   ) {
+    const usuario_id = req.user.id;
     return await this.pedidoService.validateCupon(codigo_cupon, usuario_id);
   }
 
   @Roles(Role.CLIENTE)
-  @Post('usuario/:usuario_id')
+  @Post()
   async createPedido(
-    @Param('usuario_id') usuario_id: number,
-    @Body() body: CreatePedido,
+    @Req() req: Request & { user: any },
+    @Body() body: CreatePedido
   ) {
-    if (!usuario_id) throw new BadRequestException('UsuarioId es requerido');
+    const usuario_id = req.user.id;
     return await this.pedidoService.createPedido(usuario_id, body);
   }
 
   @Roles(Role.CLIENTE,Role.ADMIN)
   @Patch(':pedido_id/editardetalles')
   async updateDetalles(
-    @Param('pedido_id') pedido_id: number,
+    @Param('pedido_id',ParseIntPipe) pedido_id: number,
     @Body() body: UpdatePedido,
   ) {
     return await this.pedidoService.updatePedido(pedido_id, body);
@@ -77,42 +83,41 @@ export class PedidoController {
   @Roles(Role.CLIENTE,Role.ADMIN)
   @Put('cancelar/:pedido_id')
   async cancelPedido(
-    @Param('pedido_id') pedido_id: number,
+    @Param('pedido_id',ParseIntPipe) pedido_id: number,
     @Body() body: { motivo: string },
   ) {
     return await this.pedidoService.cancelPedido(pedido_id, body.motivo);
   }
 
   @Roles(Role.REPARTIDOR)
-  @Post(':pedido_id/tomar/:repartidor_id')
+  @Post(':pedido_id/tomar')
   async takePedido(
-    @Param('pedido_id') pedido_id: number,
-    @Param('repartidor_id') repartidor_id: number,
+    @Param('pedido_id',ParseIntPipe) pedido_id: number,
+    @Req() req: Request & { user: any }
   ) {
+    const repartidor_id = req.user.id;
     return await this.pedidoService.takePedido(pedido_id, repartidor_id);
   }
 
   @Roles(Role.REPARTIDOR)
-  @Post(':pedido_id/entregado/:repartidor_id')
+  @Post(':pedido_id/entregado')
   async markAsDelivered(
-    @Param('pedido_id') pedido_id: number,
-    @Param('repartidor_id') repartidor_id: number,
+    @Param('pedido_id',ParseIntPipe) pedido_id: number,
+    @Req() req: Request & { user: any }
   ) {
-    return await this.pedidoService.markAsDelivered(
-      pedido_id,
-      repartidor_id,
-    );
+    const repartidor_id = req.user.id;
+    return await this.pedidoService.markAsDelivered(pedido_id,repartidor_id,);
   }
 
   @Roles(Role.VENTAS)
   @Post(':pedido_id/retirotienda')
-  async finalizePickup(@Param('pedido_id') pedido_id: number) {
+  async finalizePickup(@Param('pedido_id',ParseIntPipe) pedido_id: number) {
     return await this.pedidoService.finalizeInStorePickup(pedido_id);
   }
 
   @Roles(Role.ADMIN)
   @Post('anularpedido')
   async cancelUncollectedPedidos() {
-    return await this.pedidoService.handleCron();
+    return await this.pedidoService.cancelUncollectedPedidos();
   }
 }

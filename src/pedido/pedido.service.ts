@@ -4,7 +4,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-//import { Cron, CronExpression } from '@nestjs/schedule';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { Pedido } from './entity/pedido.entity';
 import { CreatePedido } from './entity/dtos/CreatePedido.dto';
@@ -26,7 +25,6 @@ export class PedidoService {
   constructor(
     @InjectRepository(Pedido)
     private pedidoRepository: Repository<Pedido>,
-
     private cuponService: CuponDescuentoService,
     private carritoService: CarritoCompraService,
     private devolucionService: DevolucionService,
@@ -55,7 +53,7 @@ export class PedidoService {
     });
   }
 
-  async getOne(id: number) {
+  async getOne(id: number): Promise<Pedido>  {
     const pedido = await this.pedidoRepository.findOne({
       where: { id },
       relations: ['cliente', 'cupon', 'detalles', 'detalles.producto'],
@@ -64,68 +62,43 @@ export class PedidoService {
     return pedido;
   }
 
-  async getPedidosByUsuario(usuarioId: number) {
+  async getPedidosByUsuario(usuarioId: number) : Promise<Pedido[]> {
     const pedidos = await this.pedidoRepository.find({
       where: { cliente: { id: usuarioId } },
       relations: ['cupon', 'detalles', 'detalles.producto'],
       order: { id: 'DESC' },
     });
-    if (pedidos.length == 0) {
-      return { mensaje: 'Aun no has realizado ningún pedido' };
+    if (pedidos.length === 0) {
+      throw new NotFoundException('Aún no has realizado ningún pedido');
     }
-    return pedidos.map((pedido) => ({
-      id: pedido.id,
-      estado: pedido.estado,
-      tipo_entrega: pedido.tipo_entrega,
-      total_original: pedido.total_original,
-      total_con_descuento: pedido.total_con_descuento,
-      descuento_aplicado: pedido.total_original - pedido.total_con_descuento,
-      costo_envio: pedido.costo_envio_calculado,
-      total_final: pedido.total_final,
-      fecha_entrega: pedido.fecha_entrega_programada,
-      direccion: pedido.direccion_envio,
-      notas:pedido.notas,
-      longitud:pedido.longitud,
-      latitud:pedido.latitud,
-      creado_en: pedido.creado_en,
-      metodo_pago: pedido.metodo_pago,
-      detalles: this.mapDetalles(pedido.detalles),
-      cupon: pedido.cupon
-        ? {
-          codigo: pedido.cupon.codigo,
-          valor: Number(pedido.cupon.valor),
-          es_porcentaje: pedido.cupon.es_porcentaje,
-        }
-        : null,
-    }));
+    return pedidos;
   }
 
-  async listPedidosDisponibles() {
+  async listPedidosDisponibles() : Promise<Pedido[]> {
     return await this.pedidoRepository.find({
       where: { estado: 'pendiente', tipo_entrega: 'domicilio' },
       relations: ['cliente', 'repartidor'],
     });
   }
 
-  async createPedido(usuario_id: number, dto: CreatePedido) {
+  async createPedido(usuario_id: number, dto: CreatePedido): Promise<Pedido> {
     //this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
-      const usuario = await this.getUsuario(entityManager, usuario_id);
+      const cliente = await this.getUsuario(entityManager, usuario_id);
       const carrito = await this.getCarrito(usuario_id);
       await this.validateStock(carrito);
 
-      const zona =
-        dto.tipo_entrega === 'domicilio'
-          ? await entityManager.findOne(Zona_Geografica, {
-            where: { id: dto.zona_id },
-          })
-          : null;
+      const zona =dto.tipo_entrega === 'domicilio'
+        ? await entityManager.findOne(Zona_Geografica, {
+          where: { id: dto.zona_id },
+        })
+        : null;
 
       const totalOriginal = this.calculateTotalCarrito(carrito);
       const totales = await this.calculateBaseTotals(
         totalOriginal,
         dto.tipo_entrega,
-        zona ?? undefined,
+        zona ,
         dto.codigo_cupon,
       );
       const fechaEntrega = this.calculateFechaEntrega(
@@ -134,18 +107,16 @@ export class PedidoService {
         dto.fecha_entrega_programada,
       );
 
-      let cupon: Cupon_Descuento | null = null;
-      if (dto.codigo_cupon) {
-        const descuentoInfo = await this.applyCupon(
-          dto.codigo_cupon,
-          totales.totalOriginal,
-          entityManager,
-        );
-        cupon = descuentoInfo.cupon;
-      }
+      const cupon = dto.codigo_cupon
+        ? (await this.applyCupon(
+            dto.codigo_cupon,
+            totalOriginal,
+            entityManager,
+          )).cupon
+        : null;
+
       const pedido = entityManager.create(Pedido, {
-        cliente: { id: usuario_id } as Usuario,
-        // zona relationship removed
+        cliente: cliente,
         direccion_envio:
           dto.tipo_entrega === 'domicilio'
             ? dto.direccion_envio
@@ -164,26 +135,19 @@ export class PedidoService {
         cupon,
       });
       const pedidoGuardado = await entityManager.save(pedido);
-      const detalles = await this.createDetallesPedido(
+      
+      await this.createDetallesPedido(
         carrito,
         pedidoGuardado,
         entityManager,
       );
-
       await this.carritoService.clearCarrito(usuario_id);
-      return {
-        pedido_id: pedidoGuardado,
-        // pedido,
-        detalles,
-        mensaje:
-          dto.tipo_entrega === 'retiro_tienda'
-            ? 'El pedido se anulará si no se recoge en 1 hora.'
-            : undefined,
-      };
+      
+      return pedidoGuardado
     });
   }
 
-  async updatePedido(pedidoId: number, dto: UpdatePedido) {
+  async updatePedido(pedidoId: number, dto: UpdatePedido) : Promise<Pedido> {
     console.log(dto);
     //this.validarHorarioPedido();
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
@@ -196,12 +160,12 @@ export class PedidoService {
           'Solo se pueden modificar pedidos pendientes o en camino',
         );
 
-      if (dto.direccion_envio) pedido.direccion_envio  = dto.direccion_envio;
-      if (dto.notas) pedido.notas = dto.notas;
-      if (dto.longitud) pedido.longitud = dto.longitud;
-      if (dto.latitud) pedido.latitud = dto.latitud;
-      if (dto.tipo_entrega) pedido.tipo_entrega = dto.tipo_entrega;
-      if (dto.metodo_pago) pedido.metodo_pago = dto.metodo_pago;
+      pedido.direccion_envio = dto.direccion_envio ?? pedido.direccion_envio;
+      pedido.notas = dto.notas ?? pedido.notas;
+      pedido.latitud = dto.latitud ?? pedido.latitud;
+      pedido.longitud = dto.longitud ?? pedido.longitud;
+      pedido.tipo_entrega = dto.tipo_entrega ?? pedido.tipo_entrega;
+      pedido.metodo_pago = dto.metodo_pago ?? pedido.metodo_pago;
 
       if (dto.repartidor_id) {
         const repartidor = await this.getUsuario(entityManager, dto.repartidor_id);
@@ -238,38 +202,24 @@ export class PedidoService {
       }
       if (dto.cambios?.length) {
         await this.updateDetallesPedido(pedido, dto.cambios, entityManager);
-        const pedidoRecargado = await entityManager.findOne(Pedido, {
-          where: { id: pedido.id },
-          relations: ['detalles', 'detalles.producto'],
-        });
-        if (pedidoRecargado) pedido.detalles = pedidoRecargado.detalles;
       }
-      const totalOriginal = (pedido.detalles || []).reduce(
+
+      const totalOriginal = pedido.detalles.reduce(
         (sum, d) => sum + d.precioUnitarioCongelado * d.cantidad,
         0,
       );
-      // We pass null for zona because we already have the cost in pedido.costo_envio_calculado or we updated it above
-      // But wait, calculating totals base needs zona for cost.
-      // Let's assume if we didn't update zona, we use the existing cost.
-      // Actually `calcularTotalesBase` uses `zona.costo_envio`.
-      // We should probably just recalculate total final manually here since we detached zona.
 
-      const totalesDesdeDetalles = await this.calculateBaseTotals(
+      const totales = await this.calculateBaseTotals(
         totalOriginal,
         pedido.tipo_entrega,
         null,
-        pedido.cupon?.codigo,
+        dto.codigo_cupon ?? pedido.cupon?.codigo,
       );
-      // Override cost with the one we have on pedido (which might have been updated or is existing)
-      totalesDesdeDetalles.costoEnvio = Number(pedido.costo_envio_calculado);
-      totalesDesdeDetalles.totalFinal =
-        Number(totalesDesdeDetalles.totalConDescuento) +
-        totalesDesdeDetalles.costoEnvio;
 
-      pedido.total_original = totalesDesdeDetalles.totalOriginal;
-      pedido.total_con_descuento = totalesDesdeDetalles.totalConDescuento;
-      pedido.total_final = totalesDesdeDetalles.totalFinal;
-      pedido.costo_envio_calculado = totalesDesdeDetalles.costoEnvio;
+      pedido.total_original = totales.totalOriginal;
+      pedido.total_con_descuento = totales.totalConDescuento;
+      pedido.total_final = totales.totalFinal;
+      pedido.costo_envio_calculado = totales.costoEnvio;
       if (dto.codigo_cupon !== undefined) {
         await this.updateCuponPedido(
           pedido,
@@ -277,40 +227,20 @@ export class PedidoService {
           entityManager,
         );
       }
-      const totalCarrito = pedido.detalles.reduce(
-        (sum, d) => sum + d.cantidad * d.precioUnitarioCongelado,
-        0,
-      );
+
       if (dto.fecha_entrega_programada) {
         pedido.fecha_entrega_programada = this.calculateFechaEntrega(
           pedido.tipo_entrega,
-          totalCarrito,
+          totalOriginal,
           dto.fecha_entrega_programada,
         );
       }
       await entityManager.save(pedido);
-      return {
-        pedido_id: pedido.id,
-        cliente_id: pedido.cliente.id,
-        direccion: pedido.direccion_envio,
-        notas:pedido.notas,
-        longitud:pedido.longitud,
-        latitud:pedido.latitud,
-        estado: pedido.estado,
-        tipo_entrega: pedido.tipo_entrega,
-        metodo_pago: pedido.metodo_pago,
-        fecha_entrega: pedido.fecha_entrega_programada,
-        total_original: pedido.total_original,
-        total_con_descuento: pedido.total_con_descuento,
-        descuentoAplicado: pedido.total_original - pedido.total_con_descuento,
-        costo_envio: pedido.costo_envio_calculado,
-        total: pedido.total_final,
-        detalles: this.mapDetalles(pedido.detalles),
-      };
+      return pedido;
     });
   }
 
-  async cancelPedido(id: number, motivo: string = 'Cancelación por usuario') {
+  async cancelPedido(id: number, motivo: string = 'Cancelación por usuario'): Promise<Pedido>  {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.getPedidoWithDetalles(id, entityManager);
       if (pedido.estado !== 'pendiente' && pedido.estado !== 'en_camino')
@@ -318,15 +248,12 @@ export class PedidoService {
           'Solo se pueden cancelar pedidos pendientes o en camino',
         );
 
-      // Usar DevolucionService para manejar la cancelación y devolución de stock
-      // Nota: DevolucionService.create maneja la actualización del estado del pedido y la devolución de stock
       await this.devolucionService.create({
         pedido_id: pedido.id,
         motivo: motivo,
         estadoStockDevuelto: 'buen_estado',
       });
 
-      // Actualizar estado localmente para el retorno (aunque ya se actualizó en BD por el servicio)
       pedido.estado = 'cancelado';
 
       await this.revertCupon(pedido, entityManager);
@@ -355,16 +282,12 @@ export class PedidoService {
         where: { id: pedidoId },
         relations: ['cliente', 'repartidor', 'detalles', 'detalles.producto'],
       });
-      if (!pedidoActualizado) {
-        throw new NotFoundException(
-          'Pedido no encontrado después de la actualización',
-        );
-      }
+
       return pedidoActualizado;
     });
   }
 
-  async markAsDelivered(pedidoId: number, repartidorId: number) {
+  async markAsDelivered(pedidoId: number, repartidorId: number): Promise<Pedido>  {
     return this.dataSource.transaction(async (entityManager: EntityManager) => {
       const pedido = await this.getPedido(pedidoId, entityManager);
       if (!pedido) {
@@ -385,13 +308,10 @@ export class PedidoService {
     });
   }
 
-  async finalizeInStorePickup(pedidoId: number) {
+  async finalizeInStorePickup(pedidoId: number): Promise<Pedido>  {
     return this.dataSource.transaction(async (manager: EntityManager) => {
       const pedido = await this.getPedidoWithDetalles(pedidoId, manager);
-      if (
-        pedido.estado !== 'pendiente' ||
-        pedido.tipo_entrega !== 'retiro_tienda'
-      ) {
+      if (pedido.estado !== 'pendiente' ||pedido.tipo_entrega !== 'retiro_tienda') {
         throw new BadRequestException('No se puede finalizar este pedido');
       }
       pedido.estado = 'entregado';
@@ -401,40 +321,72 @@ export class PedidoService {
 
   async validateCupon(codigo: string, usuarioId: number) {
     const carrito = await this.getCarrito(usuarioId);
-    const totalOriginal = this.calculateTotalCarrito(carrito);
+    const total_original = this.calculateTotalCarrito(carrito);
     const descuentoInfo = await this.cuponService.calculateCuponDiscount(
       codigo,
-      totalOriginal,
+      total_original,
     );
     return {
-      totalOriginal,
-      totalConDescuento: descuentoInfo.totalConDescuento,
-      descuentoAplicado: descuentoInfo.descuentoAplicado,
+      total_original,
+      total_con_descuento: descuentoInfo.totalConDescuento,
+      descuento_aplicado: descuentoInfo.descuentoAplicado,
       cupon: descuentoInfo.cupon,
     };
   }
 
-  //@Cron(CronExpression.EVERY_5_MINUTES)
-  async handleCron() {
-    console.log('Revisando pedidos no recogidos en tienda...');
-    await this.cancelUncollectedPedidos();
-  }
-
-  async cancelUncollectedPedidos() {
+  async cancelUncollectedPedidos() : Promise<Pedido[]> {
     const ahora = new Date();
     const pedidos = await this.pedidoRepository.find({
       where: { tipo_entrega: 'retiro_tienda', estado: 'pendiente' },
       relations: ['detalles', 'detalles.producto', 'cupon'],
     });
+    const pedidosCancelados: Pedido[] = [];
     for (const pedido of pedidos) {
-      if (
-        pedido.fecha_entrega_programada &&
-        pedido.fecha_entrega_programada < ahora
-      ) {
-        await this.cancelPedido(pedido.id);
+      if (pedido.fecha_entrega_programada &&pedido.fecha_entrega_programada < ahora) {
+        const cancelado = await this.cancelPedido(pedido.id);
+        pedidosCancelados.push(cancelado);
         console.log(`Pedido ${pedido.id} anulado por no ser recogido a tiempo`);
       }
     }
+    return pedidosCancelados;
+  }
+  
+  private async getCarrito(usuarioId: number) {
+    const carrito = await this.carritoService.getCarritoByUsuario(usuarioId);
+    if (!carrito || carrito.detalles.length === 0) {
+      throw new BadRequestException('El carrito está vacío');
+    }
+    return carrito;
+  }
+
+  private async getUsuario(manager: EntityManager, id: number) {
+    const usuario = await manager.findOne(Usuario, { where: { id } });
+    if (!usuario) throw new NotFoundException('Usuario no encontrado');
+    return usuario;
+  }
+
+  private async getPedidoWithDetalles(id: number, manager: EntityManager) {
+    const pedido = await manager.findOne(Pedido, {
+      where: { id },
+      relations: ['cliente', 'cupon', 'detalles', 'detalles.producto'],
+    });
+    if (!pedido) throw new NotFoundException('Pedido no encontrado');
+    return pedido;
+  }
+
+  private async getPedido(id: number, manager: EntityManager) {
+    const pedido = await manager.findOne(Pedido, {
+      where: { id },
+      relations: ['repartidor'],
+    });
+    if (!pedido) throw new NotFoundException('Pedido no encontrado');
+    return pedido;
+  }
+
+  private async getZona(manager: EntityManager, id: number) {
+    const zona = await manager.findOne(Zona_Geografica, { where: { id } });
+    if (!zona) throw new NotFoundException('Zona geográfica no encontrada');
+    return zona;
   }
 
   private async applyCupon(
@@ -447,6 +399,7 @@ export class PedidoService {
       total,
     );
     if (!descuentoInfo.cupon) throw new BadRequestException('Cupón no válido');
+    
     const res = await entityManager
       .createQueryBuilder()
       .update(Cupon_Descuento)
@@ -499,6 +452,20 @@ export class PedidoService {
     pedido.total_final =
       pedido.total_con_descuento + (pedido.costo_envio_calculado || 0);
   }
+    private async adjustStock(
+    productoId: number,
+    cantidad: number,
+    entityManager: EntityManager,
+    esRestar = true,
+  ) {
+    await entityManager
+      .createQueryBuilder()
+      .update(Producto)
+      .set({ stock: () => `stock ${esRestar ? '-' : '+'} ${cantidad}` })
+      .where('id = :id', { id: productoId })
+      .execute();
+  }
+
 
   private async createDetallesPedido(
     carrito: Carrito_Compra,
@@ -520,14 +487,7 @@ export class PedidoService {
         this.adjustStock(item.producto.id, item.cantidad, entityManager, true),
       ),
     );
-    const detallesGuardados = await entityManager.save(detalles);
-
-    return detallesGuardados.map((d) => ({
-      producto_id: d.productoId,
-      nombre: d.producto.nombre,
-      cantidad: d.cantidad,
-      precioUnitarioCongelado: Number(d.precioUnitarioCongelado),
-    }));
+    return entityManager.save(detalles);
   }
 
   private async updateDetalleProducto(
@@ -536,15 +496,14 @@ export class PedidoService {
     entityManager: EntityManager,
   ) {
     const producto = detalle.producto;
-    if (nuevaCantidad > 0) {
-      // Devolver stock de la cantidad anterior antes de actualizar
-      await this.adjustStock(
-        producto.id,
-        detalle.cantidad,
-        entityManager,
-        false,
-      );
+    await this.adjustStock(
+      producto.id,
+      detalle.cantidad,
+      entityManager,
+      false,
+    );
 
+    if (nuevaCantidad > 0) {
       const productoActualizado = await entityManager.findOne(Producto, {
         where: { id: producto.id },
       });
@@ -563,13 +522,6 @@ export class PedidoService {
 
       await this.adjustStock(producto.id, nuevaCantidad, entityManager, true);
     } else {
-      // Si la cantidad es 0 → eliminar producto y devolver stock
-      await this.adjustStock(
-        producto.id,
-        detalle.cantidad,
-        entityManager,
-        false,
-      );
       await entityManager.delete(Detalle_Pedido, {
         pedidoId: detalle.pedidoId,
         productoId: detalle.productoId,
@@ -601,7 +553,6 @@ export class PedidoService {
         }
       } else {
         if (nuevaCantidad > 0) {
-          // Agregar producto nuevo
           const producto = await entityManager.findOne(Producto, {
             where: { id: cambio.producto_id },
           });
@@ -642,7 +593,7 @@ export class PedidoService {
     zona?: Zona_Geografica | null,
     codigoCupon?: string,
   ) {
-    let descuentoAplicado = 0;
+   // let descuentoAplicado = 0;
     let totalConDescuento = totalOriginal;
     if (codigoCupon) {
       const descuentoInfo = await this.cuponService.calculateCuponDiscount(
@@ -650,26 +601,16 @@ export class PedidoService {
         totalOriginal,
       );
       totalConDescuento = descuentoInfo.totalConDescuento;
-      descuentoAplicado = descuentoInfo.descuentoAplicado;
     }
     const costoEnvio =
       tipo_entrega === 'domicilio' ? Number(zona?.costo_envio ?? 0) : 0;
     const totalFinal = Number(totalConDescuento) + costoEnvio;
     return {
       totalOriginal,
-      descuentoAplicado,
       totalConDescuento,
       costoEnvio,
       totalFinal,
     };
-  }
-
-  private async getCarrito(usuarioId: number) {
-    const carrito = await this.carritoService.getCarritoByUsuario(usuarioId);
-    if (!carrito || carrito.detalles.length === 0) {
-      throw new BadRequestException('El carrito está vacío');
-    }
-    return carrito;
   }
 
   private async validateStock(carrito: Carrito_Compra) {
@@ -778,56 +719,5 @@ export class PedidoService {
     }
   }
 
-  private async adjustStock(
-    productoId: number,
-    cantidad: number,
-    entityManager: EntityManager,
-    esRestar = true,
-  ) {
-    await entityManager
-      .createQueryBuilder()
-      .update(Producto)
-      .set({ stock: () => `stock ${esRestar ? '-' : '+'} ${cantidad}` })
-      .where('id = :id', { id: productoId })
-      .execute();
-  }
 
-  private async getUsuario(manager: EntityManager, id: number) {
-    const usuario = await manager.findOne(Usuario, { where: { id } });
-    if (!usuario) throw new NotFoundException('Usuario no encontrado');
-    return usuario;
-  }
-
-  private async getPedidoWithDetalles(id: number, manager: EntityManager) {
-    const pedido = await manager.findOne(Pedido, {
-      where: { id },
-      relations: ['cliente', 'cupon', 'detalles', 'detalles.producto'],
-    });
-    if (!pedido) throw new NotFoundException('Pedido no encontrado');
-    return pedido;
-  }
-
-  private async getPedido(id: number, manager: EntityManager) {
-    const pedido = await manager.findOne(Pedido, {
-      where: { id },
-      relations: ['repartidor'],
-    });
-    if (!pedido) throw new NotFoundException('Pedido no encontrado');
-    return pedido;
-  }
-
-  private async getZona(manager: EntityManager, id: number) {
-    const zona = await manager.findOne(Zona_Geografica, { where: { id } });
-    if (!zona) throw new NotFoundException('Zona geográfica no encontrada');
-    return zona;
-  }
-
-  private mapDetalles(detalles: Detalle_Pedido[]) {
-    return detalles.map((d) => ({
-      producto_id: d.producto.id,
-      nombre: d.producto.nombre,
-      cantidad: d.cantidad,
-      precio_unitario_congelado: Number(d.precioUnitarioCongelado),
-    }));
-  }
 }
