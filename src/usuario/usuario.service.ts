@@ -78,6 +78,9 @@ export class UsuarioService {
     return result;
   }
   async delete(id: number) {
+    const user = await this.userRepository.findOne({ where: { id } });
+    if (!user) throw new NotFoundException("Usuario no encontrado");
+
     return await this.userRepository.delete(id);
   }
 
