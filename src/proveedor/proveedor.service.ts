@@ -1,6 +1,6 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException ,BadRequestException} from '@nestjs/common';
 import { Proveedor } from './entity/proveedor.entity';
 import { CreateProveedor } from './entity/dtos/CreateProveedor.dto';
 import { UpdateProveedor } from './entity/dtos/UpdateProveedor.dto';
@@ -27,7 +27,7 @@ export class ProveedorService {
     });
   }
 
-  async searchByName(search: string) {
+  async searchByName(search: string): Promise<Proveedor[]> {
     const proveedores = await this.proveedorRepository
       .createQueryBuilder('proveedor')
       .where('LOWER(proveedor.nombre) LIKE :name', {
@@ -43,17 +43,17 @@ export class ProveedorService {
     return proveedores;
   }
 
-  async getOne(id: number) {
+  async getOne(id: number) : Promise<Proveedor>{
     const proveedor = await this.proveedorRepository.findOneBy({ id });
     if (!proveedor) throw new NotFoundException('Proveedor no encontrado');
     return proveedor;
   }
 
-  async create(body: CreateProveedor) {
+  async create(body: CreateProveedor) : Promise<Proveedor>{
     const existe = await this.proveedorRepository.findOneBy({
       nombre: body.nombre,
     });
-    if (existe) throw new Error('Ya existe un proveedor con ese nombre.');
+    if (existe) throw new BadRequestException('Ya existe un proveedor con ese nombre.');
 
     const newProveedor = this.proveedorRepository.create({
       nombre: body.nombre,
@@ -64,7 +64,7 @@ export class ProveedorService {
     return await this.proveedorRepository.save(newProveedor);
   }
 
-  async update(id:number, body:UpdateProveedor){
+  async update(id:number, body:UpdateProveedor): Promise<Proveedor>{
     const proveedor = await this.proveedorRepository.findOneBy({id});
     if(!proveedor) throw new NotFoundException('Proveedor no encontrado');
        

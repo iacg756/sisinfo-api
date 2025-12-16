@@ -6,6 +6,7 @@ import {
   Param,
   Delete,
   Put,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CreateProveedor } from './entity/dtos/CreateProveedor.dto';
 import { ProveedorService } from './proveedor.service';
@@ -44,22 +45,23 @@ export class ProveedorController {
 
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Get(':id')
-  async getOneProveedor(@Param('id') id: number) {
+  async getOneProveedor(@Param('id',ParseIntPipe) id: number) {
     return await this.proveedorService.getOne(id);
-  }
-
-  @Roles(Role.ADMIN, Role.ALMACEN)
-  @Delete(':id')
-  async deleteProveedor(@Param('id') id: number) {
-    return await this.proveedorService.delete(id);
   }
 
   @Roles(Role.ADMIN, Role.ALMACEN)
   @Put(':id')
   async updateProveedor(
-    @Param('id') id: number,
+    @Param('id',ParseIntPipe) id: number,
     @Body() body: UpdateProveedor,
   ) {
     return this.proveedorService.update(id, body);
   }
+  
+  @Roles(Role.ADMIN, Role.ALMACEN)
+  @Delete(':id')
+  async deleteProveedor(@Param('id',ParseIntPipe) id: number) {
+    return await this.proveedorService.delete(id);
+  }
+
 }
