@@ -20,6 +20,7 @@ import { Carrito_Compra } from '../carrito_compra/entity/carrito_compra.entity';
 import { Detalle_Carrito } from '../detalle_carrito/entity/detalle_carrito.entity';
 import { HashingService } from 'src/common/hashing/hashing.service';
 import { Role } from '../common/enums/role.enum';
+import { Zona_Geografica } from '../zona_geografica/entity/zona_geografica.entity';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -37,6 +38,7 @@ async function bootstrap() {
   const detalleVentaPosRepo = app.get<Repository<DetalleVentaPos>>(getRepositoryToken(DetalleVentaPos));
   const carritoRepo = app.get<Repository<Carrito_Compra>>(getRepositoryToken(Carrito_Compra));
   const detalleCarritoRepo = app.get<Repository<Detalle_Carrito>>(getRepositoryToken(Detalle_Carrito));
+  const zonaRepo = app.get<Repository<Zona_Geografica>>(getRepositoryToken(Zona_Geografica));
   const hashingService = app.get<HashingService>(HashingService);
 
   console.log('Seeding database...');
@@ -64,6 +66,7 @@ async function bootstrap() {
       proveedorRepo,
       usuarioRepo,
       rolRepo,
+      zonaRepo,
     ];
 
     for (const repository of repositories) {
@@ -128,6 +131,7 @@ async function bootstrap() {
       proveedor: createdProveedores[faker.number.int({ min: 0, max: createdProveedores.length - 1 })],
       stock: faker.number.int({ min: 0, max: 100 }),
       umbral_minimo: 10,
+      foto_url: "https://picsum.photos/seed/1/800/800"
     });
   }
   const createdProductos = await productoRepo.save(productos);
@@ -145,6 +149,67 @@ async function bootstrap() {
   }
   await loteRepo.save(lotes);
   console.log('Lotes seeded');
+
+  // Seed Usuarios
+  const password = await hashingService.hash('123456');
+  const usuarios: DeepPartial<Usuario>[] = [];
+
+  for (const role of roles) {
+    usuarios.push({
+      ci: faker.string.numeric(8),
+      email: faker.internet.email(),
+      passwordHash: password,
+      nombre: faker.person.fullName(),
+      telefono: faker.phone.number(),
+      direccion: faker.location.streetAddress(),
+      rol: role,
+      creadoEn: new Date(),
+    });
+  }
+  // Create some extra clients
+  const clienteRole = roles.find((r) => r.nombre === Role.CLIENTE);
+  if (clienteRole) {
+    for (let i = 0; i < 5; i++) {
+      usuarios.push({
+        ci: faker.string.numeric(8),
+        email: faker.internet.email(),
+        passwordHash: password,
+        nombre: faker.person.fullName(),
+        telefono: faker.phone.number(),
+        direccion: faker.location.streetAddress(),
+        rol: clienteRole,
+        creadoEn: new Date(),
+      });
+    }
+  }
+
+  await usuarioRepo.save(usuarios);
+  console.log('Usuarios seeded');
+
+  // Seed Cupones
+  const cupones: DeepPartial<Cupon_Descuento>[] = [];
+  for (let i = 0; i < 5; i++) {
+    cupones.push({
+      codigo: faker.string.alphanumeric(8).toUpperCase(),
+      valor: parseFloat(faker.commerce.price({ min: 5, max: 50, dec: 2 })),
+      es_porcentaje: faker.datatype.boolean(),
+      fecha_vencimiento: faker.date.future(),
+      usos_disponibles: faker.number.int({ min: 10, max: 100 }),
+    });
+  }
+  await cuponRepo.save(cupones);
+  console.log('Cupones seeded');
+
+  // Seed Zona Geografica
+  const zonas: DeepPartial<Zona_Geografica>[] = [
+    { distancia: 1000, costo_envio: 10 },
+    { distancia: 2000, costo_envio: 20 },
+    { distancia: 3000, costo_envio: 30 },
+    { distancia: 4000, costo_envio: 40 },
+    { distancia: 5000, costo_envio: 50 },
+  ];
+  await zonaRepo.save(zonas);
+  console.log('Zonas Geograficas seeded');
 
   console.log('Database seeding finished.');
 
