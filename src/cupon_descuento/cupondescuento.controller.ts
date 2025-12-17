@@ -53,7 +53,7 @@ export class CuponDescuentoController {
   }
 
   //HU-F08
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN,Role.CLIENTE)
   @Post('aplicarcupon')
   async mostrardescuentoaplicado(@Body() body: { codigo: string; total: number }) {
     const { codigo, total } = body;
