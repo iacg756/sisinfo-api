@@ -21,7 +21,7 @@ export class OrdenCompraService {
     private readonly productoRepository: Repository<Producto>,
     @InjectRepository(Detalle_Orden_Compra)
     private readonly detalleRepository: Repository<Detalle_Orden_Compra>,
-  ) {}
+  ) { }
 
   async create(body: CreateOrdenCompra) {
     const proveedor = await this.proveedorRepository.findOneBy({
@@ -96,14 +96,14 @@ export class OrdenCompraService {
       useQueryBuilder: true,
     });
   }
-    async updateOrdenCompraRecibido(id:number){
-      const orden_Compra = await this.ordenCompraRepository.findOneBy({id});
-      if(!orden_Compra) throw new NotFoundException('Orden de compra no encontrada');
-      orden_Compra.estado="recibido";
-      await this.ordenCompraRepository.save(orden_Compra);
-      return orden_Compra;
-    }
-    
+  async updateOrdenCompraRecibido(id: number) {
+    const orden_Compra = await this.ordenCompraRepository.findOneBy({ id });
+    if (!orden_Compra) throw new NotFoundException('Orden de compra no encontrada');
+    orden_Compra.estado = "recibido";
+    await this.ordenCompraRepository.save(orden_Compra);
+    return orden_Compra;
+  }
+
   async obtenerReporte(proveedorId?: number, ordenId?: number) {
     let query = this.ordenCompraRepository
       .createQueryBuilder('orden')
@@ -118,21 +118,35 @@ export class OrdenCompraService {
     }
     const ordenes = await query.getMany();
 
-    return ordenes; 
+    return ordenes;
   }
 
   async obtenerResumenProveedores() {
-  const resumen = await this.ordenCompraRepository
-    .createQueryBuilder('orden')
-    .leftJoin('orden.proveedor', 'proveedor')
-    .select('proveedor.id', 'proveedorId')
-    .addSelect('proveedor.nombre', 'proveedorNombre')
-    .addSelect('COUNT(orden.id)', 'totalOrdenes')
-    .groupBy('proveedor.id')
-    .addGroupBy('proveedor.nombre')
-    .getRawMany();
+    const resumen = await this.ordenCompraRepository
+      .createQueryBuilder('orden')
+      .leftJoin('orden.proveedor', 'proveedor')
+      .leftJoin('orden.detalles', 'detalle')
+      .leftJoin('detalle.producto', 'producto')
+      .select('proveedor.id', 'proveedorId')
+      .addSelect('proveedor.nombre', 'proveedorNombre')
+      .addSelect('COUNT(DISTINCT orden.id)', 'totalOrdenes')
+      .addSelect(
+        "COUNT(DISTINCT CASE WHEN orden.estado = 'pendiente' THEN orden.id END)",
+        'ordenesPendientes',
+      )
+      .addSelect(
+        "COUNT(DISTINCT CASE WHEN orden.estado = 'recibido' THEN orden.id END)",
+        'ordenesRecibidas',
+      )
+      .addSelect(
+        'COALESCE(SUM(detalle.cantidadSolicitada * producto.precio), 0)',
+        'totalMontoEstimado',
+      )
+      .groupBy('proveedor.id')
+      .addGroupBy('proveedor.nombre')
+      .getRawMany();
 
-  return resumen;
-}
+    return resumen;
+  }
 
 }
