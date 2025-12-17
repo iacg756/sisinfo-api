@@ -166,6 +166,61 @@ async function bootstrap() {
       creadoEn: new Date(),
     });
   }
+
+  // Seed Specific Users
+  const specificPassword = await hashingService.hash('123456789');
+  const alejandroHash = '$2b$10$JoXKacAVB3VjPWCYheY0sOU70vHQlgeD48Y9qcscN9bn4KghMSlVa';
+
+  // Alejandro
+  const adminRole = roles.find((r) => r.nombre === Role.ADMIN);
+  if (adminRole) {
+    usuarios.push({
+      ci: faker.string.numeric(8),
+      email: 'alejandro.castro.0520@gmail.com',
+      passwordHash: alejandroHash,
+      nombre: 'Alejandro Castro',
+      telefono: faker.phone.number(),
+      direccion: faker.location.streetAddress(),
+      rol: adminRole,
+      creadoEn: new Date(),
+    });
+    // Admin generic
+    usuarios.push({
+      ci: faker.string.numeric(8),
+      email: 'admin@gmail.com',
+      passwordHash: specificPassword,
+      nombre: 'Admin User',
+      telefono: faker.phone.number(),
+      direccion: faker.location.streetAddress(),
+      rol: adminRole,
+      creadoEn: new Date(),
+    });
+  }
+
+  // Other Roles
+  const specificUsers = [
+    { email: 'repartidor@gmail.com', role: Role.REPARTIDOR },
+    { email: 'ventas@gmail.com', role: Role.VENTAS },
+    { email: 'cliente@gmail.com', role: Role.CLIENTE },
+    { email: 'almacen@gmail.com', role: Role.ALMACEN },
+    { email: 'soporte@gmail.com', role: Role.SOPORTE },
+  ];
+
+  for (const user of specificUsers) {
+    const role = roles.find((r) => r.nombre === user.role);
+    if (role) {
+      usuarios.push({
+        ci: faker.string.numeric(8),
+        email: user.email,
+        passwordHash: specificPassword,
+        nombre: `${user.role} User`,
+        telefono: faker.phone.number(),
+        direccion: faker.location.streetAddress(),
+        rol: role,
+        creadoEn: new Date(),
+      });
+    }
+  }
   // Create some extra clients
   const clienteRole = roles.find((r) => r.nombre === Role.CLIENTE);
   if (clienteRole) {
