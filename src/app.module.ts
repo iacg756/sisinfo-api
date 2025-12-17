@@ -22,6 +22,8 @@ import { Zona_Geografica } from './zona_geografica/entity/zona_geografica.entity
 import { Proveedor } from './proveedor/entity/proveedor.entity';
 import { Categoria } from './categoria/entity/categoria.entity';
 import { Rol } from './rol/entity/rol.entity';
+import { Mensaje } from './soporte/entity/mensaje.entity';
+import { SalaChat } from './soporte/entity/sala_chat.entity';
 import { Calificacion } from './calificacion/entity/calificacion.entity';
 import { CategoriaModule } from './categoria/categoria.module';
 import { RolModule } from './rol/rol.module';
@@ -32,6 +34,7 @@ import { ProveedorModule } from './proveedor/proveedor.module';
 import { OrdenCompraModule } from './orden_compra/orden_compra.module';
 import { AlertaModule } from './alerta/alerta.module';
 import { ProductoModule } from './producto/producto.module';
+import { SoporteModule } from './soporte/soporte.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { PedidoModule } from './pedido/pedido.module';
@@ -85,6 +88,8 @@ import { CalificacionModule } from './calificacion/calificacion.module';
         Detalle_Pedido,
         Calificacion,
         Pedido,
+        Mensaje,
+        SalaChat,
       ],
     }),
     AuthModule,
@@ -105,6 +110,7 @@ import { CalificacionModule } from './calificacion/calificacion.module';
     DevolucionModule,
     PedidoModule,
     CalificacionModule,
+    SoporteModule,
   ],
   controllers: [AppController],
   providers: [
