@@ -238,8 +238,18 @@ async function bootstrap() {
     }
   }
 
-  await usuarioRepo.save(usuarios);
+  const createdUsuarios = await usuarioRepo.save(usuarios);
   console.log('Usuarios seeded');
+
+  // Seed Carritos
+  const carritos: DeepPartial<Carrito_Compra>[] = [];
+  for (const usuario of createdUsuarios) {
+    carritos.push({
+      usuario_id: usuario,
+    });
+  }
+  await carritoRepo.save(carritos);
+  console.log('Carritos seeded');
 
   // Seed Cupones
   const cupones: DeepPartial<Cupon_Descuento>[] = [];
