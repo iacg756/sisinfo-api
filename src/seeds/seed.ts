@@ -131,7 +131,7 @@ async function bootstrap() {
       proveedor: createdProveedores[faker.number.int({ min: 0, max: createdProveedores.length - 1 })],
       stock: faker.number.int({ min: 0, max: 100 }),
       umbral_minimo: 10,
-      foto_url: "https://picsum.photos/seed/1/800/800"
+      foto_url: `https://picsum.photos/seed/${i + 1}/800/800`
     });
   }
   const createdProductos = await productoRepo.save(productos);
