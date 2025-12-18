@@ -35,7 +35,6 @@ export class DevolucionController {
     return await this.devolucionService.getOne(id);
   }
 
-  @Roles(Role.ADMIN,Role.ALMACEN)
   @Post()
   async createDevolucion(@Body() body: CreateDevolucion) {
     return await this.devolucionService.create(body);
