@@ -72,7 +72,7 @@ export class PedidoService {
       order: { id: 'DESC' },
     });
     if (pedidos.length == 0) {
-      return { mensaje: 'Aun no has realizado ningún pedido' };
+      return [];
     }
     return pedidos.map((pedido) => ({
       id: pedido.id,
