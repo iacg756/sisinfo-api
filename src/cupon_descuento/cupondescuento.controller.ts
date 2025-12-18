@@ -22,13 +22,11 @@ export class CuponDescuentoController {
     return this.cuponService.findAll(paginationQuery);
   }
 
-  @Roles(Role.ADMIN)
   @Get(':id')
   async getOne(@Param('id') id: number) {
     return await this.cuponService.getOne(id);
   }
 
-  @Roles(Role.ADMIN)
   @Get('codigo/:codigo')
   async getOneCodigo(@Param('codigo') codigo: string) {
     return await this.cuponService.getByCodigo(codigo);
@@ -53,7 +51,6 @@ export class CuponDescuentoController {
   }
 
   //HU-F08
-  @Roles(Role.ADMIN,Role.CLIENTE)
   @Post('aplicarcupon')
   async mostrardescuentoaplicado(@Body() body: { codigo: string; total: number }) {
     const { codigo, total } = body;
